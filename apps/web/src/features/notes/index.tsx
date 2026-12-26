@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Ordered, SortArea, SortList, rank, shift, type Target } from '../../components/ui/Sortable'
 import { Pin, Timer, CalendarClock, ArchiveRestore } from 'lucide-react'
 import { addDays } from '@dailyhub/shared/domain/civil'
-import { type Task, statuses } from '@dailyhub/shared/domain/schema'
+import { type Task, statuses, levels } from '@dailyhub/shared/domain/schema'
 import { commit, edit, open, useLedger, movePreference } from '../../data/store'
 import { day, fmt } from '@dailyhub/shared/i18n'
 import {
@@ -19,39 +19,48 @@ import {
 } from '../../components/ui/kit'
 import { TaskLine } from './task'
 import './notes.css'
+
 const views = ['Daftar', 'Kanban', 'Eisenhower'] as const
 const sections = ['Aktif', 'Disematkan', 'Arsip', 'Sampah'] as const
+
 function Card({ r }: { r: Task }) {
   return (
     <div className="task-card stack">
-      <div className="between">
-        <button className="left grow" onClick={() => edit(r)}>
-          <b>{r.name}</b>
-        </button>
+      <div className="between task-card-top">
+        {r.folder ? <span className="pill">{r.folder}</span> : <span />}
+        <span className={'priority level' + levels.indexOf(r.priority)}>{r.priority}</span>
       </div>
-      <small>
-        {r.priority} · {r.due ? fmt(r.due) : 'Tanpa tenggat'} · {r.estimate} mnt
-      </small>
-      <div className="row wrap">
-        {r.tags.map((x, i) => (
-          <span key={i} className="pill">
-            {x}
-          </span>
-        ))}
-        <div className="grow" />
+      <button className="left task-card-title" onClick={() => edit(r)}>
+        <b>{r.name}</b>
+      </button>
+      <div className="between task-card-foot">
+        <small className={r.due && r.due < day() && r.status !== 'Done' ? 'negative' : ''}>
+          {r.due ? fmt(r.due, 'd MMM') : 'Tanpa tenggat'} · {r.estimate} mnt
+        </small>
         <IconButton label="Jadwalkan" onClick={() => open({ kind: 'event', task: r.id })}>
-          <CalendarClock />
+          <CalendarClock size={16} />
         </IconButton>
       </div>
+      {r.tags.length > 0 && (
+        <div className="row wrap">
+          {r.tags.map((x, i) => (
+            <span key={i} className="pill">
+              #{x}
+            </span>
+          ))}
+        </div>
+      )}
     </div>
   )
 }
+
 const labels = [
   'Kerjakan · penting & mendesak',
   'Jadwalkan · penting',
   'Delegasikan · mendesak',
   'Tunda / abaikan',
 ]
+
 function Board({ tasks, matrix = false }: { tasks: Task[]; matrix?: boolean }) {
   const cutoff = day(addDays(new Date(), 1))
   const group = (r: Task) =>
@@ -90,9 +99,10 @@ function Board({ tasks, matrix = false }: { tasks: Task[]; matrix?: boolean }) {
               group={k}
               title={title}
               heading={
-                <h3>
-                  {title} · {items.length}
-                </h3>
+                <div className="between lane-head">
+                  <h3>{title}</h3>
+                  <span className="lane-count">{items.length}</span>
+                </div>
               }
               className="lane stack"
             >
@@ -104,11 +114,13 @@ function Board({ tasks, matrix = false }: { tasks: Task[]; matrix?: boolean }) {
     </SortArea>
   )
 }
+
 export function plain(html: string) {
   const div = document.createElement('template')
   div.innerHTML = html
   return div.content.textContent ?? ''
 }
+
 export default function Notes() {
   const { data, prefs } = useLedger(),
     [view, choose] = useState<(typeof views)[number]>('Daftar'),
@@ -147,47 +159,49 @@ export default function Notes() {
     )
   const tasks = rows.filter((x) => x.kind === 'task'),
     notes = rows.filter((x) => x.kind === 'note')
+  const openTasks = tasks.filter((x) => x.status !== 'Done').length
+  const doneTasks = tasks.length - openTasks
+
   return (
     <>
       <PageTitle
         title="Catatan & Tugas"
-        detail={
-          tasks.filter((x) => x.status !== 'Done').length +
-          ' tugas terbuka · ' +
-          notes.length +
-          ' catatan'
-        }
+        detail={openTasks + ' tugas terbuka · ' + notes.length + ' catatan'}
       >
-        <Button onClick={() => open('focus')}>
+        <Button className="primary" onClick={() => open('focus')}>
           <Timer />
           Fokus
         </Button>
       </PageTitle>
       <div className="stack space">
-        <div className="toolbar wrap">
-          <input
-            type="search"
-            placeholder="Cari isi, judul, tag…"
-            aria-label="Cari catatan dan tugas"
-            value={q}
-            onChange={(e) => search(e.target.value)}
-          />
-          <Combo
-            label="Folder"
-            compact
-            value={folder}
-            items={[{ id: '', name: 'Semua folder' }, ...sortedFolders]}
-            onPick={pick}
-          />
-          <Select
-            label=""
-            aria-label="Bagian"
-            options={sections}
-            value={section}
-            onChange={(e) => set(e.target.value as typeof section)}
-          />
-          <History />
+        <div className="notes-bar">
+          <div className="toolbar wrap">
+            <input
+              type="search"
+              placeholder="Cari isi, judul, tag…"
+              aria-label="Cari catatan dan tugas"
+              value={q}
+              onChange={(e) => search(e.target.value)}
+            />
+            <Combo
+              label="Folder"
+              compact
+              value={folder}
+              items={[{ id: '', name: 'Semua folder' }, ...sortedFolders]}
+              onPick={pick}
+            />
+            <Select
+              label=""
+              aria-label="Bagian"
+              options={sections}
+              value={section}
+              onChange={(e) => set(e.target.value as typeof section)}
+            />
+            <History />
+          </div>
+          {section !== 'Sampah' && <Tabs items={views} value={view} onChange={choose} />}
         </div>
+
         {folders.length > 1 && (
           <details className="folders">
             <summary>Atur urutan folder</summary>
@@ -209,27 +223,41 @@ export default function Notes() {
             </SortArea>
           </details>
         )}
+
         {section === 'Sampah' ? (
-          <Panel title="Sampah · disimpan 30 hari">
-            {rows.map((r) => (
-              <div key={r.id} className="between line">
-                {r.name}
-                <Button onClick={() => commit([{ ...r, deleted: undefined, archived: false }])}>
-                  <ArchiveRestore />
-                  Pulihkan
-                </Button>
-              </div>
-            ))}
-            {!rows.length && <Empty>Sampah kosong.</Empty>}
-          </Panel>
+          <>
+            <div className="trash-banner">
+              Item di sampah disimpan 30 hari sebelum dihapus permanen.
+            </div>
+            <Panel title={`Item Terhapus (${rows.length})`}>
+              {rows.map((r) => (
+                <div key={r.id} className="between line trash-row">
+                  <div className="trash-row-main">
+                    <span className="pill">{r.kind === 'task' ? 'Tugas' : 'Catatan'}</span>
+                    <span className="left">
+                      <b>{r.name}</b>
+                      {r.folder && <small>{r.folder}</small>}
+                    </span>
+                  </div>
+                  <Button onClick={() => commit([{ ...r, deleted: undefined, archived: false }])}>
+                    <ArchiveRestore size={16} />
+                    Pulihkan
+                  </Button>
+                </div>
+              ))}
+              {!rows.length && <Empty>Sampah kosong.</Empty>}
+            </Panel>
+          </>
         ) : (
           <>
-            <div className="between wrap">
-              <h2>Tugas</h2>
-              <Tabs items={views} value={view} onChange={choose} />
-            </div>
             {view === 'Daftar' ? (
               <div className="panel">
+                <div className="between notes-panel-head">
+                  <h2>Daftar Tugas</h2>
+                  <small>
+                    {openTasks} terbuka · {doneTasks} selesai
+                  </small>
+                </div>
                 <Ordered items={tasks}>{(r) => <TaskLine r={r} tools />}</Ordered>
                 {!tasks.length && (
                   <Empty
@@ -248,7 +276,10 @@ export default function Notes() {
             ) : (
               <Board matrix tasks={tasks.filter((x) => x.status !== 'Done')} />
             )}
-            <h2>Catatan</h2>
+
+            <div className="between notes-section-head">
+              <h2>Catatan ({notes.length})</h2>
+            </div>
             <SortArea
               onMove={(target) => {
                 const next = shift(notes, target)
@@ -272,16 +303,26 @@ export default function Notes() {
                       aria-pressed={r.pin}
                       onClick={() => commit([{ ...r, pin: !r.pin }])}
                     >
-                      <Pin />
+                      <Pin size={16} />
                     </button>
-                    <button key={r.id} className="panel left stack" onClick={() => edit(r)}>
+                    <button key={r.id} className="panel note-card left" onClick={() => edit(r)}>
+                      <div className="note-card-meta">
+                        {r.folder && <span className="pill">{r.folder}</span>}
+                        <small>{fmt(r.updated, 'd MMM yyyy')}</small>
+                      </div>
                       <h3>
-                        {r.pin && <Pin size={16} />} {r.name}
+                        {r.pin && <Pin size={15} />} {r.name}
                       </h3>
                       <p>{plain(r.html).slice(0, 180)}</p>
-                      <small>
-                        {r.folder} · {fmt(r.updated)} {r.tags.map((t) => ' #' + t)}
-                      </small>
+                      {r.tags.length > 0 && (
+                        <div className="note-card-tags">
+                          {r.tags.map((t) => (
+                            <span key={t} className="pill">
+                              #{t}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </button>
                   </>
                 )}

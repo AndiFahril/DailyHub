@@ -158,6 +158,8 @@ export function toggleTask(r: Task) {
   )
 }
 export function TaskLine({ r, tools = false }: { r: Task; tools?: boolean }) {
+  const statusClass =
+    r.status === 'Doing' ? 'task-status-doing' : r.status === 'Done' ? 'task-status-done' : ''
   return (
     <div className="line task-line">
       <input
@@ -170,15 +172,29 @@ export function TaskLine({ r, tools = false }: { r: Task; tools?: boolean }) {
         <b className={r.status === 'Done' ? 'line-through' : ''}>{r.name}</b>
         {tools && (
           <small>
-            {r.folder} · {label[r.status]} · {Math.floor(r.seconds / 60)} / {r.estimate} menit{' '}
-            {r.tags.map((x) => ' #' + x)}
+            {Math.floor(r.seconds / 60)} / {r.estimate} menit {r.tags.map((x) => ' #' + x)}
           </small>
         )}
       </button>
       {tools && (
+        <span className="task-meta-pills">
+          {r.folder && <span className="pill">{r.folder}</span>}
+          <span className={'pill ' + statusClass}>{label[r.status]}</span>
+        </span>
+      )}
+      <span className={'priority level' + levels.indexOf(r.priority)}>
+        <Flag size={13} fill="currentColor" />
+        {r.priority}
+      </span>
+      {r.due && (
+        <small className={'task-due ' + (r.due < day() && r.status !== 'Done' ? 'negative' : '')}>
+          {r.due === day() ? 'Hari ini' : fmt(r.due, 'd MMM')}
+        </small>
+      )}
+      {tools && (
         <>
           <IconButton label={'Jadwalkan ' + r.name} onClick={() => open({ kind: 'event', task: r.id })}>
-            <CalendarClock />
+            <CalendarClock size={16} />
           </IconButton>
           <IconButton
             label={'Fokus ' + r.name}
@@ -187,18 +203,9 @@ export function TaskLine({ r, tools = false }: { r: Task; tools?: boolean }) {
               open('focus')
             }}
           >
-            <Timer />
+            <Timer size={16} />
           </IconButton>
         </>
-      )}
-      <span className={'priority level' + levels.indexOf(r.priority)}>
-        <Flag size={14} fill="currentColor" />
-        {r.priority}
-      </span>
-      {r.due && (
-        <small className={r.due < day() ? 'negative' : ''}>
-          {r.due === day() ? 'Hari ini' : fmt(r.due, 'd MMM')}
-        </small>
       )}
     </div>
   )

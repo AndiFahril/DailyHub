@@ -1,3 +1,58 @@
+.notes-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+.notes-bar .toolbar {
+  margin-bottom: 0;
+  flex: 1 1 360px;
+}
+.notes-section-head {
+  gap: 12px;
+}
+.notes-section-head h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+.notes-panel-head {
+  padding-bottom: 12px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.notes-panel-head h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+.notes-panel-head small {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Task list rows */
+.task-line .task-meta-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.task-line .task-due {
+  min-width: 56px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.task-status-doing {
+  background: var(--sky);
+  color: var(--navy);
+}
+.task-status-done {
+  background: var(--lime);
+  color: var(--navy);
+}
+
+/* Kanban & Eisenhower */
 .lanes,
 .note-grid,
 .matrix {
@@ -9,40 +64,165 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .note-grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(255px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
 }
 .lane {
-  padding: 14px;
-  background: var(--tint);
-  border-radius: var(--radius);
-  min-height: 110px;
+  padding: 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  min-height: 140px;
   align-content: start;
 }
+.lane-head {
+  padding-bottom: 10px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--border-subtle);
+  gap: 8px;
+}
+.lane-head h3 {
+  font-size: 14px;
+  font-weight: 600;
+}
+.lane-count {
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
 .lane.over {
-  background: var(--soft);
+  background: var(--brand-soft);
   outline: 2px dashed var(--brand);
 }
 .task-card {
-  background: var(--card);
-  padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
+  background: var(--bg-subtle);
+  padding: 12px 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-input);
   margin-top: 8px;
+  gap: 8px;
 }
+.task-card:hover {
+  border-color: var(--border-strong);
+}
+.task-card-top {
+  gap: 8px;
+}
+.task-card-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+.task-card-foot {
+  gap: 6px;
+}
+.task-card-foot small {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Note cards */
+.note-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  padding: 18px 20px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+}
+.note-card:hover {
+  border-color: var(--border-strong);
+}
+.note-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 32px;
+}
+.note-card-meta small {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.note-card h3 {
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: 0;
+}
+.note-card p {
+  font-size: 14px;
+  color: var(--text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.note-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+}
+
+/* Trash banner & rows */
+.trash-banner {
+  padding: 12px 16px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.trash-row {
+  gap: 12px;
+}
+.trash-row-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
 .handle {
   touch-action: none;
   cursor: grab;
-  color: var(--muted);
+  color: var(--text-secondary);
+}
+
+/* Note Editor */
+.editor-templates {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.editor-templates > small {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.editor-templates .btn {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 12px;
+  border-radius: var(--radius-pill);
 }
 .editor {
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-input);
+  background: var(--bg-surface);
+  overflow: hidden;
 }
-.editor .row {
+.editor-toolbar {
   gap: 2px;
-  border-bottom: 1px solid var(--line);
+  padding: 6px 8px;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-subtle);
 }
 .tiptap {
   min-height: 210px;
@@ -53,13 +233,13 @@
 }
 .tiptap p,
 .tiptap li {
-  color: var(--ink);
-  font-size: 1rem;
+  color: var(--text-primary);
+  font-size: 14px;
 }
 .tiptap ul,
 .tiptap ol {
   list-style: revert;
-  padding-left: 25px;
+  padding-left: 24px;
 }
 .tiptap li[data-checked] {
   display: flex;
@@ -67,31 +247,74 @@
 }
 .tiptap td,
 .tiptap th {
-  border: 1px solid var(--muted);
-  padding: 5px;
+  border: 1px solid var(--border-strong);
+  padding: 6px 8px;
 }
 .tiptap blockquote {
   padding-left: 12px;
   border-left: 4px solid var(--brand);
 }
 .tiptap pre {
-  background: var(--bg);
+  background: var(--bg-subtle);
   padding: 12px;
+  border-radius: var(--radius-sm);
   white-space: pre-wrap;
 }
 .tiptap a {
-  color: var(--accent);
+  color: var(--income);
   text-decoration: underline;
 }
+
+/* Focus Timer modal */
+.focus-body {
+  text-align: center;
+}
+.focus-task-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.focus-task-head b {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.focus-display {
+  padding: 24px 20px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.focus-display .timer {
+  color: var(--income);
+  line-height: 1.1;
+}
+.focus-display progress {
+  max-width: 240px;
+  height: 6px;
+}
+.focus-actions {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
 @media (max-width: 760px) {
   .matrix {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .lanes {
     display: flex;
     overflow: auto;
   }
   .lane {
-    min-width: 245px;
+    min-width: 255px;
+  }
+  .task-line .task-meta-pills {
+    display: none;
   }
 }
