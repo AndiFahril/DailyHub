@@ -18,13 +18,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { Empty, PageTitle } from '../../components/ui/kit'
-import {
-  ImageToPdfTool,
-  PdfCompressTool,
-  PdfMergeTool,
-  PdfSplitTool,
-  PdfToImageTool,
-} from './PdfTools'
+import { ImageToPdfTool, PdfCompressTool, PdfMergeTool, PdfSplitTool, PdfToImageTool } from './PdfTools'
 import { ImageCompressTool, ImageConvertTool, ImageResizeTool } from './ImageTools'
 import { SnippetTextTool } from './TextTools'
 import { ColorPickerModal, PasswordTool, QrModal } from './OtherTools'
@@ -42,23 +36,124 @@ type ToolSpec = {
 }
 
 const TOOLS: ToolSpec[] = [
-  { id: 'gabung-pdf', group: 'PDF', name: 'Gabung', desc: 'Satukan file PDF', icon: FilePlus2, route: 'gabung-pdf' },
-  { id: 'pisah-pdf', group: 'PDF', name: 'Pisah', desc: 'Ambil halaman', icon: Scissors, route: 'pisah-pdf' },
-  { id: 'kompres-pdf', group: 'PDF', name: 'Kompres', desc: 'Perkecil ukuran', icon: FileDown, route: 'kompres-pdf' },
-  { id: 'gambar-ke-pdf', group: 'PDF', name: 'Gambar ke PDF', desc: 'Ubah foto ke PDF', icon: FileImage, route: 'gambar-ke-pdf' },
-  { id: 'pdf-ke-gambar', group: 'PDF', name: 'PDF ke Gambar', desc: 'Ekspor PNG/JPG', icon: FileImage, route: 'pdf-ke-gambar' },
+  {
+    id: 'gabung-pdf',
+    group: 'PDF',
+    name: 'Gabung',
+    desc: 'Satukan file PDF',
+    icon: FilePlus2,
+    route: 'gabung-pdf',
+  },
+  {
+    id: 'pisah-pdf',
+    group: 'PDF',
+    name: 'Pisah',
+    desc: 'Ambil halaman',
+    icon: Scissors,
+    route: 'pisah-pdf',
+  },
+  {
+    id: 'kompres-pdf',
+    group: 'PDF',
+    name: 'Kompres',
+    desc: 'Perkecil ukuran',
+    icon: FileDown,
+    route: 'kompres-pdf',
+  },
+  {
+    id: 'gambar-ke-pdf',
+    group: 'PDF',
+    name: 'Gambar ke PDF',
+    desc: 'Ubah foto ke PDF',
+    icon: FileImage,
+    route: 'gambar-ke-pdf',
+  },
+  {
+    id: 'pdf-ke-gambar',
+    group: 'PDF',
+    name: 'PDF ke Gambar',
+    desc: 'Ekspor PNG/JPG',
+    icon: FileImage,
+    route: 'pdf-ke-gambar',
+  },
 
-  { id: 'kompres-gambar', group: 'Gambar', name: 'Kompres', desc: 'Kurangi ukuran JPG/PNG/WebP', icon: ImageDown, tone: 'sky', route: 'kompres-gambar' },
-  { id: 'resize-crop', group: 'Gambar', name: 'Resize/Crop', desc: 'Ubah dimensi dan potong', icon: Crop, route: 'resize-crop' },
-  { id: 'ubah-format', group: 'Gambar', name: 'Ubah format', desc: 'Konversi PNG, JPG, WebP', icon: RefreshCw, route: 'ubah-format' },
+  {
+    id: 'kompres-gambar',
+    group: 'Gambar',
+    name: 'Kompres',
+    desc: 'Kurangi ukuran JPG/PNG/WebP',
+    icon: ImageDown,
+    tone: 'sky',
+    route: 'kompres-gambar',
+  },
+  {
+    id: 'resize-crop',
+    group: 'Gambar',
+    name: 'Resize/Crop',
+    desc: 'Ubah dimensi dan potong',
+    icon: Crop,
+    route: 'resize-crop',
+  },
+  {
+    id: 'ubah-format',
+    group: 'Gambar',
+    name: 'Ubah format',
+    desc: 'Konversi PNG, JPG, WebP',
+    icon: RefreshCw,
+    route: 'ubah-format',
+  },
 
-  { id: 'snippet', group: 'Teks', name: 'Snippet', desc: 'Simpan dan salin teks cepat', icon: ClipboardList, tone: 'lime', route: 'snippet-teks' },
-  { id: 'penghitung-kata', group: 'Teks', name: 'Penghitung kata', desc: 'Kata, karakter, paragraf', icon: Hash, route: 'snippet-teks' },
-  { id: 'ubah-huruf', group: 'Teks', name: 'Ubah huruf', desc: 'Besar, kecil, judul', icon: CaseSensitive, route: 'snippet-teks' },
+  {
+    id: 'snippet',
+    group: 'Teks',
+    name: 'Snippet',
+    desc: 'Simpan dan salin teks cepat',
+    icon: ClipboardList,
+    tone: 'lime',
+    route: 'snippet-teks',
+  },
+  {
+    id: 'penghitung-kata',
+    group: 'Teks',
+    name: 'Penghitung kata',
+    desc: 'Kata, karakter, paragraf',
+    icon: Hash,
+    route: 'snippet-teks',
+  },
+  {
+    id: 'ubah-huruf',
+    group: 'Teks',
+    name: 'Ubah huruf',
+    desc: 'Besar, kecil, judul',
+    icon: CaseSensitive,
+    route: 'snippet-teks',
+  },
 
-  { id: 'qr-code', group: 'Lainnya', name: 'QR Code', desc: 'Buat kode QR tautan/teks', icon: QrCode, modal: 'qr' },
-  { id: 'color-picker', group: 'Lainnya', name: 'Color Picker', desc: 'Salin kode HEX & RGB', icon: Pipette, modal: 'color' },
-  { id: 'password-generator', group: 'Lainnya', name: 'Password Generator', desc: 'Kata sandi acak & aman', icon: KeyRound, tone: 'navy', route: 'password-generator' },
+  {
+    id: 'qr-code',
+    group: 'Lainnya',
+    name: 'QR Code',
+    desc: 'Buat kode QR tautan/teks',
+    icon: QrCode,
+    modal: 'qr',
+  },
+  {
+    id: 'color-picker',
+    group: 'Lainnya',
+    name: 'Color Picker',
+    desc: 'Salin kode HEX & RGB',
+    icon: Pipette,
+    modal: 'color',
+  },
+  {
+    id: 'password-generator',
+    group: 'Lainnya',
+    name: 'Password Generator',
+    desc: 'Kata sandi acak & aman',
+    icon: KeyRound,
+    tone: 'navy',
+    route: 'password-generator',
+  },
 ]
 
 const SUBPAGES: Record<string, { title: string; desc: string; render: () => React.ReactNode }> = {
@@ -140,9 +235,7 @@ export default function Utilities() {
 
   const q = query.trim().toLowerCase()
   const filtered = q
-    ? TOOLS.filter((item) =>
-        `${item.name} ${item.desc} ${item.group}`.toLowerCase().includes(q),
-      )
+    ? TOOLS.filter((item) => `${item.name} ${item.desc} ${item.group}`.toLowerCase().includes(q))
     : TOOLS
 
   return (

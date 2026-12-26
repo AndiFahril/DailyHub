@@ -238,11 +238,7 @@ export function ColorPickerModal({ onClose }: { onClose: () => void }) {
 
         <div className="row end">
           <div className="grow">
-            <Input
-              label="HEX"
-              value={hex}
-              onChange={(e) => setHex(e.target.value.toUpperCase())}
-            />
+            <Input label="HEX" value={hex} onChange={(e) => setHex(e.target.value.toUpperCase())} />
           </div>
           <Button onClick={() => copy(hex, 'Kode HEX')}>
             <Copy size={15} />

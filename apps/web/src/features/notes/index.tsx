@@ -226,9 +226,7 @@ export default function Notes() {
 
         {section === 'Sampah' ? (
           <>
-            <div className="trash-banner">
-              Item di sampah disimpan 30 hari sebelum dihapus permanen.
-            </div>
+            <div className="trash-banner">Item di sampah disimpan 30 hari sebelum dihapus permanen.</div>
             <Panel title={`Item Terhapus (${rows.length})`}>
               {rows.map((r) => (
                 <div key={r.id} className="between line trash-row">

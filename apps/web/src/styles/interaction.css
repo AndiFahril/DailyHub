@@ -5,11 +5,11 @@
 .tabs::before {
   content: '';
   position: absolute;
-  inset: 4px auto 4px 0;
+  inset: 3px auto 3px 0;
   width: var(--width, 0);
   transform: translateX(var(--left, 0));
-  background: var(--card);
-  border-radius: var(--radius);
+  background: var(--btn-primary-bg);
+  border-radius: var(--radius-sm);
   transition:
     transform var(--ease),
     width var(--ease);
@@ -17,7 +17,8 @@
 }
 .tabs button[aria-pressed='true'] {
   background: transparent;
-  font-weight: 700;
+  color: var(--btn-primary-ink);
+  font-weight: 500;
 }
 .tabs button {
   display: inline-flex;
@@ -41,7 +42,7 @@
 }
 .tx-stats strong {
   display: block;
-  font: 600 0.98rem var(--mono);
+  font: 600 14px var(--ui);
   font-variant-numeric: tabular-nums;
 }
 .neutral {

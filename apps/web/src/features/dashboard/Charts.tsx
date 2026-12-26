@@ -96,12 +96,7 @@ export function Flow({ rows, from, to }: { rows: Tx[]; from: string; to: string 
           from !== to && (
             <div className="interval-tabs" role="group" aria-label="Interval arus kas">
               {units.map((opt) => (
-                <button
-                  key={opt}
-                  type="button"
-                  aria-pressed={unit === opt}
-                  onClick={() => set(opt)}
-                >
+                <button key={opt} type="button" aria-pressed={unit === opt} onClick={() => set(opt)}>
                   {opt}
                 </button>
               ))}
@@ -286,7 +281,9 @@ export function Donut({ items }: { items: ReturnType<typeof breakdown> }) {
                   <i style={{ background: x.fill }} />
                   {x.name}
                 </span>
-                <b className="numeric">{detail ? rp(x.amount) : Math.round((100 * x.amount) / total) + '%'}</b>
+                <b className="numeric">
+                  {detail ? rp(x.amount) : Math.round((100 * x.amount) / total) + '%'}
+                </b>
               </div>
             ))}
           </div>

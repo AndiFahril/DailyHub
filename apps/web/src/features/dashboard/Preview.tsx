@@ -36,9 +36,7 @@ export function TrackPreview({ r }: { r: Item<'budget' | 'goal'> }) {
         <div className="between track-head">
           <b>{title}</b>
           <span className={'track-meta numeric ' + (exceeded ? 'negative' : '')}>
-            {exceeded
-              ? `Batas tercapai · ${rp(amount.used)}`
-              : `${rp(amount.used)} / ${rp(r.amount)}`}
+            {exceeded ? `Batas tercapai · ${rp(amount.used)}` : `${rp(amount.used)} / ${rp(r.amount)}`}
           </span>
         </div>
         <Progress label={title} value={amount.percent} />

@@ -75,14 +75,13 @@ export function TxLine({ r }: { r: Tx }) {
     !transfer && r.type === 'Pengeluaran' && category && Object.hasOwn(icons, category.icon)
       ? icons[category.icon as keyof typeof icons]
       : null
-  const Icon = CatIcon ?? (transfer ? ArrowRightLeft : r.type === 'Pemasukan' ? ArrowDownLeft : ArrowUpRight)
+  const Icon =
+    CatIcon ?? (transfer ? ArrowRightLeft : r.type === 'Pemasukan' ? ArrowDownLeft : ArrowUpRight)
   const tone = transfer ? 'neutral' : r.type === 'Pemasukan' ? 'positive' : 'expense'
   const wallet = (id: string) => data.wallet.find((w) => w.id === id)?.name
   const subtitle = transfer
     ? `${wallet(r.wallet) ?? ''} → ${wallet(r.to) ?? ''}${r.freq !== 'Tidak' ? ' · ' + r.freq : ''}`
-    : [wallet(r.wallet), category?.name, r.freq !== 'Tidak' ? r.freq : '']
-        .filter(Boolean)
-        .join(' · ')
+    : [wallet(r.wallet), category?.name, r.freq !== 'Tidak' ? r.freq : ''].filter(Boolean).join(' · ')
   return (
     <button className="line tx-item" onClick={() => edit(r)}>
       <span title={r.type} className={'flow-icon ' + tone}>
@@ -121,7 +120,10 @@ export function Track({ r }: { r: Item<'budget' | 'goal' | 'debt'> }) {
           : 'diterima'
 
   return (
-    <button className={'track finance-track' + (overdue ? ' finance-track-overdue' : '')} onClick={() => edit(r)}>
+    <button
+      className={'track finance-track' + (overdue ? ' finance-track-overdue' : '')}
+      onClick={() => edit(r)}
+    >
       <span className="between finance-track-head">
         <span className="finance-track-title">
           <b>{title || r.name}</b>
@@ -129,15 +131,14 @@ export function Track({ r }: { r: Item<'budget' | 'goal' | 'debt'> }) {
           {nearLimit && <span className="pill pill-warn">Hampir habis</span>}
           {achieved && <span className="pill pill-warn">Tercapai</span>}
           {r.kind === 'debt' && (
-            <span className={'pill ' + (r.type === 'Hutang' ? 'pill-navy' : 'pill-sky')}>
-              {r.type}
-            </span>
+            <span className={'pill ' + (r.type === 'Hutang' ? 'pill-navy' : 'pill-sky')}>{r.type}</span>
           )}
           {overdue && <span className="pill pill-danger">Lewat tenggat</span>}
         </span>
         <span
           className={
-            'numeric finance-track-pct ' + (exceeded || overdue ? 'negative' : achieved ? 'positive' : '')
+            'numeric finance-track-pct ' +
+            (exceeded || overdue ? 'negative' : achieved ? 'positive' : '')
           }
         >
           {Math.floor(a.percent)}%

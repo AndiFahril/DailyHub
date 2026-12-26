@@ -201,11 +201,7 @@ function Customize() {
                 />
               </div>
               <div className="row">
-                <IconButton
-                  label={'Naikkan ' + widgets[k]}
-                  disabled={!i}
-                  onClick={() => move(i, i - 1)}
-                >
+                <IconButton label={'Naikkan ' + widgets[k]} disabled={!i} onClick={() => move(i, i - 1)}>
                   <ChevronUp size={16} />
                 </IconButton>
                 <IconButton

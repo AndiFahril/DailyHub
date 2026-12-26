@@ -41,7 +41,7 @@ svg {
   flex: none;
 }
 svg.lucide {
-  stroke-width: 1.85;
+  stroke-width: 1.75;
 }
 a {
   text-decoration: none;
@@ -67,35 +67,33 @@ h1,
 h2,
 h3,
 .brand {
-  font-family: var(--display);
+  font-family: var(--ui);
   font-weight: 600;
-  letter-spacing: -0.005em;
-  line-height: 1.25;
+  letter-spacing: 0;
+  line-height: var(--leading-heading);
 }
 h1 {
-  font-size: clamp(1.35rem, 1.8vw, 1.7rem);
-  font-weight: 700;
-  letter-spacing: -0.025em;
+  font-size: 26px;
 }
 h2 {
-  font-size: 1.05rem;
+  font-size: 16px;
 }
 h3 {
-  font-size: 0.96rem;
+  font-size: 14px;
 }
 b {
-  font-weight: 620;
+  font-weight: 500;
 }
 p,
 small {
   color: var(--muted);
-  line-height: 1.55;
+  line-height: 1.5;
 }
 p {
-  font-size: 0.92rem;
+  font-size: 14px;
 }
 small {
-  font-size: 0.8rem;
+  font-size: 12px;
   display: block;
 }
 h1 + p {
@@ -113,11 +111,11 @@ h1 + p {
   color: var(--warning-ink);
   background: var(--warning-bg);
   padding: 10px;
-  border-radius: 10px;
+  border-radius: var(--radius);
 }
 .text-action {
-  font-weight: 620;
-  font-size: 0.84rem;
+  font-weight: 500;
+  font-size: 14px;
   white-space: nowrap;
 }
 .text-action:hover {
@@ -139,8 +137,6 @@ h1 + p {
 .brand,
 .profile,
 .search,
-.welcome,
-.welcome button,
 .task-line,
 .priority,
 .commands .command,
@@ -165,7 +161,7 @@ h1 + p {
 }
 .stack {
   display: grid;
-  gap: 14px;
+  gap: 16px;
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
 }
@@ -181,16 +177,16 @@ h1 + p {
 }
 .btn {
   position: relative;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--edge);
   border-radius: var(--radius-input);
   justify-content: center;
   padding: 0 16px;
   min-height: 40px;
   background: var(--bg-surface);
   color: var(--text-primary);
-  font-size: 0.88rem;
-  font-weight: 570;
-  gap: 9px;
+  font-size: 14px;
+  font-weight: 500;
+  gap: 8px;
   box-shadow: none;
   white-space: nowrap;
 }
@@ -198,8 +194,8 @@ h1 + p {
 .top svg,
 .nav-item svg,
 .search svg {
-  width: 19px;
-  height: 19px;
+  width: 18px;
+  height: 18px;
 }
 .btn:not(:disabled):hover,
 .btn[aria-pressed='true'],
@@ -213,8 +209,6 @@ h1 + p {
   color: var(--btn-primary-ink);
   border-color: var(--btn-primary-bg);
   background: var(--btn-primary-bg);
-  border-radius: var(--radius-pill);
-  box-shadow: none;
 }
 .btn.primary:not(:disabled):hover {
   background: var(--btn-primary-hover);
@@ -224,10 +218,10 @@ h1 + p {
   border: none;
   background: transparent;
   box-shadow: none;
-  min-height: 34px;
+  min-height: 36px;
   padding: 0;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   color: var(--muted);
   flex: none;
 }
@@ -235,7 +229,7 @@ h1 + p {
   color: var(--danger);
 }
 .btn.square {
-  width: 42px;
+  width: 40px;
   padding: 0;
 }
 .btn[aria-pressed='true'] {
@@ -251,5 +245,5 @@ h1 + p {
   cursor: pointer;
 }
 .period svg:last-of-type {
-  width: 15px;
+  width: 16px;
 }

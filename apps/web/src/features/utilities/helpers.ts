@@ -66,11 +66,17 @@ export function convertCase(text: string, mode: 'upper' | 'lower' | 'title' | 's
     case 'title':
       return text
         .toLowerCase()
-        .replace(/(^|\s)([a-zA-Z\u00C0-\u024F])/g, (_, sep: string, ch: string) => sep + ch.toUpperCase())
+        .replace(
+          /(^|\s)([a-zA-Z\u00C0-\u024F])/g,
+          (_, sep: string, ch: string) => sep + ch.toUpperCase(),
+        )
     case 'sentence':
       return text
         .toLowerCase()
-        .replace(/(^\s*|[.!?]\s+)([a-zA-Z\u00C0-\u024F])/g, (_, sep: string, ch: string) => sep + ch.toUpperCase())
+        .replace(
+          /(^\s*|[.!?]\s+)([a-zA-Z\u00C0-\u024F])/g,
+          (_, sep: string, ch: string) => sep + ch.toUpperCase(),
+        )
   }
 }
 
@@ -114,7 +120,10 @@ export function generatePassword(opts: PasswordOptions): string {
   return chars.join('')
 }
 
-export function passwordStrength(opts: PasswordOptions): { label: string; tone: 'lime' | 'sky' | 'danger' } {
+export function passwordStrength(opts: PasswordOptions): {
+  label: string
+  tone: 'lime' | 'sky' | 'danger'
+} {
   const kinds = [opts.upper, opts.lower, opts.numbers, opts.symbols].filter(Boolean).length
   const score = (opts.length >= 16 ? 2 : opts.length >= 12 ? 1 : 0) + kinds
   if (score >= 5) return { label: 'Kekuatan: Sangat kuat', tone: 'lime' }

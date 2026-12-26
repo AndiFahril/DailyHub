@@ -1,6 +1,15 @@
 import { useState } from 'react'
 import { Copy, Plus, Trash2 } from 'lucide-react'
-import { Button, Empty, IconButton, Input, Modal, Panel, Select, TextArea } from '../../components/ui/kit'
+import {
+  Button,
+  Empty,
+  IconButton,
+  Input,
+  Modal,
+  Panel,
+  Select,
+  TextArea,
+} from '../../components/ui/kit'
 import { toast } from '../../data/store'
 import { convertCase, textStats } from './helpers'
 

@@ -108,10 +108,7 @@ export function ImageCompressTool() {
             </label>
           </div>
 
-          <Panel
-            title="Kualitas kompresi"
-            action={<span className="pill numeric">{quality}%</span>}
-          >
+          <Panel title="Kualitas kompresi" action={<span className="pill numeric">{quality}%</span>}>
             <div className="stack">
               <input
                 aria-label="Kualitas kompresi"

@@ -110,7 +110,13 @@ export function PdfMergeTool() {
         </span>
         <b>Seret dan lepas file PDF di sini</b>
         <small>Maksimal 25 MB per file · Diproses langsung di browser</small>
-        <Button type="button" onClick={(e) => { e.stopPropagation(); inputRef.current?.click() }}>
+        <Button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation()
+            inputRef.current?.click()
+          }}
+        >
           <Upload size={15} />
           Pilih file PDF
         </Button>
@@ -339,7 +345,9 @@ export function PdfCompressTool() {
             </Panel>
             <Panel
               title="Ukuran sesudah"
-              action={savedPct > 0 ? <span className="pill pill-warn">Hemat {savedPct}%</span> : undefined}
+              action={
+                savedPct > 0 ? <span className="pill pill-warn">Hemat {savedPct}%</span> : undefined
+              }
             >
               <div className="util-stat-big accent">{formatBytes(result.size)}</div>
               <small>{busy ? 'Memproses…' : 'Siap diunduh'}</small>

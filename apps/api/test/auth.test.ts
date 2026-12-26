@@ -49,9 +49,9 @@ it('menolak origin, CSRF, dan identitas berbeda', async () => {
     expect(
       (await request('/api/snapshot', a.cookie, undefined, { origin: 'http://evil.invalid' })).code,
     ).toBe(403)
-    expect(
-      (await request('/api/changes', a.cookie, { revision: 0 }, { 'x-dailyhub': '0' })).code,
-    ).toBe(403)
+    expect((await request('/api/changes', a.cookie, { revision: 0 }, { 'x-dailyhub': '0' })).code).toBe(
+      403,
+    )
     expect(
       (await request('/api/changes', a.cookie, { revision: 0 }, { 'x-ledger-user': b.body.id })).code,
     ).toBe(401)
