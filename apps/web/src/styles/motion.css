@@ -39,8 +39,8 @@
   color-scheme: dark;
 }
 ::selection {
-  color: var(--card);
-  background: var(--accent);
+  color: var(--btn-primary-ink);
+  background: var(--btn-primary-bg);
 }
 :root:not([data-ready]) * {
   transition: none !important;
@@ -73,20 +73,21 @@ textarea,
 }
 .btn.primary,
 .today {
-  background: var(--accent);
-  color: var(--card);
-  border-color: var(--accent);
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-ink);
+  border-color: var(--btn-primary-bg);
 }
 .btn.primary:not(:disabled):hover {
-  background: var(--hover-primary);
+  background: var(--btn-primary-hover);
+  border-color: var(--btn-primary-hover);
 }
 .top .search:focus-visible,
 .combo-box button:focus-visible {
   outline-offset: -3px;
 }
 input:is([type='time'], [type='date'], [type='month']) {
-  font-family: var(--mono);
-  font-size: 0.85rem;
+  font-family: var(--ui);
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
 input:is([type='time'], [type='date'], [type='month'])::-webkit-calendar-picker-indicator {
@@ -168,9 +169,6 @@ dialog[data-closing][open] {
 dialog.drawer[data-closing][open] {
   animation: leave-drawer var(--fade) forwards;
 }
-progress {
-  color: var(--chart-green);
-}
 progress::-webkit-progress-value {
   transform-origin: left;
   animation: fill-track 200ms var(--curve);
@@ -191,7 +189,7 @@ progress::-moz-progress-bar {
   border-color: var(--accent);
   overflow: visible;
   min-height: 22px;
-  font: 600 0.75rem var(--mono);
+  font: 600 12px var(--ui);
   white-space: nowrap;
 }
 .lane.stack.over {

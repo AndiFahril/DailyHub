@@ -17,19 +17,22 @@ import { day, fmt, rp, rpCompact } from '@dailyhub/shared/i18n'
 import { series } from '@dailyhub/shared/domain/period'
 import { sum, totals } from '@dailyhub/shared/domain/finance'
 import type { Tx, Item } from '@dailyhub/shared/domain/schema'
-import { Panel, Empty, Select, IconButton } from '../../components/ui/kit'
+import { Panel, Empty, IconButton } from '../../components/ui/kit'
 import { open } from '../../data/store'
 import { Ellipsis } from 'lucide-react'
+
 export const green = 'var(--chart-green)',
   red = 'var(--chart-red)'
+
 const style = {
-  background: 'var(--card)',
-  color: 'var(--ink)',
-  borderRadius: 4,
-  border: '1px solid var(--line)',
-  fontSize: 13,
+  background: 'var(--bg-surface)',
+  color: 'var(--text-primary)',
+  borderRadius: 8,
+  border: '1px solid var(--border-subtle)',
+  fontFamily: 'var(--ui)',
+  fontSize: 12,
 }
-const tick = { fontFamily: 'var(--mono)', fill: 'var(--muted)', fontSize: 12 }
+const tick = { fontFamily: 'var(--ui)', fill: 'var(--text-secondary)', fontSize: 12 }
 const amount = (v: unknown) => rp(Number(v))
 const short = (n: number) =>
   n >= 1e9
@@ -39,6 +42,7 @@ const short = (n: number) =>
       : n >= 1e3
         ? (n / 1e3).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' rb'
         : String(n)
+
 export function Chart({
   label,
   children,
@@ -61,6 +65,7 @@ export function Chart({
     </div>
   )
 }
+
 export function Legend() {
   return (
     <div className="row legend">
@@ -75,6 +80,9 @@ export function Legend() {
     </div>
   )
 }
+
+const units = ['Harian', 'Mingguan', 'Bulanan'] as const
+
 export function Flow({ rows, from, to }: { rows: Tx[]; from: string; to: string }) {
   const [unit, set] = useState('Harian')
   const points = series(rows, from, to, unit)
@@ -86,13 +94,13 @@ export function Flow({ rows, from, to }: { rows: Tx[]; from: string; to: string 
           <small>Bulanan</small>
         ) : (
           from !== to && (
-            <Select
-              label=""
-              aria-label="Interval arus kas"
-              value={unit}
-              options={['Harian', 'Mingguan', 'Bulanan']}
-              onChange={(e) => set(e.target.value)}
-            />
+            <div className="interval-tabs" role="group" aria-label="Interval arus kas">
+              {units.map((opt) => (
+                <button key={opt} type="button" aria-pressed={unit === opt} onClick={() => set(opt)}>
+                  {opt}
+                </button>
+              ))}
+            </div>
           )
         )
       }
@@ -110,10 +118,10 @@ export function Flow({ rows, from, to }: { rows: Tx[]; from: string; to: string 
       ) : (
         <>
           <Legend />
-          <Chart label="Arus kas pemasukan dan pengeluaran" height={200}>
+          <Chart label="Arus kas pemasukan dan pengeluaran" height={212}>
             {points.length < 7 ? (
-              <BarChart data={points} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
-                <CartesianGrid stroke="var(--line)" strokeDasharray="3 3" vertical={false} />
+              <BarChart data={points} margin={{ top: 10, right: 8, left: 0, bottom: 0 }} barGap={4}>
+                <CartesianGrid stroke="var(--border-subtle)" strokeDasharray="3 3" vertical={false} />
                 <XAxis dataKey="label" tick={tick} axisLine={false} tickLine={false} tickMargin={8} />
                 <YAxis
                   domain={[0, 'auto']}
@@ -121,7 +129,7 @@ export function Flow({ rows, from, to }: { rows: Tx[]; from: string; to: string 
                   axisLine={false}
                   tickLine={false}
                   tick={tick}
-                  width={68}
+                  width={60}
                   tickMargin={8}
                   tickCount={4}
                 />
@@ -131,6 +139,7 @@ export function Flow({ rows, from, to }: { rows: Tx[]; from: string; to: string 
                   dataKey="income"
                   fill={green}
                   radius={[4, 4, 0, 0]}
+                  maxBarSize={16}
                   isAnimationActive={false}
                 />
                 <Bar
@@ -138,20 +147,13 @@ export function Flow({ rows, from, to }: { rows: Tx[]; from: string; to: string 
                   dataKey="expense"
                   fill={red}
                   radius={[4, 4, 0, 0]}
+                  maxBarSize={16}
                   isAnimationActive={false}
                 />
               </BarChart>
             ) : (
-              <AreaChart data={points} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
-                <defs>
-                  {[green, red].map((c, i) => (
-                    <linearGradient id={'flow' + i} key={c} x1="0" x2="0" y1="0" y2="1">
-                      <stop offset="0%" stopColor={c} stopOpacity={0.21} />
-                      <stop offset="100%" stopColor={c} stopOpacity={0.01} />
-                    </linearGradient>
-                  ))}
-                </defs>
-                <CartesianGrid stroke="var(--line)" strokeDasharray="3 3" vertical={false} />
+              <AreaChart data={points} margin={{ top: 10, right: 8, left: 0, bottom: 0 }}>
+                <CartesianGrid stroke="var(--border-subtle)" strokeDasharray="3 3" vertical={false} />
                 <XAxis
                   dataKey="label"
                   tick={tick}
@@ -167,14 +169,14 @@ export function Flow({ rows, from, to }: { rows: Tx[]; from: string; to: string 
                   axisLine={false}
                   tickLine={false}
                   tick={tick}
-                  width={68}
+                  width={60}
                   tickMargin={8}
                   tickCount={4}
                 />
                 <Tooltip
                   formatter={amount}
                   contentStyle={style}
-                  cursor={{ stroke: 'var(--muted)', strokeDasharray: '3 3' }}
+                  cursor={{ stroke: 'var(--border-strong)', strokeDasharray: '3 3' }}
                 />
                 {['income', 'expense'].map((x, i) => (
                   <Area
@@ -183,10 +185,11 @@ export function Flow({ rows, from, to }: { rows: Tx[]; from: string; to: string 
                     dataKey={x}
                     type="monotone"
                     stroke={i ? red : green}
-                    strokeWidth={2.5}
-                    fill={'url(#flow' + i + ')'}
+                    strokeWidth={2}
+                    fill={i ? red : green}
+                    fillOpacity={0.12}
                     dot={points.length === 1}
-                    activeDot={{ r: 5, strokeWidth: 2 }}
+                    activeDot={{ r: 4, strokeWidth: 2 }}
                     isAnimationActive={false}
                   />
                 ))}
@@ -198,6 +201,7 @@ export function Flow({ rows, from, to }: { rows: Tx[]; from: string; to: string 
     </Panel>
   )
 }
+
 export function breakdown(rows: Tx[], categories: Item<'category'>[]) {
   const groups = new Map<string, Tx[]>()
   for (const r of rows)
@@ -210,11 +214,12 @@ export function breakdown(rows: Tx[], categories: Item<'category'>[]) {
     const c = categories.find((x) => x.id === id)
     return {
       name: c?.name ?? 'Lainnya',
-      fill: c?.color ? 'color-mix(in srgb,' + c.color + ' 82%,var(--ink))' : 'var(--fallback-chart)',
+      fill: c?.color || 'var(--fallback-chart)',
       amount: sum(entries),
     }
   }).sort((a, b) => b.amount - a.amount)
 }
+
 export function Donut({ items }: { items: ReturnType<typeof breakdown> }) {
   const [detail, toggle] = useState(false)
   const total = sum(items)
@@ -228,7 +233,7 @@ export function Donut({ items }: { items: ReturnType<typeof breakdown> }) {
             label="Ganti persentase atau nominal"
             onClick={() => toggle(!detail)}
           >
-            <Ellipsis />
+            <Ellipsis size={16} />
           </IconButton>
         ) : undefined
       }
@@ -246,16 +251,16 @@ export function Donut({ items }: { items: ReturnType<typeof breakdown> }) {
       ) : (
         <div className="donut-layout">
           <div className="donut">
-            <Chart label={'Total pengeluaran ' + rp(total)} height={208}>
+            <Chart label={'Total pengeluaran ' + rp(total)} height={168}>
               <PieChart>
                 <Pie
                   data={items}
                   dataKey="amount"
                   nameKey="name"
-                  innerRadius="77%"
-                  outerRadius="98%"
+                  innerRadius="68%"
+                  outerRadius="94%"
                   paddingAngle={2}
-                  cornerRadius={1}
+                  cornerRadius={2}
                   stroke="none"
                   startAngle={90}
                   endAngle={-270}
@@ -266,7 +271,7 @@ export function Donut({ items }: { items: ReturnType<typeof breakdown> }) {
             </Chart>
             <div className="donut-center" title={rp(total)}>
               <small>Total</small>
-              <b>{rpCompact(total)}</b>
+              <b className="numeric">{rpCompact(total)}</b>
             </div>
           </div>
           <div className="category-legend">
@@ -276,7 +281,9 @@ export function Donut({ items }: { items: ReturnType<typeof breakdown> }) {
                   <i style={{ background: x.fill }} />
                   {x.name}
                 </span>
-                <b>{detail ? rp(x.amount) : Math.round((100 * x.amount) / total) + '%'}</b>
+                <b className="numeric">
+                  {detail ? rp(x.amount) : Math.round((100 * x.amount) / total) + '%'}
+                </b>
               </div>
             ))}
           </div>
@@ -285,6 +292,7 @@ export function Donut({ items }: { items: ReturnType<typeof breakdown> }) {
     </Panel>
   )
 }
+
 export function Trend({ rows, to }: { rows: Tx[]; to: string }) {
   const values = Array.from({ length: 12 }, (_, i) => {
     const date = addMonths(startOfMonth(to), i - 11)
@@ -297,23 +305,25 @@ export function Trend({ rows, to }: { rows: Tx[]; to: string }) {
     <Panel title="Tren 12 bulan">
       <Legend />
       <Chart label="Tren arus kas 12 bulan">
-        <BarChart data={values}>
-          <CartesianGrid vertical={false} stroke="var(--line)" />
-          <YAxis width={74} tick={tick} axisLine={false} tickLine={false} tickFormatter={short} />
+        <BarChart data={values} barGap={4}>
+          <CartesianGrid vertical={false} stroke="var(--border-subtle)" strokeDasharray="3 3" />
+          <YAxis width={64} tick={tick} axisLine={false} tickLine={false} tickFormatter={short} />
           <XAxis dataKey="name" axisLine={false} tickLine={false} tick={tick} />
           <Tooltip formatter={amount} contentStyle={style} />
           <Bar
             name="Pemasukan"
             dataKey="income"
             fill={green}
-            radius={[5, 5, 0, 0]}
+            radius={[4, 4, 0, 0]}
+            maxBarSize={16}
             isAnimationActive={false}
           />
           <Bar
             name="Pengeluaran"
             dataKey="expense"
             fill={red}
-            radius={[5, 5, 0, 0]}
+            radius={[4, 4, 0, 0]}
+            maxBarSize={16}
             isAnimationActive={false}
           />
         </BarChart>
@@ -321,4 +331,5 @@ export function Trend({ rows, to }: { rows: Tx[]; to: string }) {
     </Panel>
   )
 }
+
 export { Heatmap } from './Heatmap'

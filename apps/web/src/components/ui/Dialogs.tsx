@@ -2,10 +2,12 @@ import { lazy, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { addDays } from '@dailyhub/shared/domain/civil'
 import {
-  Bell,
+  AlertCircle,
+  AlertTriangle,
   BookOpen,
   CalendarPlus,
   FileUp,
+  LayoutDashboard,
   ListPlus,
   Search,
   Settings,
@@ -23,11 +25,13 @@ import { AgendaLine } from '../../features/calendar/Agenda'
 import { widgets, ordered } from '../../features/dashboard/widgets'
 import { TaskForm } from '../../features/notes/task'
 import Focus from '../../features/notes/Focus'
+
 const Intro = lazy(() => import('../../features/settings').then((m) => ({ default: m.Intro })))
 const FinanceForm = lazy(() => import('../../features/finance/Form')),
   EventForm = lazy(() => import('../../features/calendar/Form')),
   Editor = lazy(() => import('../../features/notes/Editor')),
   Exchange = lazy(() => import('../../features/finance/Exchange'))
+
 function Quick({ search = false }: { search?: boolean }) {
   const { data } = useLedger(),
     [q, set] = useState('')
@@ -54,11 +58,12 @@ function Quick({ search = false }: { search?: boolean }) {
     )
     .slice(0, 30)
   const cmds = [
-    ['tx', Wallet],
-    ['event', CalendarPlus],
-    ['task', ListPlus],
-    ['note', BookOpen],
+    ['tx', Wallet, 'Catat keluar atau masuk', 'tile-blue'],
+    ['event', CalendarPlus, 'Jadwalkan di kalender', 'tile-sky'],
+    ['task', ListPlus, 'Tambah ke daftar kerja', 'tile-lime'],
+    ['note', BookOpen, 'Tulis ide atau notulen', 'tile-navy'],
   ] as const
+
   return (
     <Modal title={search ? 'Pencarian & perintah' : 'Tambah'}>
       <div
@@ -76,73 +81,99 @@ function Quick({ search = false }: { search?: boolean }) {
           buttons[next]?.focus()
         }}
       >
-        {search && (
-          <div className="row">
-            <Search />
-            <input
-              autoFocus
-              aria-label="Pencarian"
-              placeholder="Cari transaksi, tugas, catatan, atau agenda…"
-              value={q}
-              onChange={(e) => set(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter')
-                  e.currentTarget.closest('.stack')?.querySelector<HTMLElement>('.command')?.click()
-              }}
-            />
-          </div>
-        )}
-        <div className="commands">
-          {cmds
-            .filter(([k]) => match('Tambah ' + t[k]))
-            .map(([k, I]) => (
-              <button key={k} className="command line" onClick={() => open({ kind: k })}>
-                <I />
-                Tambah {t[k]}
+        {search ? (
+          <>
+            <div className="search-box">
+              <Search size={16} aria-hidden="true" />
+              <input
+                autoFocus
+                aria-label="Pencarian"
+                placeholder="Cari transaksi, tugas, catatan, atau agenda…"
+                value={q}
+                onChange={(e) => set(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter')
+                    e.currentTarget.closest('.stack')?.querySelector<HTMLElement>('.command')?.click()
+                }}
+              />
+              <kbd>ESC</kbd>
+            </div>
+            <div className="commands">
+              {q && (
+                <>
+                  <small className="cmd-group">Hasil pencarian</small>
+                  {items.map((r) => {
+                    const title =
+                      r.kind === 'budget'
+                        ? (data.category.find((c) => c.id === r.category)?.name ?? r.name)
+                        : r.name
+                    return (
+                      <button className="command line" key={r.id} onClick={() => edit(r)}>
+                        <span className="pill">{t[r.kind]}</span>
+                        <span className="grow left">{title}</span>
+                        {r.kind === 'tx' && (
+                          <small className="numeric">
+                            {rp(r.amount)} · {fmt(r.start, 'd MMM')}
+                          </small>
+                        )}
+                      </button>
+                    )
+                  })}
+                  {!items.length && <small className="cmd-empty">Tidak ada entri yang cocok.</small>}
+                </>
+              )}
+              <small className="cmd-group">Perintah cepat</small>
+              {cmds
+                .filter(([k]) => match('Tambah ' + t[k]))
+                .map(([k, I]) => (
+                  <button key={k} className="command line" onClick={() => open({ kind: k })}>
+                    <I size={16} />
+                    Tambah {t[k]}
+                  </button>
+                ))}
+              {match(t.home) && (
+                <Link className="command line" to="/" onClick={() => open()}>
+                  <LayoutDashboard size={16} />
+                  {t.home}
+                </Link>
+              )}
+              {match('Pengaturan') && (
+                <Link className="command line" to="/pengaturan" onClick={() => open()}>
+                  <Settings size={16} />
+                  Pengaturan
+                </Link>
+              )}
+              {match('Impor Ekspor') && (
+                <button className="command line" onClick={() => open('data')}>
+                  <FileUp size={16} />
+                  Impor / Ekspor
+                </button>
+              )}
+            </div>
+          </>
+        ) : (
+          <div className="quick-grid">
+            {cmds.map(([k, I, desc, tone]) => (
+              <button
+                key={k}
+                aria-label={'Tambah ' + t[k]}
+                className="command quick-tile"
+                onClick={() => open({ kind: k })}
+              >
+                <span className={'quick-tile-icon ' + tone} aria-hidden="true">
+                  <I size={18} />
+                </span>
+                <b>{t[k]}</b>
+                <small>{desc}</small>
               </button>
             ))}
-          {search && match(t.home) && (
-            <Link className="command line" to="/" onClick={() => open()}>
-              {t.home}
-            </Link>
-          )}
-          {search && match('Pengaturan') && (
-            <Link className="command line" to="/pengaturan" onClick={() => open()}>
-              <Settings />
-              Pengaturan
-            </Link>
-          )}
-          {search && match('Impor Ekspor') && (
-            <button className="command line" onClick={() => open('data')}>
-              <FileUp />
-              Impor / Ekspor
-            </button>
-          )}
-          {search &&
-            q &&
-            items.map((r) => {
-              const title =
-                r.kind === 'budget'
-                  ? (data.category.find((c) => c.id === r.category)?.name ?? r.name)
-                  : r.name
-              return (
-                <button className="command line" key={r.id} onClick={() => edit(r)}>
-                  <small>{t[r.kind]}</small>
-                  <span className="grow left">{title}</span>
-                  {r.kind === 'tx' && (
-                    <small className="numeric">
-                      {rp(r.amount)} · {fmt(r.start, 'd MMM')}
-                    </small>
-                  )}
-                </button>
-              )
-            })}
-          {search && q && !items.length && <small>Tidak ada entri yang cocok.</small>}
-        </div>
+          </div>
+        )}
       </div>
     </Modal>
   )
 }
+
 function Customize() {
   const { prefs } = useLedger(),
     keys = ordered(prefs),
@@ -154,37 +185,46 @@ function Customize() {
   }
   return (
     <Drawer title="Atur widget">
-      <p>Centang untuk menampilkan, lalu atur urutan.</p>
-      {keys.map((k, i) => (
-        <div className="line" key={k}>
-          <div className="grow">
-            <Check
-              label={widgets[k]}
-              checked={!hidden.includes(k)}
-              onChange={(e) => {
-                const next = e.target.checked ? hidden.filter((x) => x !== k) : [...hidden, k]
-                void configure({ hidden: next })
-              }}
-            />
-          </div>
-          <IconButton label={'Naikkan ' + widgets[k]} disabled={!i} onClick={() => move(i, i - 1)}>
-            <ChevronUp />
-          </IconButton>
-          <IconButton
-            label={'Turunkan ' + widgets[k]}
-            disabled={i === keys.length - 1}
-            onClick={() => move(i, i + 1)}
-          >
-            <ChevronDown />
-          </IconButton>
+      <div className="stack">
+        <small>Centang untuk menampilkan, lalu atur urutan widget di Dashboard.</small>
+        <div className="drawer-list">
+          {keys.map((k, i) => (
+            <div className="drawer-row" key={k}>
+              <div className="grow">
+                <Check
+                  label={widgets[k]}
+                  checked={!hidden.includes(k)}
+                  onChange={(e) => {
+                    const next = e.target.checked ? hidden.filter((x) => x !== k) : [...hidden, k]
+                    void configure({ hidden: next })
+                  }}
+                />
+              </div>
+              <div className="row">
+                <IconButton label={'Naikkan ' + widgets[k]} disabled={!i} onClick={() => move(i, i - 1)}>
+                  <ChevronUp size={16} />
+                </IconButton>
+                <IconButton
+                  label={'Turunkan ' + widgets[k]}
+                  disabled={i === keys.length - 1}
+                  onClick={() => move(i, i + 1)}
+                >
+                  <ChevronDown size={16} />
+                </IconButton>
+              </div>
+            </div>
+          ))}
         </div>
-      ))}
-      <Button onClick={() => void configure({ hidden: defaultHidden, order: [] })}>
-        Kembalikan bawaan
-      </Button>
+        <div className="drawer-foot">
+          <Button onClick={() => void configure({ hidden: defaultHidden, order: [] })}>
+            Kembalikan bawaan
+          </Button>
+        </div>
+      </div>
     </Drawer>
   )
 }
+
 function Alerts() {
   const { data } = useLedger()
   const slots = schedule(data, day(), day(addDays(new Date(), 7))).filter(
@@ -194,23 +234,63 @@ function Alerts() {
   return (
     <Drawer title="Pengingat">
       <div className="stack">
-        {warnings.map((b) => (
-          <button key={b.id} className="line" onClick={() => edit(b)}>
-            <Bell />
-            {b.name} · {budget(b, data.tx).warning}
-          </button>
-        ))}
-        {slots.map((s) => (
-          <AgendaLine slot={s} key={s.row.id + s.occ} withDate />
-        ))}
+        {warnings.length > 0 && (
+          <div className="drawer-section">
+            <h3>Peringatan anggaran</h3>
+            <div className="drawer-list">
+              {warnings.map((b) => {
+                const info = budget(b, data.tx)
+                const exceeded = info.percent >= 100
+                const catName = data.category.find((c) => c.id === b.category)?.name ?? b.name
+                return (
+                  <button
+                    key={b.id}
+                    className={'alert-card' + (exceeded ? ' alert-card-danger' : '')}
+                    onClick={() => edit(b)}
+                  >
+                    {exceeded ? (
+                      <AlertCircle size={16} className="negative" />
+                    ) : (
+                      <AlertTriangle size={16} />
+                    )}
+                    <span className="grow left">
+                      <b>
+                        {catName} · {info.warning}
+                      </b>
+                      <small className="numeric">
+                        {rp(info.used)} / {rp(b.amount)} ({Math.floor(info.percent)}%)
+                      </small>
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        )}
+
+        {slots.length > 0 && (
+          <div className="drawer-section">
+            <h3>Kegiatan 7 hari ke depan</h3>
+            <div className="drawer-list">
+              {slots.map((s) => (
+                <AgendaLine slot={s} key={s.row.id + s.occ} withDate />
+              ))}
+            </div>
+          </div>
+        )}
+
         {!slots.length && !warnings.length && <Empty>Tidak ada pengingat 7 hari ke depan.</Empty>}
-        <Link to="/pengaturan" className="text-action" onClick={() => open()}>
-          Atur notifikasi browser
-        </Link>
+
+        <div className="drawer-foot">
+          <Link to="/pengaturan" className="text-action" onClick={() => open()}>
+            Atur notifikasi browser
+          </Link>
+        </div>
       </div>
     </Drawer>
   )
 }
+
 export function Dialogs() {
   const v = useUI((s) => s.view)
   if (!v) return null

@@ -18,8 +18,8 @@
   border-radius: var(--radius);
   padding: 2px 5px 2px 10px;
   overflow: hidden;
-  font-size: 0.91rem;
-  font-weight: 450;
+  font-size: 14px;
+  font-weight: 400;
 }
 .combo-box > svg,
 .combo-option > svg {
@@ -107,7 +107,8 @@
   border-radius: 4px;
 }
 .combo-option small {
-  font: 500 0.71rem var(--mono);
+  font: 500 12px var(--ui);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .combo-option[data-active='true'] {
@@ -165,9 +166,9 @@
 }
 .extras-bar .expand-all {
   margin-left: auto;
-  font-weight: 650;
+  font-weight: 500;
   color: var(--accent);
-  font-size: 0.855rem;
+  font-size: 14px;
 }
 .extras-bar svg {
   width: 17px;
@@ -218,10 +219,10 @@
   field-sizing: content;
 }
 .money input#cash {
-  font: 600 clamp(1.25rem, 4vw, 1.85rem) var(--mono);
+  font: 600 clamp(20px, 4vw, 28px) var(--ui);
   color: var(--accent);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.02em;
   padding: 8px 12px;
 }
 .receipt-field {
@@ -339,7 +340,8 @@
   pointer-events: none;
   padding-left: 7px;
   color: var(--ink);
-  font: 500 0.84rem var(--mono);
+  font: 500 14px var(--ui);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
   overflow: hidden;
 }

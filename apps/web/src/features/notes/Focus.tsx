@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Combo } from '../../components/ui/Combo'
-import { Button, Input, Modal } from '../../components/ui/kit'
+import { Button, Input, Modal, Progress } from '../../components/ui/kit'
 import { serial, logTime } from '../../data/client'
 import { db, toast, useLedger } from '../../data/store'
 import { create } from 'zustand'
@@ -91,17 +91,27 @@ export default function Focus() {
   )
   const [minutes, choose] = useState(25)
   const left = s ? s.duration - spent(s) : minutes * 60
+  const percent = s ? (spent(s) / s.duration) * 100 : 0
   return (
     <Modal title="Timer fokus">
-      <div className="stack">
+      <div className="stack focus-body">
         {s ? (
-          <p>{tasks.find((t) => t.id === task)?.name ?? 'Tugas aktif'}</p>
+          <div className="focus-task-head">
+            <span className={'pill ' + (s.start ? 'task-status-done' : '')}>
+              {s.start ? 'Sedang fokus' : 'Dijeda'}
+            </span>
+            <b>{tasks.find((t) => t.id === task)?.name ?? 'Tugas aktif'}</b>
+            <small>Target sesi: {Math.round(s.duration / 60)} menit</small>
+          </div>
         ) : (
           <Combo items={tasks} label="Tugas" value={task} clear={false} onPick={set} />
         )}
         {!tasks.length && <p>Buat tugas aktif untuk mencatat waktu.</p>}
-        <div className="timer">
-          {String(Math.floor(left / 60)).padStart(2, '0')}:{String(left % 60).padStart(2, '0')}
+        <div className="focus-display">
+          <div className="timer">
+            {String(Math.floor(left / 60)).padStart(2, '0')}:{String(left % 60).padStart(2, '0')}
+          </div>
+          {s && <Progress value={percent} label="Progres fokus" />}
         </div>
         {!s ? (
           <>
@@ -122,23 +132,24 @@ export default function Focus() {
             </Button>
           </>
         ) : (
-          <div className="row">
-            <Button onClick={() => store({ ...s, start: s.start ? 0 : Date.now(), elapsed: spent(s) })}>
-              {s.start ? 'Jeda' : 'Lanjutkan'}
-            </Button>
+          <div className="row focus-actions">
             <Button
+              className="danger"
               onClick={() => {
                 if (confirm('Buang sesi fokus ini?')) store()
               }}
             >
               Buang
             </Button>
+            <Button onClick={() => store({ ...s, start: s.start ? 0 : Date.now(), elapsed: spent(s) })}>
+              {s.start ? 'Jeda' : 'Lanjutkan'}
+            </Button>
             <Button className="primary" onClick={() => finish(s)}>
               Akhiri & catat
             </Button>
           </div>
         )}
-        <p>Timer tetap berjalan saat panel ditutup. Sesi dicatat ke tugas saat selesai.</p>
+        <small>Timer tetap berjalan saat panel ditutup. Sesi dicatat ke tugas saat selesai.</small>
       </div>
     </Modal>
   )

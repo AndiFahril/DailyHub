@@ -152,7 +152,8 @@ export default function Editor({ row }: { row?: Item<'note'> }) {
           onChange={(e) => change({ name: e.target.value })}
         />
         {!row && (
-          <div className="row wrap">
+          <div className="editor-templates">
+            <small>Templat:</small>
             {Object.entries(templates).map(([name, html]) => (
               <Button
                 key={name}
@@ -168,10 +169,10 @@ export default function Editor({ row }: { row?: Item<'note'> }) {
           </div>
         )}
         <div className="editor">
-          <div className="row wrap">
+          <div className="row wrap editor-toolbar">
             {tools.map(([name, I, fn]) => (
               <IconButton key={name} label={name} onClick={fn}>
-                <I />
+                <I size={16} />
               </IconButton>
             ))}
           </div>

@@ -7,9 +7,7 @@ self.addEventListener('activate', (e) =>
       .keys()
       .then((keys) =>
         Promise.all(
-          keys
-            .filter((k) => k.startsWith('dailyhub-') && k !== cacheName)
-            .map((k) => caches.delete(k)),
+          keys.filter((k) => k.startsWith('dailyhub-') && k !== cacheName).map((k) => caches.delete(k)),
         ),
       )
       .then(() => self.clients.claim()),

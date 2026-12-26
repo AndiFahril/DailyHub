@@ -36,7 +36,10 @@ export function Chip({ slot }: { slot: Slot }) {
     <button
       className="chip"
       title={slot.row.name}
-      style={{ borderColor: slot.color, backgroundColor: slot.color + '1a' }}
+      style={{
+        borderColor: slot.color,
+        backgroundColor: 'color-mix(in srgb,' + slot.color + ' 16%,var(--bg-surface))',
+      }}
       onClick={() => edit(slot.row, slot.occ)}
     >
       {slot.row.kind !== 'event' && <Wallet size={13} />} {!slot.all && fmt(slot.start, 'HH:mm')}{' '}
@@ -241,7 +244,7 @@ export default function Grid({ days, slots }: { days: string[]; slots: Slot[] })
                     width: 'calc(' + 100 / cols + '% - 3px)',
                     left: (col * 100) / cols + '%',
                     borderColor: s.color,
-                    background: 'color-mix(in srgb,' + s.color + ' 16%,var(--card))',
+                    background: 'color-mix(in srgb,' + s.color + ' 18%,var(--bg-surface))',
                   }}
                   onPointerDown={(e) => startDrag(e, d, 'move', s)}
                 >

@@ -1,67 +1,122 @@
-.figures {
+.figures-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.figures-panel .panel-head {
+  margin-bottom: 0;
+}
+.figures-net {
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.figures-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  border: 1px solid var(--surface-glass-border);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+.metric-card {
   border-radius: var(--radius-card);
-  background: var(--surface-accent);
-  color: var(--surface-accent-text);
-  padding: 20px 24px;
-  gap: 5%;
-  align-items: center;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
 }
-.figures.onboarding {
-  background: var(--surface-highlight);
-  color: var(--text-primary);
+.metric-balance {
+  background: var(--blue);
+  color: #ffffff;
 }
-.balance strong {
-  font: 700 clamp(26px, 2.8vw, 44px)/1.15 var(--ui);
-  font-variant-numeric: tabular-nums;
-  display: block;
-  letter-spacing: -0.025em;
-  margin: 0 0 8px;
-  color: var(--surface-accent-text);
-  overflow-wrap: anywhere;
+.metric-income {
+  background: var(--sky);
+  color: var(--navy);
 }
-.figures.onboarding .balance strong {
-  color: var(--text-primary);
+.metric-expense {
+  background: var(--navy);
+  color: #ffffff;
+  border: 1px solid transparent;
 }
-.figures:not(.onboarding) .balance a,
-.figures:not(.onboarding) .balance .btn.icon {
-  color: var(--surface-accent-text);
+.dark .metric-expense {
+  border-color: var(--border-subtle);
 }
-.figures:not(.onboarding) .balance small {
-  color: var(--surface-accent-muted);
+.metric-head {
+  font-size: 14px;
+  font-weight: 500;
+  gap: 8px;
 }
-.figures:not(.onboarding) .figure {
-  border-bottom-color: var(--surface-accent-line);
+.metric-balance a {
+  color: #ffffff;
 }
-.figures:not(.onboarding) .figure .positive {
-  color: var(--surface-accent-income);
-}
-.figures:not(.onboarding) .figure .negative {
-  color: var(--surface-accent-expense);
-}
-.figures:not(.onboarding) .figure small {
-  color: var(--surface-accent-muted);
-}
-.balance > .row:first-child {
-  font-weight: 580;
-  gap: 4px;
-}
-.balance > .row small {
-  font-size: 0.86rem;
-}
-.balance a:hover {
+.metric-balance a:hover {
   text-decoration: underline;
 }
-.figure {
+.metric-balance .btn.icon {
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  border-radius: var(--radius-input);
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+.metric-balance .btn.icon:hover {
+  background: rgba(255, 255, 255, 0.26);
+}
+.metric-body {
   display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.metric-amount {
+  font-family: var(--ui);
+  font-weight: 600;
+  font-size: clamp(20px, 1.8vw, 24px);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  display: block;
+  text-align: left;
+}
+.metric-amount-lg {
+  font-size: clamp(26px, 2.5vw, 36px);
+  line-height: 1.15;
+}
+.metric-delta {
+  font-size: 12px;
+  font-weight: 400;
+  color: inherit;
+  opacity: 0.85;
+}
+.metric-wallets {
+  display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
+  gap: 6px 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.9);
+}
+.metric-wallets span {
+  white-space: nowrap;
+  text-align: left;
+}
+.onboarding-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 20px;
   align-items: center;
-  gap: 12px;
-  border-bottom: 1px solid var(--line);
-  padding-block: 8px;
-  font-size: 0.92rem;
+}
+.onboarding-intro strong {
+  display: block;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+  margin-bottom: 6px;
+  color: var(--text-primary);
 }
 .checklist-grid {
   display: grid;
@@ -69,50 +124,29 @@
   gap: 4px 16px;
 }
 .onboard-step {
-  padding: 9px 4px;
-  border-bottom: 1px solid var(--line);
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--border-subtle);
 }
 .onboard-step:hover {
   color: var(--accent);
 }
-@media (max-width: 680px) {
-  .checklist-grid {
-    grid-template-columns: 1fr;
+@media (max-width: 960px) {
+  .figures-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .onboarding-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
   }
 }
-.figure:last-child {
-  border: none;
-}
-.figure-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.figure-val {
-  display: flex;
-  align-items: baseline;
-  justify-content: flex-end;
-  gap: 8px;
-  text-align: right;
-}
-.figure b {
-  font-size: 0.98rem;
-  font-variant-numeric: tabular-nums;
-}
-.figure small.delta {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  font-size: 0.78rem;
-  font-variant-numeric: tabular-nums;
-}
-.category-legend b {
-  font-family: var(--ui);
-  font-variant-numeric: tabular-nums;
-  font-size: 0.8rem;
-  text-align: right;
-}
-.figure b,
-.figure small {
-  overflow-wrap: anywhere;
+@media (max-width: 680px) {
+  .checklist-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .metric-card {
+    padding: 16px;
+  }
+  .metric-amount-lg {
+    font-size: 28px;
+  }
 }

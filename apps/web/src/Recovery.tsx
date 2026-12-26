@@ -10,6 +10,7 @@ export function Codes() {
   const text = codes.join('\n')
   return (
     <details
+      className="settings-details"
       onToggle={(e) => {
         if (!e.currentTarget.open) {
           set([])

@@ -5,10 +5,12 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { type z } from 'zod'
 import { changePassword, ok, auditList } from '@dailyhub/shared/contracts'
 import { useQuery } from '@tanstack/react-query'
+import { LogOut } from 'lucide-react'
 import { fmt } from '@dailyhub/shared/i18n'
 import { api, current, flush } from '../../data/client'
 import { signOut } from '../../Gate'
 import { Button, Input, Panel } from '../../components/ui/kit'
+
 export function Account() {
   const {
     register,
@@ -26,10 +28,16 @@ export function Account() {
   return (
     <Panel title="Akun & keamanan">
       <div className="stack">
-        <p>
-          {current()?.email} · {current()?.zone}
-        </p>
-        <details>
+        <div className="settings-box">
+          <div className="settings-box-main">
+            <small>Email akun</small>
+            <b>{current()?.email}</b>
+            <small>{current()?.zone}</small>
+          </div>
+          <span className="pill">Aktif</span>
+        </div>
+
+        <details className="settings-details">
           <summary>Ganti kata sandi</summary>
           <form
             className="stack"
@@ -56,17 +64,19 @@ export function Account() {
               {...register('next')}
             />
             {Object.values(errors).map((x, i) => (
-              <small role="alert" key={i}>
+              <small role="alert" className="negative" key={i}>
                 {x.message}
               </small>
             ))}
-            <Button type="submit" disabled={isSubmitting}>
+            <Button type="submit" className="primary" disabled={isSubmitting}>
               Simpan dan akhiri semua sesi
             </Button>
           </form>
         </details>
+
         <Codes />
-        <details onToggle={(e) => toggle(e.currentTarget.open)}>
+
+        <details className="settings-details" onToggle={(e) => toggle(e.currentTarget.open)}>
           <summary>Riwayat perubahan</summary>
           {history.isLoading && <p>Memuat riwayat…</p>}
           {history.isError && <p role="alert">Tidak dapat membaca riwayat.</p>}
@@ -76,11 +86,15 @@ export function Account() {
               <span>
                 {x.action} · {x.count}
               </span>
-              <small>{fmt(x.at, 'd MMM yyyy HH:mm')}</small>
+              <small className="numeric">{fmt(x.at, 'd MMM yyyy HH:mm')}</small>
             </div>
           ))}
         </details>
-        <Button onClick={() => signOut()}>Keluar dari akun</Button>
+
+        <Button className="danger settings-signout" onClick={() => signOut()}>
+          <LogOut size={16} />
+          Keluar dari akun
+        </Button>
       </div>
     </Panel>
   )

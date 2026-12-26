@@ -11,6 +11,8 @@ import { day, month, rp, t } from '@dailyhub/shared/i18n'
 import { Button, Input, Tabs, Select, PageTitle, Empty, History, Panel } from '../../components/ui/kit'
 import { MoneyInput } from '../../components/ui/Money'
 import { CategoryIcon, Track, TxLine } from './shared'
+import './finance.css'
+
 const initial: Filter = {
   query: '',
   from: '',
@@ -23,6 +25,7 @@ const initial: Filter = {
   type: '',
   sort: 'Terbaru',
 }
+
 function Virtual({ rows }: { rows: Tx[] }) {
   const ref = useRef<HTMLDivElement>(null)
   const v = useVirtualizer({
@@ -48,8 +51,10 @@ function Virtual({ rows }: { rows: Tx[] }) {
     </div>
   )
 }
+
 const choices = ['Semua', ...txTypes] as const
 const keys = ['semua', 'keluar', 'masuk', 'transfer']
+
 function Transactions() {
   const [params, setParams] = useSearchParams()
   const active = choices[keys.indexOf(params.get('jenis') ?? '')] ?? 'Semua'
@@ -77,37 +82,39 @@ function Transactions() {
     index = Math.min(last, page)
   return (
     <Panel title={'Transaksi (' + rows.length + ')'} action={<History />}>
-      <div className="tx-kind">
-        <Tabs
-          items={choices}
-          value={active}
-          onChange={(v) => {
-            const next = new URLSearchParams(params)
-            next.set('jenis', keys[choices.indexOf(v)])
-            setParams(next)
-            go(0)
-          }}
-        />
-      </div>
-      <div className="toolbar">
-        <input
-          {...bind('query')}
-          aria-label="Cari transaksi"
-          placeholder="Cari transaksi, tag, catatan…"
-        />
-        <Button onClick={() => toggle(!show)} aria-expanded={show}>
-          <SlidersHorizontal />
-          Filter
-        </Button>
-        <Select
-          label=""
-          aria-label="Urutkan"
-          {...bind('sort')}
-          options={['Terbaru', 'Terlama', 'Terbesar', 'Terkecil']}
-        />
+      <div className="tx-controls">
+        <div className="tx-kind">
+          <Tabs
+            items={choices}
+            value={active}
+            onChange={(v) => {
+              const next = new URLSearchParams(params)
+              next.set('jenis', keys[choices.indexOf(v)])
+              setParams(next)
+              go(0)
+            }}
+          />
+        </div>
+        <div className="toolbar">
+          <input
+            {...bind('query')}
+            aria-label="Cari transaksi"
+            placeholder="Cari transaksi, tag, catatan…"
+          />
+          <Button onClick={() => toggle(!show)} aria-expanded={show}>
+            <SlidersHorizontal />
+            Filter
+          </Button>
+          <Select
+            label=""
+            aria-label="Urutkan"
+            {...bind('sort')}
+            options={['Terbaru', 'Terlama', 'Terbesar', 'Terkecil']}
+          />
+        </div>
       </div>
       {show && (
-        <div className="form-grid filters">
+        <div className="form-grid filters mb-4">
           {(['from', 'to'] as const).map((k, i) => (
             <Input key={k} label={['Mulai', 'Sampai'][i]} type="date" {...bind(k)} />
           ))}
@@ -144,16 +151,20 @@ function Transactions() {
       <div key={active} className="tx-history">
         {(rows.length > 0 || type) && (
           <div className="tx-stats" aria-live="polite">
-            {txTypes.map((x, i) =>
-              !type || x === type ? (
+            {txTypes.map((x, i) => {
+              if (type && x !== type) return null
+              const total = sum(rows.filter((r) => r.type === x))
+              const prefix = total === 0 ? '' : i === 0 ? '−' : i === 1 ? '+' : ''
+              return (
                 <div key={x}>
                   <small>{['Total keluar', 'Total masuk', 'Total transfer'][i]}</small>
-                  <strong className={['negative', 'positive', 'neutral'][i]}>
-                    {rp(sum(rows.filter((r) => r.type === x)))}
+                  <strong className={['tx-out', 'tx-in', 'tx-transfer'][i]}>
+                    {prefix}
+                    {rp(total)}
                   </strong>
                 </div>
-              ) : null,
-            )}
+              )
+            })}
           </div>
         )}
         {!rows.length ? (
@@ -190,7 +201,9 @@ function Transactions() {
     </Panel>
   )
 }
+
 export const sections = ['tx', 'wallet', 'category', 'budget', 'goal', 'debt'] as const
+
 export default function Finance() {
   const { data } = useLedger(),
     { part } = useParams(),
@@ -205,10 +218,11 @@ export default function Finance() {
     [data],
   )
   const rows = k === 'budget' ? data.budget.filter((x) => x.month === period) : data[k]
+  const isTrackSection = k === 'budget' || k === 'goal' || k === 'debt'
   return (
     <>
       <PageTitle title={t.finance} detail={'Total saldo · ' + rp(sum(wallets))}>
-        <Button onClick={() => open({ kind: k })}>
+        <Button className="primary" onClick={() => open({ kind: k })}>
           <Plus />
           Tambah {t[k]}
         </Button>
@@ -224,11 +238,12 @@ export default function Finance() {
         <Transactions />
       ) : (
         <Panel
-          title={t[k]}
+          title={`${t[k]} (${rows.length})`}
           action={
             <div className="row">
               {k === 'budget' && (
                 <input
+                  className="budget-month"
                   type="month"
                   aria-label="Bulan anggaran"
                   value={period}
@@ -250,23 +265,27 @@ export default function Finance() {
               Belum ada {t[k].toLowerCase()}.
             </Empty>
           )}
-          <Ordered items={[...rows]}>
+          <Ordered items={[...rows]} className={isTrackSection ? 'finance-tracks' : ''}>
             {(x) =>
               x.kind === 'wallet' || x.kind === 'category' ? (
                 <button className="line" key={x.id} onClick={() => edit(x)}>
                   <CategoryIcon category={x.kind === 'category' ? x : undefined} />
-                  <b className="grow left">{x.name}</b>
+                  <span className="grow left finance-row-title">
+                    <b>{x.name}</b>
+                    {x.kind === 'wallet' && <span className="pill">{x.type}</span>}
+                  </span>
                   {x.kind === 'wallet' ? (
-                    <>
-                      {x.type}{' '}
-                      <span className="numeric">
-                        {rp(wallets.find((w) => w.id === x.id)?.amount ?? 0)}
-                      </span>
-                    </>
+                    <span className="numeric finance-amount">
+                      {rp(wallets.find((w) => w.id === x.id)?.amount ?? 0)}
+                    </span>
                   ) : x.archived ? (
-                    'Diarsipkan'
+                    <span className="pill">Diarsipkan</span>
                   ) : (
-                    data.category.find((y) => y.id === x.parent)?.name
+                    <small>
+                      {data.category.find((y) => y.id === x.parent)?.name
+                        ? 'Induk: ' + data.category.find((y) => y.id === x.parent)?.name
+                        : 'Kategori utama'}
+                    </small>
                   )}
                 </button>
               ) : x.kind !== 'tx' ? (

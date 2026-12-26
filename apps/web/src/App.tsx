@@ -11,7 +11,9 @@ import {
   NotebookPen,
   PanelLeft,
   Search,
+  Settings as SettingsIcon,
   Wallet,
+  Wrench,
 } from 'lucide-react'
 import { LedgerContext, db, useUI, open, historyStep, useLedger } from './data/store'
 import { useNotifications } from './data/runtime'
@@ -29,15 +31,17 @@ const Dashboard = lazy(() => import('./features/dashboard')),
   Calendar = lazy(() => import('./features/calendar')),
   Finance = lazy(() => import('./features/finance')),
   Notes = lazy(() => import('./features/notes')),
+  Utilities = lazy(() => import('./features/utilities')),
   Settings = lazy(() => import('./features/settings'))
 const main = [
   ['/', LayoutDashboard, t.home],
   ['/keuangan', Wallet, t.finance],
   ['/kalender', CalendarDays, t.calendar],
   ['/catatan', NotebookPen, t.notes],
+  ['/utilities', Wrench, 'Quick Utilities'],
 ] as const
 function Sidebar() {
-  const link = ([url, I, label]: (typeof main)[number]) => (
+  const link = ([url, I, label]: readonly [string, typeof Wallet, string]) => (
     <NavLink
       key={url}
       to={url}
@@ -57,6 +61,9 @@ function Sidebar() {
       </Link>
       <nav aria-label="Menu utama">{main.map(link)}</nav>
       <div className="grow" />
+      <nav className="side-foot" aria-label="Menu lainnya">
+        {link(['/pengaturan', SettingsIcon, t.settings])}
+      </nav>
       <AccountMenu placement="up" />
     </aside>
   )
@@ -142,6 +149,7 @@ function Shell() {
       '/keuangan': t.finance,
       '/kalender': t.calendar,
       '/catatan': t.notes,
+      '/utilities': 'Quick Utilities',
       '/pengaturan': t.settings,
     }
     const base = '/' + pathname.split('/')[1]
@@ -191,6 +199,7 @@ function Shell() {
               <Route path="/keuangan/:part?" element={<Finance />} />
               <Route path="/kalender" element={<Calendar />} />
               <Route path="/catatan" element={<Notes />} />
+              <Route path="/utilities/:tool?" element={<Utilities />} />
               <Route path="/pengaturan" element={<Settings />} />
               <Route path="*" element={<Navigate to="/" />} />
             </Routes>
@@ -201,7 +210,7 @@ function Shell() {
         {main.map(([url, I, label]) => (
           <NavLink key={url} to={url}>
             <I />
-            {url === '/catatan' ? 'Catatan' : label}
+            {url === '/catatan' ? 'Catatan' : url === '/utilities' ? 'Utilitas' : label}
           </NavLink>
         ))}
       </nav>
