@@ -11,4 +11,4 @@ Acuan: [DESIGN.md](../design/DESIGN.md), [SYSTEM.md](./SYSTEM.md), [INDEX.md](..
   - [x] Keuangan (6 tab & modal)
   - [x] Kalender (5 tampilan & modal)
   - [x] Catatan & Tugas (Daftar, Kanban, Eisenhower, Sampah & modal)
-- [ ] **D. Pengaturan, Gerbang, & Pop-up** — Pengaturan, Masuk/Daftar/Pulihkan/Kunci PIN, serta modal & drawer global (efek blur dipertahankan).
+- [x] **D. Pengaturan, Gerbang, & Pop-up** — Pengaturan, Masuk/Daftar/Pulihkan/Kunci PIN, serta modal & drawer global (efek blur dipertahankan).
