@@ -1,8 +1,8 @@
-import { Eye, EyeOff, ArrowDownLeft, ArrowUpRight, Equal, CheckCircle2, Circle } from 'lucide-react'
+import { Eye, EyeOff, ArrowDownLeft, ArrowUpRight, CheckCircle2, Circle } from 'lucide-react'
 import { type Tx, type Item } from '@dailyhub/shared/domain/schema'
 import { balances, sum, totals } from '@dailyhub/shared/domain/finance'
 import { change } from '@dailyhub/shared/domain/period'
-import { rp, fmt } from '@dailyhub/shared/i18n'
+import { rp, rpCompact, fmt } from '@dailyhub/shared/i18n'
 import { configure, open, useLedger } from '../../data/store'
 import { IconButton } from '../../components/ui/kit'
 import { Link } from 'react-router-dom'
@@ -49,88 +49,124 @@ export function Metrics({
       },
     ]
     return (
-      <section className="figures onboarding" aria-label="Langkah awal">
-        <div className="balance">
-          <strong>Mulai mencatat</strong>
-          <small>Lengkapi empat langkah dasar agar ringkasan keuangan aktif.</small>
+      <section className="panel figures-panel onboarding" aria-label="Langkah awal">
+        <div className="between panel-head">
+          <h2>Ringkasan saldo</h2>
         </div>
-        <div className="checklist-grid">
-          {steps.map((s) => (
-            <button key={s.label} className="line onboard-step" onClick={s.act}>
-              {s.done ? <CheckCircle2 size={17} className="positive" /> : <Circle size={17} />}
-              <span className="grow left">{s.label}</span>
-            </button>
-          ))}
+        <div className="onboarding-body">
+          <div className="onboarding-intro">
+            <strong>Mulai mencatat</strong>
+            <small>Lengkapi empat langkah dasar agar ringkasan keuangan aktif.</small>
+          </div>
+          <div className="checklist-grid">
+            {steps.map((s) => (
+              <button key={s.label} className="line onboard-step" onClick={s.act}>
+                {s.done ? <CheckCircle2 size={17} className="positive" /> : <Circle size={17} />}
+                <span className="grow left">{s.label}</span>
+              </button>
+            ))}
+          </div>
         </div>
       </section>
     )
   }
 
-  const balance = (date: string) =>
-    sum(
-      balances(
-        wallets,
-        entries.filter((r) => r.start.slice(0, 10) <= date),
-      ),
-    )
-  const label = (value: number) => (prefs.private ? 'Rp •••••••' : rp(value))
-  const comparison = (n: number, old: number, expense = false) => {
-    if (!old) return null
-    const d = change(n, old)
-    if (d === null || d === 0 || prefs.private) return null
-    const good = d < 0 === expense
-    const TrendIcon = d > 0 ? ArrowUpRight : ArrowDownLeft
-    return (
-      <small className={'delta ' + (good ? 'positive' : 'negative')}>
-        <TrendIcon size={13} aria-hidden="true" />
-        {d > 0 ? '+' : ''}
-        {d.toLocaleString('id-ID')}%
-      </small>
-    )
+  const walletBalances = balances(
+    wallets,
+    entries.filter((r) => r.start.slice(0, 10) <= to),
+  )
+  const previousBalance = sum(
+    balances(
+      wallets,
+      entries.filter((r) => r.start.slice(0, 10) <= until),
+    ),
+  )
+  const total = sum(walletBalances)
+  const current = totals(rows)
+  const before = totals(previous)
+
+  const mask = (value: string) => (prefs.private ? 'Rp •••••••' : value)
+  const signed = (value: number, sign: '+' | '−') =>
+    mask(value === 0 ? rp(0) : sign + rp(Math.abs(value)))
+  const netLabel = () => {
+    if (prefs.private) return 'Selisih Rp •••••••'
+    const prefix = current.net > 0 ? '+' : current.net < 0 ? '−' : ''
+    return 'Selisih ' + prefix + rp(Math.abs(current.net))
   }
-  const current = totals(rows),
-    before = totals(previous)
-  const total = balance(to)
-  const totalDelta = comparison(total, balance(until))
+  const deltaText = (n: number, old: number) => {
+    if (!old || prefs.private) return null
+    const d = change(n, old)
+    if (d === null || d === 0) return null
+    return `${d > 0 ? '+' : '−'}${Math.abs(d).toLocaleString('id-ID')}% dibanding ${fmt(until)}`
+  }
+
+  const totalDelta = deltaText(total, previousBalance)
+  const incomeDelta = deltaText(current.income, before.income)
+  const expenseDelta = deltaText(current.expense, before.expense)
+  const netDelta = deltaText(current.net, before.net)
+  const topWallets = walletBalances.slice(0, 3)
+
   return (
-    <section className="figures" aria-label="Posisi keuangan">
-      <div className="balance">
-        <div className="row">
-          <Link to="/keuangan/wallet">Saldo seluruh dompet</Link>
-          <IconButton
-            label={prefs.private ? 'Tampilkan saldo' : 'Sembunyikan saldo'}
-            onClick={() => configure({ private: !prefs.private })}
-          >
-            {prefs.private ? <EyeOff /> : <Eye />}
-          </IconButton>
-        </div>
-        <strong key={label(total)}>{label(total)}</strong>
-        {totalDelta && (
-          <div className="row">
-            {totalDelta}
-            <small>dibanding {fmt(until)}</small>
-          </div>
-        )}
+    <section className="panel figures-panel" aria-label="Posisi keuangan">
+      <div className="between panel-head">
+        <h2>Ringkasan saldo</h2>
+        <span
+          className={'figures-net numeric ' + (current.net >= 0 ? 'positive' : '')}
+          title={netDelta ?? undefined}
+        >
+          {netLabel()}
+        </span>
       </div>
-      <div className="ledger-lines">
-        {(['income', 'expense', 'net'] as const).map((key, i) => {
-          const Icon = [ArrowDownLeft, ArrowUpRight, Equal][i]
-          const delta = comparison(current[key], before[key], i === 1)
-          return (
-            <div key={key} className="figure">
-              <span className="figure-label">
-                <Icon size={16} className={['positive', 'negative', ''][i]} aria-hidden="true" />
-                {['Pemasukan', 'Pengeluaran', 'Selisih'][i]}
-              </span>
-              <span className="figure-val">
-                <b key={label(current[key])} className="numeric">
-                  {label(current[key])}
-                </b>
-                {delta}
-              </span>
+
+      <div className="figures-grid">
+        <article className="metric-card metric-balance">
+          <div className="between metric-head">
+            <Link to="/keuangan/wallet">Saldo seluruh dompet</Link>
+            <IconButton
+              label={prefs.private ? 'Tampilkan saldo' : 'Sembunyikan saldo'}
+              onClick={() => configure({ private: !prefs.private })}
+            >
+              {prefs.private ? <EyeOff size={16} /> : <Eye size={16} />}
+            </IconButton>
+          </div>
+          <div className="metric-body">
+            <strong key={mask(rp(total))} className="metric-amount metric-amount-lg numeric">
+              {mask(rp(total))}
+            </strong>
+            {totalDelta && <small className="metric-delta">{totalDelta}</small>}
+          </div>
+          {topWallets.length > 0 && (
+            <div className="metric-wallets">
+              {topWallets.map((w) => (
+                <span key={w.id} className="numeric">
+                  {w.name} {prefs.private ? '••••' : rpCompact(w.amount)}
+                </span>
+              ))}
             </div>
-          )
-        })}
+          )}
+        </article>
+
+        <article className="metric-card metric-income">
+          <div className="between metric-head">
+            <span>Pemasukan</span>
+            <ArrowDownLeft size={16} aria-hidden="true" />
+          </div>
+          <strong key={signed(current.income, '+')} className="metric-amount numeric">
+            {signed(current.income, '+')}
+          </strong>
+          {incomeDelta && <small className="metric-delta">{incomeDelta}</small>}
+        </article>
+
+        <article className="metric-card metric-expense">
+          <div className="between metric-head">
+            <span>Pengeluaran</span>
+            <ArrowUpRight size={16} aria-hidden="true" />
+          </div>
+          <strong key={signed(current.expense, '−')} className="metric-amount numeric">
+            {signed(current.expense, '−')}
+          </strong>
+          {expenseDelta && <small className="metric-delta">{expenseDelta}</small>}
+        </article>
       </div>
     </section>
   )

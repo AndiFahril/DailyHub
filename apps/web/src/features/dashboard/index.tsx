@@ -116,13 +116,26 @@ const Dashboard = memo(function Dashboard() {
     tasks: (
       <Panel title="Tugas prioritas" action={more('/catatan')}>
         {tasks.length ? (
-          tasks.slice(0, 3).map((r) => (
-            <button key={r.id} className="line preview" onClick={() => edit(r)}>
-              <i className={'level' + levels.indexOf(r.priority)} />
-              <b className="grow left">{r.name}</b>
-              <small>{r.due ? fmt(r.due, 'd MMM') : r.priority}</small>
-            </button>
-          ))
+          tasks.slice(0, 3).map((r) => {
+            const meta = [r.folder, r.estimate ? `Estimasi ${r.estimate} mnt` : '']
+              .filter(Boolean)
+              .join(' · ')
+            const dueLabel = r.due ? (r.due === now ? 'Hari ini' : fmt(r.due, 'd MMM')) : ''
+            return (
+              <button key={r.id} className="line preview task-preview" onClick={() => edit(r)}>
+                <span className="grow left task-preview-main">
+                  <b>{r.name}</b>
+                  {meta && <small>{meta}</small>}
+                </span>
+                <span className="row task-preview-meta">
+                  <span className={'priority level' + levels.indexOf(r.priority)}>{r.priority}</span>
+                  {dueLabel && (
+                    <small className={'numeric ' + (r.due < now ? 'negative' : '')}>{dueLabel}</small>
+                  )}
+                </span>
+              </button>
+            )
+          })
         ) : (
           <Empty action={quickAction('Tambah tugas', () => open({ kind: 'task' }))}>
             Tidak ada tugas aktif.

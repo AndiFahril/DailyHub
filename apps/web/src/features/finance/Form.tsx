@@ -164,7 +164,7 @@ export default function FinanceForm({ kind, row }: { kind: Financial['kind']; ro
     <Modal title={(row ? 'Ubah ' : 'Tambah ') + t[kind]} wide={kind === 'tx'}>
       <form className="form-grid" onSubmit={submit}>
         {kind === 'tx' && (
-          <div className="span">
+          <div className="span tx-form-tabs">
             <Tabs items={txTypes} value={type} onChange={setType} />
           </div>
         )}

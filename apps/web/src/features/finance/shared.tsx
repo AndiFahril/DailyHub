@@ -21,10 +21,10 @@ import {
 } from 'lucide-react'
 import type { Item, Tx } from '@dailyhub/shared/domain/schema'
 import { useLedger, edit } from '../../data/store'
-import { rp, fmt } from '@dailyhub/shared/i18n'
+import { rp, fmt, day } from '@dailyhub/shared/i18n'
 import { budget, goal } from '@dailyhub/shared/domain/finance'
-import { day } from '@dailyhub/shared/i18n'
 import { Progress } from '../../components/ui/kit'
+
 export const icons = {
   Utensils,
   ShoppingBag,
@@ -43,6 +43,7 @@ export const icons = {
   Shirt,
   Plus,
 }
+
 export function CategoryIcon({
   category,
   transfer,
@@ -59,18 +60,29 @@ export function CategoryIcon({
   return (
     <span
       className="badge-icon"
-      style={{ color, backgroundColor: 'color-mix(in srgb,' + color + ' 11%,var(--card))' }}
+      style={{ color, backgroundColor: 'color-mix(in srgb,' + color + ' 14%,var(--bg-surface))' }}
     >
       <I />
     </span>
   )
 }
+
 export function TxLine({ r }: { r: Tx }) {
   const { data } = useLedger()
   const transfer = r.type === 'Transfer'
-  const Icon = transfer ? ArrowRightLeft : r.type === 'Pemasukan' ? ArrowDownLeft : ArrowUpRight
-  const tone = transfer ? 'neutral' : r.type === 'Pemasukan' ? 'positive' : 'negative'
+  const category = !transfer ? data.category.find((c) => c.id === r.category) : undefined
+  const CatIcon =
+    !transfer && r.type === 'Pengeluaran' && category && Object.hasOwn(icons, category.icon)
+      ? icons[category.icon as keyof typeof icons]
+      : null
+  const Icon = CatIcon ?? (transfer ? ArrowRightLeft : r.type === 'Pemasukan' ? ArrowDownLeft : ArrowUpRight)
+  const tone = transfer ? 'neutral' : r.type === 'Pemasukan' ? 'positive' : 'expense'
   const wallet = (id: string) => data.wallet.find((w) => w.id === id)?.name
+  const subtitle = transfer
+    ? `${wallet(r.wallet) ?? ''} → ${wallet(r.to) ?? ''}${r.freq !== 'Tidak' ? ' · ' + r.freq : ''}`
+    : [wallet(r.wallet), category?.name, r.freq !== 'Tidak' ? r.freq : '']
+        .filter(Boolean)
+        .join(' · ')
   return (
     <button className="line tx-item" onClick={() => edit(r)}>
       <span title={r.type} className={'flow-icon ' + tone}>
@@ -79,50 +91,75 @@ export function TxLine({ r }: { r: Tx }) {
       </span>
       <span className="grow left">
         <b>{r.name}</b>
-        <small>
-          {transfer && (
-            <>
-              {wallet(r.wallet)} → {wallet(r.to)} ·{' '}
-            </>
-          )}
-          {fmt(r.start, 'd MMM yyyy · HH:mm')} · {transfer ? r.type : wallet(r.wallet)}
-          {r.freq !== 'Tidak' ? ' · ' + r.freq : ''}
-        </small>
+        <small>{subtitle}</small>
       </span>
-      <b className={'amount ' + tone}>
+      <span className="tx-date">{fmt(r.start, 'd MMM · HH.mm')}</span>
+      <b className={'amount ' + (r.type === 'Pemasukan' ? 'positive' : '')}>
         {r.type === 'Pengeluaran' ? '−' : r.type === 'Pemasukan' ? '+' : ''}
         {rp(r.amount)}
       </b>
     </button>
   )
 }
+
 export function Track({ r }: { r: Item<'budget' | 'goal' | 'debt'> }) {
   const { data } = useLedger()
-  const a = r.kind === 'budget' ? budget(r, data.tx) : goal(r, day())
+  const today = day()
+  const a = r.kind === 'budget' ? budget(r, data.tx) : goal(r, today)
   const title = r.kind === 'budget' ? data.category.find((x) => x.id === r.category)?.name : r.name
+  const exceeded = r.kind === 'budget' && a.percent >= 100
+  const nearLimit = r.kind === 'budget' && !exceeded && a.percent >= 80
+  const overdue = r.kind === 'debt' && 'remaining' in a && a.remaining > 0 && r.due < today
+  const achieved = r.kind === 'goal' && 'remaining' in a && !a.remaining
+  const usedLabel =
+    r.kind === 'budget'
+      ? 'terpakai'
+      : r.kind === 'goal'
+        ? 'terkumpul'
+        : r.type === 'Hutang'
+          ? 'terbayar'
+          : 'diterima'
+
   return (
-    <button className="track" onClick={() => edit(r)}>
-      <span className="between">
-        <b>{title}</b>
-        <b>{Math.floor(a.percent)}%</b>
+    <button className={'track finance-track' + (overdue ? ' finance-track-overdue' : '')} onClick={() => edit(r)}>
+      <span className="between finance-track-head">
+        <span className="finance-track-title">
+          <b>{title || r.name}</b>
+          {exceeded && <span className="pill pill-danger">Batas tercapai</span>}
+          {nearLimit && <span className="pill pill-warn">Hampir habis</span>}
+          {achieved && <span className="pill pill-warn">Tercapai</span>}
+          {r.kind === 'debt' && (
+            <span className={'pill ' + (r.type === 'Hutang' ? 'pill-navy' : 'pill-sky')}>
+              {r.type}
+            </span>
+          )}
+          {overdue && <span className="pill pill-danger">Lewat tenggat</span>}
+        </span>
+        <span
+          className={
+            'numeric finance-track-pct ' + (exceeded || overdue ? 'negative' : achieved ? 'positive' : '')
+          }
+        >
+          {Math.floor(a.percent)}%
+        </span>
       </span>
       <Progress value={a.percent} label={title || r.name} />
-      <span className="between">
+      <span className="between finance-track-foot">
         <small>
-          {rp('used' in a ? a.used : a.paid)} dari {rp(r.amount)}
+          {rp('used' in a ? a.used : a.paid)} {usedLabel} dari {rp(r.amount)}
         </small>
         {'warning' in a ? (
-          <small className="negative">{a.warning}</small>
+          exceeded ? (
+            <small className="negative">Melebihi {rp(a.used - r.amount)}</small>
+          ) : (
+            <small>Sisa {rp(Math.max(0, r.amount - a.used))}</small>
+          )
+        ) : achieved ? (
+          <small className="positive">Target terpenuhi</small>
+        ) : r.kind === 'debt' ? (
+          <small className={overdue ? 'negative' : ''}>Jatuh tempo {fmt(r.due)}</small>
         ) : (
-          <small>
-            {!a.remaining
-              ? 'Tercapai'
-              : r.kind === 'debt'
-                ? r.type + ' · ' + fmt(r.due)
-                : a.eta
-                  ? 'Estimasi ' + fmt(a.eta)
-                  : 'Belum ada setoran'}
-          </small>
+          <small>{a.eta ? 'Estimasi tercapai: ' + fmt(a.eta, 'MMM yyyy') : 'Belum ada setoran'}</small>
         )}
       </span>
     </button>
