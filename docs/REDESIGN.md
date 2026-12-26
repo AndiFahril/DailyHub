@@ -9,6 +9,6 @@ Acuan: [DESIGN.md](../design/DESIGN.md), [SYSTEM.md](./SYSTEM.md), [INDEX.md](..
 - [x] **B. Dashboard** — Ringkasan saldo 3 kartu sejajar, grid 2 kolom (±64% / ±36%), seluruh 13 widget dan kontrolnya (terang & gelap).
 - [ ] **C. Halaman Utama**
   - [x] Keuangan (6 tab & modal)
-  - [ ] Kalender (5 tampilan & modal)
+  - [x] Kalender (5 tampilan & modal)
   - [ ] Catatan & Tugas (Daftar, Kanban, Eisenhower, Sampah & modal)
 - [ ] **D. Pengaturan, Gerbang, & Pop-up** — Pengaturan, Masuk/Daftar/Pulihkan/Kunci PIN, serta modal & drawer global (efek blur dipertahankan).

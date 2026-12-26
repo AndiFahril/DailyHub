@@ -37,9 +37,11 @@ export function Timeline({ slots, date }: { slots: Slot[]; date: string }) {
               {String(i).padStart(2, '0')}:00
             </button>
             <div>
-              {items.map((s) => (
-                <AgendaLine slot={s} key={s.row.id + s.occ} />
-              ))}
+              {items.length ? (
+                items.map((s) => <AgendaLine slot={s} key={s.row.id + s.occ} />)
+              ) : (
+                <span className="timeline-empty">Kosong</span>
+              )}
             </div>
           </div>
         )

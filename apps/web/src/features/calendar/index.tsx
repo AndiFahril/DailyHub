@@ -8,16 +8,18 @@ import {
   startOfMonth,
   startOfWeek,
 } from '@dailyhub/shared/domain/civil'
-import { ChevronLeft, ChevronRight, ListChecks } from 'lucide-react'
+import { ChevronLeft, ChevronRight, GripVertical, ListChecks } from 'lucide-react'
 import { day, fmt } from '@dailyhub/shared/i18n'
 import { configure, open, useLedger, useUI } from '../../data/store'
-import { schedule, onDate } from '@dailyhub/shared/domain/calendar'
+import { schedule, onDate, type Slot } from '@dailyhub/shared/domain/calendar'
 import { Button, Empty, IconButton, PageTitle, Tabs, Select, History } from '../../components/ui/kit'
 import Grid, { blockTask, Chip } from './Grid'
 import { Timeline } from './Timeline'
 import { AgendaLine } from './Agenda'
 import './calendar.css'
+
 const views = ['Bulan', 'Minggu', 'Hari', 'Agenda', 'Linimasa'] as const
+
 export default function Calendar() {
   const { prefs, data } = useLedger(),
     [cursor, set] = useState(new Date()),
@@ -65,6 +67,7 @@ export default function Calendar() {
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
   }, [nav, create])
+
   const options = { weekStartsOn: 1 } as const
   const start =
     view === 'Bulan'
@@ -81,24 +84,38 @@ export default function Calendar() {
           ? addDays(cursor, 29)
           : cursor
   const from = day(start),
-    to = day(end)
+    to = day(end),
+    today = day()
   const days = eachDayOfInterval({ start, end }).map((d) => day(d))
   const slots = useMemo(() => schedule(data, from, to), [data, from, to])
   const available = data.task.filter((t) => !t.archived && !t.deleted && t.status !== 'Done')
+
+  const agendaGroups = useMemo(() => {
+    if (view !== 'Agenda') return []
+    const map = new Map<string, Slot[]>()
+    for (const s of slots) {
+      const k = day(s.start)
+      const list = map.get(k) ?? []
+      list.push(s)
+      map.set(k, list)
+    }
+    return Array.from(map.entries())
+  }, [slots, view])
+
   return (
     <>
       <PageTitle
         title="Kalender"
         detail={'Zona lokal · ' + Intl.DateTimeFormat().resolvedOptions().timeZone}
       >
-        <Button aria-pressed={tasks} onClick={() => show(!tasks)}>
+        <Button className="primary" aria-pressed={tasks} onClick={() => show(!tasks)}>
           <ListChecks />
           Blok tugas
         </Button>
       </PageTitle>
       <section className="panel calendar stack">
-        <div className="between wrap">
-          <div className="row wrap">
+        <div className="between wrap calendar-bar">
+          <div className="row wrap calendar-nav">
             <Button onClick={() => set(new Date())}>Hari ini</Button>
             <IconButton label="Sebelumnya" onClick={() => nav(-1)}>
               <ChevronLeft />
@@ -111,26 +128,146 @@ export default function Calendar() {
                 ? fmt(cursor, 'MMMM yyyy')
                 : from === to
                   ? fmt(cursor, 'd MMMM yyyy')
-                  : fmt(start, 'd MMM') + ' - ' + fmt(end, 'd MMM yyyy')}
+                  : fmt(start, 'd MMM') + ' – ' + fmt(end, 'd MMM yyyy')}
             </h2>
           </div>
-          <Tabs items={views} value={view} onChange={choose} />
-        </div>
-        {tasks && (
-          <div className="stack">
-            <p>Seret tugas ke tanggal atau jam, atau klik tugas untuk menjadwalkan.</p>
-            <div className="row wrap">
-              {available.map((t) => (
-                <Button
-                  key={t.id}
-                  draggable
-                  onDragStart={(e) => e.dataTransfer.setData('text/plain', t.id)}
-                  onClick={() => blockTask(t, day(cursor), 540)}
+          <div className="row wrap calendar-bar-right">
+            {(view === 'Minggu' || view === 'Hari') && (
+              <div className="calendar-snap">
+                <Select
+                  label=""
+                  aria-label="Presisi waktu"
+                  value={prefs.snap}
+                  onChange={(e) => configure({ snap: e.target.value === '5' ? 5 : 15 })}
                 >
-                  {t.name}
-                </Button>
-              ))}
-              {!available.length && (
+                  <option value="5">Presisi: 5 mnt</option>
+                  <option value="15">Presisi: 15 mnt</option>
+                </Select>
+              </div>
+            )}
+            <Tabs items={views} value={view} onChange={choose} />
+          </div>
+        </div>
+
+        <div className={'calendar-workspace' + (tasks ? ' has-rail' : '')}>
+          <div className="calendar-main">
+            {view === 'Bulan' ? (
+              <div className="month">
+                {days.slice(0, 7).map((d) => (
+                  <b key={d}>{fmt(d, 'EEE')}</b>
+                ))}
+                {days.map((d) => {
+                  const items = onDate(slots, d)
+                  const isToday = d === today
+                  return (
+                    <div
+                      className={
+                        'date-cell ' +
+                        (new Date(d + 'T00:00').getMonth() !== cursor.getMonth() ? 'muted-cell' : '')
+                      }
+                      key={d}
+                      onDragOver={(e) => e.preventDefault()}
+                      onDrop={(e) => {
+                        e.preventDefault()
+                        const t = available.find((t) => t.id === e.dataTransfer.getData('text/plain'))
+                        if (t) blockTask(t, d, 540)
+                      }}
+                      onClick={(e) => {
+                        if (e.currentTarget === e.target) create(d)
+                      }}
+                    >
+                      <div className="date-cell-head">
+                        <button
+                          className={'date-num' + (isToday ? ' today' : '')}
+                          onClick={() => create(d)}
+                          aria-label={fmt(d, 'd MMMM yyyy') + ' · Tambah kegiatan'}
+                        >
+                          {Number(d.slice(-2))}
+                        </button>
+                        {isToday && <span className="date-today-tag">Hari ini</span>}
+                      </div>
+                      {items.slice(0, 3).map((x) => (
+                        <Chip slot={x} key={x.row.id + x.occ} />
+                      ))}
+                      {items.length > 3 && (
+                        <button
+                          className="more-chip"
+                          onClick={() => {
+                            set(new Date(d + 'T12:00'))
+                            choose('Hari')
+                          }}
+                        >
+                          +{items.length - 3} lagi
+                        </button>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+            ) : view === 'Agenda' ? (
+              agendaGroups.length ? (
+                <div className="agenda-groups">
+                  {agendaGroups.map(([dateKey, groupSlots]) => {
+                    const isToday = dateKey === today
+                    return (
+                      <section className="agenda-group" key={dateKey}>
+                        <div className="between agenda-group-head">
+                          <h3 className={isToday ? 'today-heading' : ''}>
+                            {fmt(dateKey, 'EEEE, d MMMM yyyy')}
+                            {isToday && <span className="pill">Hari ini</span>}
+                          </h3>
+                          <small>{groupSlots.length} acara</small>
+                        </div>
+                        {groupSlots.map((s) => (
+                          <AgendaLine key={s.row.id + s.occ} slot={s} />
+                        ))}
+                      </section>
+                    )
+                  })}
+                </div>
+              ) : (
+                <Empty
+                  action={
+                    <button className="text-action" onClick={() => create()}>
+                      Tambah kegiatan
+                    </button>
+                  }
+                >
+                  Tidak ada agenda 30 hari ke depan.
+                </Empty>
+              )
+            ) : view === 'Linimasa' ? (
+              <Timeline date={from} slots={slots} />
+            ) : (
+              <Grid days={days} slots={slots} />
+            )}
+          </div>
+
+          {tasks && (
+            <aside className="task-rail" aria-label="Daftar tugas untuk diblok">
+              <div className="between task-rail-head">
+                <h3>Blok tugas</h3>
+                <span className="pill">{available.length} tugas</span>
+              </div>
+              <p>Seret tugas ke tanggal atau slot jam, atau klik untuk menjadwalkan.</p>
+              {available.length ? (
+                <div className="task-rail-list">
+                  {available.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      className="task-block-btn"
+                      draggable
+                      onDragStart={(e) => e.dataTransfer.setData('text/plain', t.id)}
+                      onClick={() => blockTask(t, day(cursor), 540)}
+                    >
+                      <GripVertical size={14} aria-hidden="true" />
+                      <span className="task-block-name">{t.name}</span>
+                      {t.estimate > 0 && <span className="task-block-est">{t.estimate}m</span>}
+                    </button>
+                  ))}
+                </div>
+              ) : (
                 <Empty
                   action={
                     <button className="text-action" onClick={() => open({ kind: 'task' })}>
@@ -141,92 +278,26 @@ export default function Calendar() {
                   Belum ada tugas aktif.
                 </Empty>
               )}
-            </div>
+            </aside>
+          )}
+        </div>
+
+        <div className="between wrap calendar-foot">
+          <History />
+          <div className="calendar-hints" aria-hidden="true">
+            <span>
+              <kbd>T</kbd> Hari ini
+            </span>
+            <span>
+              <kbd>←</kbd> / <kbd>→</kbd> Geser rentang
+            </span>
+            <span>
+              <kbd>1–5</kbd> Tampilan
+            </span>
+            <span>
+              <kbd>N</kbd> Acara baru
+            </span>
           </div>
-        )}
-        {view === 'Bulan' ? (
-          <div className="month">
-            {days.slice(0, 7).map((d) => (
-              <b key={d}>{fmt(d, 'EEE')}</b>
-            ))}
-            {days.map((d) => {
-              const items = onDate(slots, d)
-              return (
-                <div
-                  className={
-                    'date-cell ' +
-                    (new Date(d + 'T00:00').getMonth() !== cursor.getMonth() ? 'muted-cell' : '')
-                  }
-                  key={d}
-                  onDragOver={(e) => e.preventDefault()}
-                  onDrop={(e) => {
-                    e.preventDefault()
-                    const t = available.find((t) => t.id === e.dataTransfer.getData('text/plain'))
-                    if (t) blockTask(t, d, 540)
-                  }}
-                  onClick={(e) => {
-                    if (e.currentTarget === e.target) create(d)
-                  }}
-                >
-                  <button
-                    className={d === day() ? 'today' : ''}
-                    onClick={() => create(d)}
-                    aria-label={fmt(d, 'd MMMM yyyy') + ' · Tambah kegiatan'}
-                  >
-                    {Number(d.slice(-2))}
-                  </button>
-                  {items.slice(0, 3).map((x) => (
-                    <Chip slot={x} key={x.row.id + x.occ} />
-                  ))}
-                  {items.length > 3 && (
-                    <button
-                      onClick={() => {
-                        set(new Date(d + 'T12:00'))
-                        choose('Hari')
-                      }}
-                    >
-                      +{items.length - 3} lagi
-                    </button>
-                  )}
-                </div>
-              )
-            })}
-          </div>
-        ) : view === 'Agenda' ? (
-          slots.length ? (
-            slots.map((s) => <AgendaLine key={s.row.id + s.occ} slot={s} withDate />)
-          ) : (
-            <Empty
-              action={
-                <button className="text-action" onClick={() => create()}>
-                  Tambah kegiatan
-                </button>
-              }
-            >
-              Tidak ada agenda 30 hari ke depan.
-            </Empty>
-          )
-        ) : view === 'Linimasa' ? (
-          <Timeline date={from} slots={slots} />
-        ) : (
-          <Grid days={days} slots={slots} />
-        )}
-        <div className="between wrap">
-          <div className="row">
-            <History />
-            {(view === 'Minggu' || view === 'Hari') && (
-              <Select
-                label=""
-                aria-label="Presisi waktu"
-                value={prefs.snap}
-                onChange={(e) => configure({ snap: e.target.value === '5' ? 5 : 15 })}
-              >
-                <option value="5">5 menit</option>
-                <option value="15">15 menit</option>
-              </Select>
-            )}
-          </div>
-          <small>N · Baru　 T · Hari ini　 1–5 · Tampilan</small>
         </div>
       </section>
     </>

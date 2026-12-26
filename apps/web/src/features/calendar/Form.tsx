@@ -133,7 +133,7 @@ export default function EventForm({
     <Modal wide title={r ? 'Ubah kegiatan' : 'Tambah kegiatan'}>
       <form className="form-grid" onSubmit={submit}>
         {repeating && r && (
-          <div className="span">
+          <div className="span event-scope">
             <Select
               label="Terapkan pada"
               options={scopes}
