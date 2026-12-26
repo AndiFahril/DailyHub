@@ -1,0 +1,48 @@
+{
+  "private": true,
+  "version": "2.1.0",
+  "type": "module",
+  "name": "dailyhub",
+  "engines": {
+    "node": "^20.19.0 || ^22.12.0 || >=24.0.0"
+  },
+  "packageManager": "pnpm@10.30.2",
+  "scripts": {
+    "init:local": "node scripts/init.mjs",
+    "generate": "pnpm --filter @dailyhub/api generate",
+    "db:migrate": "pnpm --filter @dailyhub/api migrate",
+    "dev": "node --import tsx scripts/dev.mjs",
+    "build": "pnpm generate && pnpm typecheck && node scripts/build-api.mjs && pnpm --filter @dailyhub/web build",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint apps packages scripts --max-warnings=0",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "e2e": "pnpm --filter @dailyhub/web e2e",
+    "format": "prettier --write apps packages scripts *.ts *.js",
+    "format:check": "prettier --check apps packages scripts *.ts *.js",
+    "audit:deps": "pnpm audit --prod --audit-level high",
+    "demo:seed": "node --import tsx apps/api/src/demo.ts seed",
+    "demo:clear": "node --import tsx apps/api/src/demo.ts clear",
+    "seed:demo": "node --import tsx apps/api/src/demo.ts seed",
+    "seed:demo:reset": "node --import tsx apps/api/src/demo.ts clear",
+    "dev:stop": "node scripts/free-ports.mjs",
+    "doctor": "node --import tsx scripts/doctor.mjs",
+    "reset-password": "node --import tsx apps/api/src/reset-password.ts",
+    "preinstall": "node scripts/pnpm-only.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/papaparse": "^5.3.16",
+    "eslint": "^9.39.1",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "prettier": "^3.7.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.48.0",
+    "vite": "^7.2.0",
+    "vitest": "^4.0.0",
+    "concurrently": "^9.2.1",
+    "tsx": "^4.21.0",
+    "dotenv": "^17.2.0",
+    "esbuild": "^0.27.0"
+  }
+}

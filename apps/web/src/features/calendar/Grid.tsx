@@ -1,0 +1,289 @@
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { addMinutes, startOfDay } from '@dailyhub/shared/domain/civil'
+import { Wallet } from 'lucide-react'
+import { day, fmt, stamp } from '@dailyhub/shared/i18n'
+import {
+  layout,
+  localRange,
+  onDate,
+  snap,
+  timing,
+  wall,
+  type Slot,
+} from '@dailyhub/shared/domain/calendar'
+import { type Task } from '@dailyhub/shared/domain/schema'
+import { moveRows, open, edit, useLedger } from '../../data/store'
+const hourHeight = 84
+type Gesture = {
+  mode: 'create' | 'move' | 'resize'
+  slot?: Slot
+  offset: number
+  anchor: number
+  sourceDate: string
+  date: string
+  a: number
+  b: number
+  x: number
+  y: number
+  moved: boolean
+}
+export function blockTask(t: Task, d: string, m: number) {
+  const a = addMinutes(startOfDay(d), m)
+  open({ kind: 'event', start: stamp(a), end: stamp(addMinutes(a, t.estimate || 30)), task: t.id })
+}
+export function Chip({ slot }: { slot: Slot }) {
+  return (
+    <button
+      className="chip"
+      title={slot.row.name}
+      style={{ borderColor: slot.color, backgroundColor: slot.color + '1a' }}
+      onClick={() => edit(slot.row, slot.occ)}
+    >
+      {slot.row.kind !== 'event' && <Wallet size={13} />} {!slot.all && fmt(slot.start, 'HH:mm')}{' '}
+      {slot.row.name}
+    </button>
+  )
+}
+export default function Grid({ days, slots }: { days: string[]; slots: Slot[] }) {
+  const { prefs, data } = useLedger(),
+    step = prefs.snap
+  const [gesture, set] = useState<Gesture>(),
+    ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (ref.current) ref.current.scrollTop = hourHeight * 7
+  }, [])
+  function yToMinute(el: HTMLElement, y: number) {
+    return snap(((y - el.getBoundingClientRect().top) * 60) / hourHeight, step)
+  }
+  const hold = useRef(0)
+  function startDrag(e: PointerEvent<HTMLDivElement>, date: string, mode: Gesture['mode'], slot?: Slot) {
+    if (e.button !== 0 || !e.isPrimary) return
+    e.stopPropagation()
+    hold.current = e.pointerType === 'touch' ? Date.now() + 220 : 0
+    const col = e.currentTarget.closest<HTMLElement>('.time-col')!
+    col.setPointerCapture(e.pointerId)
+    const m = Math.min(1440 - step, yToMinute(col, e.clientY))
+    const anchor = slot ? timing(slot, date).start : m
+    set({
+      mode,
+      sourceDate: date,
+      date,
+      slot,
+      offset: mode === 'resize' && slot ? timing(slot, date).end : m - anchor,
+      anchor,
+      a: anchor,
+      b: slot ? timing(slot, date).end : Math.min(m + 60, 1440),
+      x: e.clientX,
+      y: e.clientY,
+      moved: false,
+    })
+  }
+  function move(e: PointerEvent<HTMLDivElement>) {
+    if (!gesture || Math.hypot(e.clientX - gesture.x, e.clientY - gesture.y) < 4) return
+    if (Date.now() < hold.current) {
+      set(undefined)
+      return
+    }
+    const target = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('.time-col')
+    const m = yToMinute(e.currentTarget, e.clientY)
+    const { anchor, mode } = gesture
+    let a = anchor,
+      b = m,
+      date = gesture.date
+    if (mode === 'move') {
+      date = target?.dataset.date ?? date
+      const length = gesture.b - gesture.a
+      a = Math.max(0, Math.min(1440 - length, m - gesture.offset))
+      b = a + length
+    } else if (mode === 'create') {
+      a = Math.min(m, anchor)
+      b = Math.max(a + step, anchor, m)
+    } else
+      b = Math.max(
+        anchor + step,
+        snap(gesture.offset + ((e.clientY - gesture.y) * 60) / hourHeight, step),
+      )
+    set({ ...gesture, date, a, b, moved: true })
+  }
+  function finish() {
+    if (!gesture) return
+    set(undefined)
+    const { slot, date, a, b, moved } = gesture,
+      range = localRange(date, a, b)
+    if (!slot) return open({ kind: 'event', ...range })
+    const r = slot.row
+    if (!moved || r.kind !== 'event') return edit(r, slot.occ)
+    if (day(slot.start) !== day(new Date(+slot.end - 1))) {
+      const shifted = new Date(range.start)
+      const delta =
+        +shifted - +new Date(localRange(gesture.sourceDate, gesture.anchor, gesture.anchor).start)
+      const left =
+        gesture.mode === 'move' ? wall(new Date(+slot.start + delta), r.zone) : wall(slot.start, r.zone)
+      const right =
+        gesture.mode === 'move'
+          ? wall(new Date(+slot.end + delta), r.zone)
+          : wall(new Date(range.end), r.zone)
+      return open({ kind: 'event', row: r, occ: slot.occ, start: left, end: right })
+    }
+    const next = {
+      ...r,
+      start: wall(new Date(range.start), r.zone),
+      end: wall(new Date(range.end), r.zone),
+    }
+    if (r.freq !== 'Tidak')
+      return open({ kind: 'event', row: r, occ: slot.occ, start: next.start, end: next.end })
+    void moveRows([next])
+  }
+  function keyMove(e: React.KeyboardEvent, slot: Slot, date: string) {
+    if (slot.row.kind !== 'event') return
+    if (e.key === 'Escape' && gesture) {
+      e.preventDefault()
+      set(undefined)
+      return
+    }
+    if (gesture?.slot?.row.id === slot.row.id && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault()
+      finish()
+      return
+    }
+    if (!e.altKey || !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return
+    e.preventDefault()
+    e.stopPropagation()
+    const g = gesture?.slot?.row.id === slot.row.id ? gesture : undefined
+    const { start, end } = timing(slot, date)
+    const delta = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0
+    const horizontal = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0
+    const next = days[days.indexOf(g?.date ?? date) + horizontal]
+    if (!next) return
+    const a = (g?.a ?? start) + (e.shiftKey ? 0 : delta),
+      b = (g?.b ?? end) + delta
+    if (a < 0 || b > 1440 || b <= a) return
+    set({
+      date: next,
+      sourceDate: date,
+      a,
+      b,
+      slot,
+      moved: true,
+      anchor: start,
+      offset: 0,
+      x: 0,
+      y: 0,
+      mode: e.shiftKey ? 'resize' : 'move',
+    })
+  }
+  return (
+    <div className="time-scroll" ref={ref}>
+      <div
+        className="time-grid"
+        style={
+          {
+            minWidth: days.length * 124 + 64,
+            gridTemplateColumns: '60px repeat(' + days.length + ', minmax(0,1fr))',
+            '--hour': hourHeight + 'px',
+          } as React.CSSProperties
+        }
+      >
+        <div className="day-head">Jam</div>
+        {days.map((d) => (
+          <div className="day-head" key={d}>
+            <b className={d === day() ? 'positive' : ''}>{fmt(d, 'EEE d')}</b>
+            {onDate(slots, d)
+              .filter((s) => s.all)
+              .map((x) => (
+                <Chip slot={x} key={x.row.id + x.occ} />
+              ))}
+          </div>
+        ))}
+        <div>
+          {Array.from({ length: 24 }, (_, i) => (
+            <div key={i} className="hour">
+              {String(i).padStart(2, '0')}:00
+            </div>
+          ))}
+        </div>
+        {days.map((d) => (
+          <div
+            className="time-col"
+            key={d}
+            data-date={d}
+            onPointerDown={(e) => startDrag(e, d, 'create')}
+            onPointerMove={move}
+            onPointerUp={finish}
+            onPointerCancel={() => set(undefined)}
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault()
+              const task = data.task.find((x) => x.id === e.dataTransfer.getData('text/plain'))
+              if (task) blockTask(task, d, Math.min(1440 - step, yToMinute(e.currentTarget, e.clientY)))
+            }}
+          >
+            {Array.from({ length: 24 }, (_, i) => (
+              <button
+                key={i}
+                type="button"
+                className="hour-target"
+                aria-label={'Buat kegiatan ' + d + ' jam ' + i}
+                onClick={(e) => {
+                  if (e.detail === 0) open({ kind: 'event', ...localRange(d, i * 60, i * 60 + 60) })
+                }}
+              />
+            ))}
+            {layout(onDate(slots, d).filter((s) => !s.all)).map(({ slot: s, col, cols }) => {
+              const { start, end } = timing(s, d)
+              return (
+                <div
+                  key={s.row.id + s.occ}
+                  className="time-block"
+                  style={{
+                    top: (start * hourHeight) / 60,
+                    height: Math.max(7, ((end - start) * hourHeight) / 60 - 1),
+                    width: 'calc(' + 100 / cols + '% - 3px)',
+                    left: (col * 100) / cols + '%',
+                    borderColor: s.color,
+                    background: 'color-mix(in srgb,' + s.color + ' 16%,var(--card))',
+                  }}
+                  onPointerDown={(e) => startDrag(e, d, 'move', s)}
+                >
+                  <button
+                    title={s.row.name}
+                    onKeyDown={(e) => keyMove(e, s, d)}
+                    aria-description="Alt dan panah untuk menggeser. Tambahkan Shift untuk mengubah durasi. Enter untuk menyimpan, Escape untuk batal."
+                    onClick={(e) => {
+                      if (e.detail === 0) edit(s.row, s.occ)
+                    }}
+                  >
+                    {s.row.kind !== 'event' && <Wallet size={14} />} {s.row.name}
+                    <small>
+                      {fmt(s.start, 'HH:mm')} – {fmt(s.end, 'HH:mm')}
+                    </small>
+                  </button>
+                  {s.row.kind === 'event' && (
+                    <div
+                      className="resize"
+                      title="Ubah durasi"
+                      onPointerDown={(e) => startDrag(e, d, 'resize', s)}
+                    />
+                  )}
+                </div>
+              )
+            })}
+            {gesture?.date === d && (
+              <div
+                className="ghost"
+                role="status"
+                style={{
+                  top: (gesture.a * hourHeight) / 60,
+                  height: ((gesture.b - gesture.a) * hourHeight) / 60,
+                }}
+              >
+                {localRange(d, gesture.a, gesture.b).start.slice(11)} –{' '}
+                {localRange(d, gesture.a, gesture.b).end.slice(11)}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}

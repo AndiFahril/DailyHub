@@ -1,0 +1,50 @@
+;(() => {
+  const html = document.documentElement
+  const mode = matchMedia('(prefers-color-scheme: dark)')
+  let value = 'sistem'
+  try {
+    value = localStorage.getItem('ll-display-theme') || value
+  } catch {
+    /* Mode privat */
+  }
+  function apply() {
+    const dark = value === 'gelap' || (value === 'sistem' && mode.matches)
+    html.classList.toggle('dark', dark)
+    html.dataset.theme = dark ? 'gelap' : 'terang'
+    html.style.colorScheme = dark ? 'dark' : 'light'
+    const bg =
+      getComputedStyle(html).getPropertyValue('--bg-app').trim() ||
+      getComputedStyle(html).getPropertyValue('--bg').trim()
+    if (bg) document.querySelector('meta[name="theme-color"]').content = bg
+    document.querySelector('link[rel="icon"]').href = dark ? '/mark-dark.svg' : '/mark.svg'
+  }
+  function transition() {
+    if (!html.hasAttribute('data-ready') || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      apply()
+      return
+    }
+    if (document.startViewTransition) document.startViewTransition(apply)
+    else {
+      html.classList.add('theme-changing')
+      apply()
+      setTimeout(() => html.classList.remove('theme-changing'), 180)
+    }
+  }
+  apply()
+  document.addEventListener('DOMContentLoaded', apply)
+  mode.addEventListener('change', () => {
+    if (value === 'sistem') transition()
+  })
+  window.addEventListener('ledger-theme', (e) => {
+    const changed = value !== e.detail
+    value = e.detail
+    try {
+      localStorage.setItem('ll-display-theme', value)
+    } catch {
+      /* Penyimpanan lokal opsional. */
+    }
+    if (changed) transition()
+    else apply()
+    requestAnimationFrame(() => html.setAttribute('data-ready', ''))
+  })
+})()

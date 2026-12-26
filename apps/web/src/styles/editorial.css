@@ -1,0 +1,247 @@
+.entry {
+  display: grid;
+  grid-template-columns: 46fr 54fr;
+  max-width: none;
+  width: 100%;
+  min-height: 100dvh;
+  padding: 0;
+  align-items: center;
+}
+.entry .cover {
+  padding: clamp(32px, 5vw, 100px);
+  background: var(--ink-cover);
+  color: var(--paper);
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
+}
+.cover .brand {
+  height: auto;
+  padding: 0;
+  font-size: 1.75rem;
+  color: inherit;
+}
+.cover h1 {
+  font-size: clamp(42px, 4.9vw, 84px);
+  font-weight: 440;
+  letter-spacing: -0.045em;
+  line-height: 1.04;
+}
+.cover p {
+  color: inherit;
+  margin-top: 16px;
+  font-size: 18px;
+}
+.etch {
+  width: min(100%, 42vh);
+  align-self: center;
+  color: var(--paper);
+}
+.entry form {
+  width: min(380px, 85%);
+  margin: 44px auto;
+  gap: 16px;
+}
+.entry h2 {
+  font: 650 clamp(24px, 2.4vw, 32px)/1.2 var(--ui);
+  margin: 4px 0 12px;
+}
+.entry input,
+.entry .btn {
+  min-height: 48px;
+}
+.eyebrow {
+  font: 540 0.72rem var(--mono);
+  color: var(--accent);
+  display: flex;
+  gap: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  align-items: center;
+}
+.entry .text-link,
+.undo {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.toast {
+  pointer-events: auto;
+  background: var(--ink-cover);
+  color: var(--paper);
+  max-width: min(90vw, 520px);
+  width: max-content;
+}
+.undo {
+  color: inherit;
+  margin-left: 16px;
+}
+h1,
+.brand {
+  font-weight: 700;
+}
+h2,
+h3 {
+  font-family: var(--ui);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+h1 {
+  font-size: clamp(1.35rem, 1.8vw, 1.7rem);
+}
+.btn,
+.nav-item,
+.tabs,
+.tabs button,
+.subnav a,
+.subnav,
+input,
+select,
+textarea,
+.search {
+  border-radius: var(--radius-input);
+  box-shadow: none;
+}
+.btn.primary {
+  border-radius: var(--radius-pill);
+}
+.nav-item.active {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+.top .search {
+  background: transparent;
+  border-color: var(--border-subtle);
+}
+svg.lucide {
+  stroke-width: 1.75;
+}
+input[type='number'],
+input[type='time'],
+time,
+.numeric,
+.timer,
+.amount {
+  font-family: var(--ui);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+.numeric,
+.amount {
+  text-align: right;
+}
+button,
+a {
+  transition:
+    background-color var(--ease),
+    color var(--ease);
+}
+button:active:not(:disabled) {
+  opacity: 0.78;
+}
+details > summary {
+  color: var(--accent);
+  cursor: pointer;
+  font-weight: 600;
+  padding-block: 8px;
+}
+@media (max-width: 760px) {
+  .entry {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .entry .cover {
+    padding: 24px;
+    flex-direction: row;
+    align-items: center;
+  }
+  .entry .cover div:last-child {
+    display: none;
+  }
+  .etch {
+    width: 72px;
+  }
+  .entry form {
+    margin-block: auto;
+    padding-block: 40px;
+  }
+  .actions .create {
+    padding: 0;
+    width: 36px;
+    min-height: 36px;
+    margin-left: 8px;
+  }
+  .actions .create span {
+    display: none;
+  }
+}
+@media (max-width: 390px) {
+  .mobile-brand img {
+    display: none;
+  }
+  .top .actions {
+    gap: 0;
+  }
+  .mobile-brand {
+    font-size: 1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+.panel p,
+.line b,
+.profile b,
+.track,
+.note-grid h3,
+.task-card,
+.task-line,
+.settings small,
+.balance a {
+  overflow-wrap: anywhere;
+}
+.profile .grow,
+.line .grow,
+.track .grow {
+  min-width: 0;
+}
+.line .amount {
+  max-width: 58%;
+  overflow-wrap: anywhere;
+}
+select:disabled,
+textarea:disabled,
+input:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+@media (max-width: 420px) {
+  .entry .brand {
+    font-size: 1.3rem;
+  }
+  .entry .cover {
+    padding: 20px;
+  }
+  .entry .etch {
+    width: 54px;
+  }
+  .balance strong {
+    font-size: clamp(26px, 9vw, 36px);
+  }
+  .bottom a {
+    font-size: 0.7rem;
+  }
+}

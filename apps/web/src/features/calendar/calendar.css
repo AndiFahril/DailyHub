@@ -1,0 +1,169 @@
+.month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.month > b,
+.day-head {
+  text-align: center;
+  padding: 12px 0;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.date-cell {
+  min-height: 118px;
+  padding: 5px;
+  border: solid var(--line);
+  border-width: 1px 0 0 1px;
+  cursor: pointer;
+}
+.date-cell:hover,
+.muted-cell {
+  background: var(--bg);
+}
+.muted-cell {
+  color: var(--muted);
+}
+.date-cell > button:first-child {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+.today {
+  background: var(--brand);
+  color: var(--paper);
+}
+.chip {
+  display: block;
+  width: 100%;
+  font-size: 0.78rem;
+  text-align: left;
+  border-left: 3px solid;
+  border-radius: 5px;
+  padding: 4px 6px;
+  margin: 3px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chip svg {
+  display: inline;
+}
+.time-scroll {
+  max-height: 65vh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.time-grid {
+  display: grid;
+  position: relative;
+}
+.day-head {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  border-bottom: 1px solid var(--line);
+}
+.hour {
+  font-size: 0.8rem;
+  text-align: center;
+  color: var(--muted);
+  height: var(--hour);
+}
+.time-col {
+  position: relative;
+  user-select: none;
+  touch-action: none;
+  border-left: 1px solid var(--line);
+}
+.hour-target {
+  display: block;
+  width: 100%;
+  height: var(--hour);
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(transparent 49%, var(--line) 50%, transparent 51%);
+}
+.hour-target:hover {
+  background: var(--soft);
+}
+.time-block,
+.ghost {
+  position: absolute;
+  overflow: hidden;
+  border-left: 3px solid;
+  border-radius: 4px;
+  cursor: grab;
+}
+.time-block button {
+  width: 100%;
+  height: 100%;
+  text-align: left;
+  display: block;
+  font-size: 0.82rem;
+  padding: 2px 4px;
+  overflow: hidden;
+  font-weight: 600;
+}
+.resize {
+  height: 7px;
+  position: absolute;
+  bottom: 0;
+  cursor: ns-resize;
+  width: 100%;
+  background: var(--veil);
+}
+.ghost {
+  pointer-events: none;
+  background: var(--soft);
+  border: 1px dashed var(--brand);
+  color: var(--accent);
+  font-size: 0.8rem;
+  width: 100%;
+  z-index: 4;
+}
+@media (max-width: 680px) {
+  .date-cell {
+    padding: 2px;
+    min-height: 75px;
+  }
+  .date-cell .chip {
+    padding: 0;
+    font-size: 0;
+    height: 7px;
+  }
+  .date-cell .chip svg {
+    display: none;
+  }
+  .calendar.panel {
+    padding: 10px;
+  }
+  .date-cell > button {
+    font-size: 0.75rem;
+  }
+}
+.time-row {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  min-height: 57px;
+  border-bottom: 1px solid var(--line);
+}
+.time-row > button {
+  font-size: 0.83rem;
+  text-align: center;
+  border-right: 2px solid var(--line);
+  color: var(--muted);
+  background: var(--bg);
+}
+.time-row > button:hover {
+  color: var(--accent);
+  background: var(--soft);
+}
+.time-row > div {
+  padding: 0 12px;
+}

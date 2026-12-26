@@ -1,0 +1,228 @@
+import { test, expect } from './fixture'
+import type { Page, Locator } from '@playwright/test'
+const btn = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
+async function drag(page: Page, source: Locator, target: Locator) {
+  await source.scrollIntoViewIfNeeded()
+  const a = (await source.boundingBox())!,
+    b = (await target.boundingBox())!
+  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 20 })
+  await page.mouse.up()
+}
+test('filter bertahan, pilihan riwayat dan transfer netral', async ({ page }) => {
+  await page.goto('/#/keuangan')
+  await page.getByLabel('Cari transaksi').fill('Gaji')
+  await page.getByLabel('Urutkan').selectOption('Terkecil')
+  await btn(page, 'Filter').click()
+  await page.getByLabel('Minimum').fill('1000')
+  await btn(page, 'Pemasukan').click()
+  await expect(page.locator('.tx-stats')).toContainText('Total masuk')
+  await expect(page.locator('.tx-item').first()).toContainText('+Rp')
+  await btn(page, 'Transfer').click()
+  await expect(page.locator('.tx-stats')).toHaveText('Total transferRp 0')
+  await expect(page.getByLabel('Cari transaksi')).toHaveValue('Gaji')
+  await expect(page.getByLabel('Urutkan')).toHaveValue('Terkecil')
+  await expect(page.getByLabel('Minimum')).toHaveValue('1.000')
+  await page.reload()
+  await expect(btn(page, 'Transfer')).toHaveAttribute('aria-pressed', 'true')
+})
+test('format langsung, batal aman dan pilihan dompet diingat', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/#/keuangan')
+  async function create() {
+    await btn(page, 'Tambah').click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Tambah Transaksi', exact: true }).click()
+  }
+  await create()
+  const dialog = page.getByRole('dialog')
+  await expect(page.getByLabel('Nominal (Rp)')).toBeFocused()
+  await expect(btn(page, 'Simpan')).toBeDisabled()
+  expect(await dialog.evaluate((el) => el.scrollHeight <= el.clientHeight + 1)).toBeTruthy()
+  await page.keyboard.type('1250000,75')
+  await expect(page.getByLabel('Nominal (Rp)')).toHaveValue('1.250.000,75')
+  await btn(page, 'Tag transaksi').click()
+  await expect(dialog.locator('.expanded')).toHaveCount(1)
+  await page.getByRole('combobox', { name: 'Dompet', exact: true }).click()
+  await page.keyboard.type('GoPay')
+  await page.keyboard.press('Enter')
+  await page.getByLabel('Judul transaksi').fill('Pembelian uji')
+  page.once('dialog', async (d) => d.dismiss())
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeVisible()
+  await page.getByLabel('Judul transaksi').press('Enter')
+  await expect(dialog).toHaveCount(0)
+  await page.getByLabel('Cari transaksi').fill('Pembelian uji')
+  await expect(page.locator('.tx-item')).toContainText('1.250.000,75')
+  await create()
+  await expect(dialog.locator('.choice-chip').filter({ hasText: 'GoPay' })).toBeVisible()
+})
+test('urutan dompet via keyboard dan pembatalan', async ({ page }) => {
+  await page.goto('/#/keuangan/wallet')
+  const h = btn(page, 'Pindah BCA Utama')
+  const rows = page.locator('.sort-item')
+  await h.focus()
+  await page.keyboard.press('Space')
+  await expect(page.locator('.drag-copy')).toBeVisible()
+  await page.evaluate(
+    () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))),
+  )
+  await page.keyboard.press('ArrowDown')
+  await expect(rows.nth(1)).toHaveAttribute('data-slot', 'true')
+  await page.keyboard.press('Space')
+  await expect(rows.nth(1)).toContainText('BCA Utama')
+  await page.locator('.toast .undo').click()
+  await expect(rows.first()).toContainText('BCA Utama')
+  await drag(page, h, rows.nth(1))
+  await expect(page.locator('.toast')).toContainText('Dipindahkan')
+  await page.reload()
+  await expect(rows.nth(1)).toContainText('BCA Utama')
+})
+test('urutan internal Kanban dan kuadran tersimpan', async ({ page }) => {
+  await page.goto('/#/catatan')
+  await btn(page, 'Kanban').click()
+  const cards = page.locator('[data-status="Todo"] .sort-item')
+  const name = await cards.first().locator('b').innerText()
+  await drag(page, cards.first().locator('.handle'), cards.nth(1))
+  await expect(cards.nth(1)).toContainText(name)
+  await expect(page.locator('.toast')).toContainText('Dipindahkan')
+  await page.reload()
+  await btn(page, 'Kanban').click()
+  await expect(cards.nth(1)).toContainText(name)
+  await btn(page, 'Eisenhower').click()
+  const target = page.locator('[data-status="3"]')
+  await drag(page, btn(page, 'Pindah Kirim proposal ke klien'), target)
+  await expect(target).toContainText('Kirim proposal ke klien')
+  await expect(page.locator('.toast')).toContainText('Dipindahkan')
+  await page.reload()
+  await btn(page, 'Eisenhower').click()
+  await expect(target).toContainText('Kirim proposal ke klien')
+})
+test('subtugas, tautan pencarian dan navigasi papan ketik', async ({ page }) => {
+  await page.goto('/#/catatan')
+  await page.getByText('Kirim proposal ke klien', { exact: true }).click()
+  await btn(page, 'Tautan terkait').click()
+  const combo = page.getByRole('combobox', { name: 'Kegiatan atau transaksi terkait' })
+  await combo.click()
+  await expect(page.getByRole('listbox')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await combo.fill('Gaji')
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('dialog .expanded .choice-chip')).toContainText('Gaji')
+  await btn(page, 'Subtugas').click()
+  const box = page.getByLabel('Tambah butir')
+  for (const item of ['Periksa dokumen', 'Buat perjanjian']) {
+    await box.fill(item)
+    await box.press('Enter')
+  }
+  const lines = page.locator('dialog .sort-item')
+  await drag(page, lines.first().locator('.handle'), lines.nth(1))
+  await expect(lines.first()).toContainText('Buat perjanjian')
+  await btn(page, 'Simpan').click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.reload()
+  await page.getByText('Kirim proposal ke klien', { exact: true }).click()
+  await btn(page, 'Subtugas').click()
+  await expect(lines.first()).toContainText('Buat perjanjian')
+})
+test('tema merespons sistem, pintasan dan pemuatan ulang', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.goto('/#/pengaturan')
+  const html = page.locator('html')
+  await expect(btn(page, 'Ikuti sistem')).toHaveAttribute('aria-pressed', 'true')
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await expect(html).toHaveAttribute('data-theme', 'gelap')
+  await page.locator('.top button[aria-label^="Tema"]').click()
+  await expect(btn(page, 'Terang')).toHaveAttribute('aria-pressed', 'true')
+  await page.reload()
+  await expect(btn(page, 'Terang')).toHaveAttribute('aria-pressed', 'true')
+  await expect(html).toHaveAttribute('data-theme', 'terang')
+  await expect(page.locator('link[rel=icon]')).toHaveAttribute('href', '/mark.svg')
+})
+
+test('tekan lama sentuhan untuk memindahkan dompet', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/#/keuangan/wallet')
+  const rows = page.locator('.sort-item')
+  const origin = (await btn(page, 'Pindah BCA Utama').boundingBox())!
+  const target = (await rows.nth(1).boundingBox())!
+  const session = await page.context().newCDPSession(page)
+  await session.send('Emulation.setTouchEmulationEnabled', { enabled: true })
+  const x = origin.x + 12,
+    y = origin.y + 12
+  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+  await expect(page.locator('.drag-copy')).toBeVisible()
+  for (let n = 1; n <= 8; n++) {
+    await session.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [{ x, y: y + ((target.y + target.height / 2 - y) * n) / 8 }],
+    })
+  }
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect(rows.nth(1)).toContainText('BCA Utama')
+  await expect(page.locator('.toast')).toContainText('Dipindahkan')
+})
+test('semua formulir awal dapat dipakai di laptop tanpa menggulir', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  for (const [path, name] of [
+    ['wallet', 'Dompet'],
+    ['category', 'Kategori'],
+    ['goal', 'Target Tabungan'],
+    ['debt', 'Hutang & Piutang'],
+    ['budget', 'Anggaran'],
+    ['tx', 'Tugas'],
+    ['tx', 'Kegiatan'],
+    ['tx', 'Catatan'],
+  ]) {
+    await page.goto('/#/keuangan/' + path)
+    if (path === 'tx') await btn(page, 'Tambah').click()
+    await btn(page, 'Tambah ' + name).click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog.locator('footer, .editor')).toBeVisible()
+    expect
+      .soft(await dialog.evaluate((el) => el.scrollHeight - el.clientHeight), name)
+      .toBeLessThanOrEqual(2)
+    await page.keyboard.press('Escape')
+    await expect(dialog).toHaveCount(0)
+  }
+})
+test('pindah dan ubah durasi lewat keyboard kalender', async ({ page }) => {
+  await page.goto('/#/kalender')
+  await btn(page, 'Hari').click()
+  await page.locator('.hour-target').nth(12).focus()
+  await page.keyboard.press('Enter')
+  await page.getByLabel('Judul kegiatan').fill('Jadwal keyboard')
+  await btn(page, 'Simpan').click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  const item = page.locator('.time-block button').filter({ hasText: 'Jadwal keyboard' })
+  await item.press('Alt+ArrowDown')
+  await expect(page.locator('.ghost')).toContainText('12:05')
+  await item.press('Enter')
+  await expect(item).toContainText('12:05')
+  await item.press('Alt+Shift+ArrowDown')
+  await expect(page.locator('.ghost')).toContainText('13:10')
+  await item.press('Enter')
+  await expect(item).toContainText('13:10')
+  await expect(page.locator('.toast')).toContainText('Dipindahkan')
+  await page.locator('.toast .undo').click()
+  await expect(item).toContainText('13:05')
+})
+test('mengurutkan daftar periksa TipTap, menyimpan dan memuat ulang', async ({ page }) => {
+  await page.goto('/#/catatan')
+  await btn(page, 'Tambah').click()
+  await btn(page, 'Tambah Catatan').click()
+  await btn(page, 'Daftar belanja').click()
+  await btn(page, 'Susun daftar periksa').click()
+  const lines = page.locator('dialog .check-group .sort-item')
+  await drag(page, lines.first().locator('.handle'), lines.nth(1))
+  await expect(lines.first()).toContainText('Buah')
+  await expect(page.locator('dialog .toast')).toContainText('Dipindahkan')
+  await expect(page.getByRole('dialog').getByText('Tersimpan otomatis')).toBeVisible()
+  await btn(page, 'Selesai').click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.reload()
+  await page.getByRole('heading', { name: 'Daftar belanja' }).click()
+  await expect(page.locator('dialog .tiptap li').first()).toContainText('Buah')
+})

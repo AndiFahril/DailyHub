@@ -1,0 +1,271 @@
+import { Theme, applyTheme } from './components/ui/Theme'
+import { lazy, Suspense, useState, useEffect, useMemo } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { Link, NavLink, Routes, Route, useLocation, Navigate } from 'react-router-dom'
+import {
+  Bell,
+  Plus,
+  CalendarDays,
+  LayoutDashboard,
+  LockKeyhole,
+  NotebookPen,
+  PanelLeft,
+  Search,
+  Wallet,
+} from 'lucide-react'
+import { LedgerContext, db, useUI, open, historyStep, useLedger } from './data/store'
+import { useNotifications } from './data/runtime'
+import { group, defaults } from '@dailyhub/shared/domain/schema'
+import { addDays } from '@dailyhub/shared/domain/civil'
+import { schedule } from '@dailyhub/shared/domain/calendar'
+import { budget } from '@dailyhub/shared/domain/finance'
+import { day, fmt, t } from '@dailyhub/shared/i18n'
+import { Button, IconButton, Loading, Toast } from './components/ui/kit'
+import { AccountMenu } from './components/ui/AccountMenu'
+import { Dialogs } from './components/ui/Dialogs'
+const Lock = lazy(() => import('./features/settings').then((m) => ({ default: m.Lock })))
+import { useClock } from './features/notes/Focus'
+const Dashboard = lazy(() => import('./features/dashboard')),
+  Calendar = lazy(() => import('./features/calendar')),
+  Finance = lazy(() => import('./features/finance')),
+  Notes = lazy(() => import('./features/notes')),
+  Settings = lazy(() => import('./features/settings'))
+const main = [
+  ['/', LayoutDashboard, t.home],
+  ['/keuangan', Wallet, t.finance],
+  ['/kalender', CalendarDays, t.calendar],
+  ['/catatan', NotebookPen, t.notes],
+] as const
+function Sidebar() {
+  const link = ([url, I, label]: (typeof main)[number]) => (
+    <NavLink
+      key={url}
+      to={url}
+      end={url === '/'}
+      title={label}
+      className={({ isActive }) => 'nav-item ' + (isActive ? 'active' : '')}
+    >
+      <I />
+      <span>{label}</span>
+    </NavLink>
+  )
+  return (
+    <aside className="side">
+      <Link className="brand" to="/">
+        <img src="/mark.svg" alt="" />
+        <span>DailyHub</span>
+      </Link>
+      <nav aria-label="Menu utama">{main.map(link)}</nav>
+      <div className="grow" />
+      <AccountMenu placement="up" />
+    </aside>
+  )
+}
+function Top({ toggle }: { toggle: () => void }) {
+  const { data } = useLedger()
+  const pinEnabled = useUI((s) => s.pinEnabled)
+  const hasAlerts = useMemo(() => {
+    const today = day()
+    const slots = schedule(data, today, day(addDays(new Date(), 7))).some(
+      (x) => x.alerts.length && +x.end > Date.now(),
+    )
+    const warnings = data.budget.some((b) => today.startsWith(b.month) && budget(b, data.tx).warning)
+    return slots || warnings
+  }, [data])
+  return (
+    <header className="top between">
+      <div className="row">
+        <IconButton className="icon side-toggle" label="Alihkan sidebar" onClick={toggle}>
+          <PanelLeft />
+        </IconButton>
+        <span className="top-date">
+          <CalendarDays />
+          {fmt(new Date(), 'EEEE, d MMMM yyyy')}
+        </span>
+        <Link className="brand mobile-brand" to="/">
+          <img src="/mark.svg" alt="" />
+          DailyHub
+        </Link>
+      </div>
+      <div className="row actions">
+        <button
+          className="search"
+          aria-label={t.search}
+          aria-keyshortcuts="Control+K Meta+K"
+          onClick={() => open('search')}
+        >
+          <Search />
+          <span className="grow">Cari apa saja...</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+        <Theme quick />
+        <IconButton className="icon alerts" label="Pengingat" onClick={() => open('alerts')}>
+          <Bell />
+          {hasAlerts && <i />}
+        </IconButton>
+        {pinEnabled && (
+          <IconButton label="Kunci" onClick={() => useUI.setState({ locked: true })}>
+            <LockKeyhole />
+          </IconButton>
+        )}
+        <Button className="primary create" aria-label="Tambah" onClick={() => open('quick')}>
+          <Plus />
+          <span>Tambah</span>
+        </Button>
+        <AccountMenu placement="down" mobile />
+      </div>
+    </header>
+  )
+}
+function Shell() {
+  const [online, setOnline] = useState(navigator.onLine)
+  useEffect(() => {
+    const status = () => setOnline(navigator.onLine)
+    window.addEventListener('offline', status)
+    window.addEventListener('online', status)
+    return () => {
+      window.removeEventListener('offline', status)
+      window.removeEventListener('online', status)
+    }
+  }, [])
+  const [collapse, toggle] = useState(false),
+    { pathname } = useLocation()
+  const { prefs } = useLedger()
+  useEffect(() => {
+    if (prefs.welcome && navigator.onLine) open('tour')
+  }, [prefs.welcome])
+  useEffect(() => {
+    if (!prefs.welcome) open()
+    window.scrollTo(0, 0)
+    const titles: Record<string, string> = {
+      '/': t.home,
+      '/keuangan': t.finance,
+      '/kalender': t.calendar,
+      '/catatan': t.notes,
+      '/pengaturan': t.settings,
+    }
+    const base = '/' + pathname.split('/')[1]
+    document.title = (titles[base] ?? t.home) + ' · DailyHub'
+  }, [pathname, prefs.welcome])
+  useEffect(() => {
+    function keys(e: KeyboardEvent) {
+      if (!(e.metaKey || e.ctrlKey) || useUI.getState().view) return
+      if (e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        open('search')
+      }
+      if ((e.target as HTMLElement).closest('input,select,textarea,[contenteditable]')) return
+      if (e.key.toLowerCase() === 'z') {
+        e.preventDefault()
+        void historyStep(!e.shiftKey)
+      }
+    }
+    window.addEventListener('keydown', keys)
+    return () => window.removeEventListener('keydown', keys)
+  }, [])
+  return (
+    <div className={'shell ' + (collapse ? 'compact' : '')}>
+      <a
+        className="skip"
+        href="#main"
+        onClick={(e) => {
+          e.preventDefault()
+          document.getElementById('main')?.focus()
+        }}
+      >
+        Ke konten
+      </a>
+      <Sidebar />
+      <div className="workspace">
+        <Top toggle={() => toggle(!collapse)} />
+        <main id="main" tabIndex={-1}>
+          {!online && (
+            <p className="warning" role="status">
+              Mode luring · Anda dapat membaca data. Sambungkan kembali sebelum menyunting.
+            </p>
+          )}
+          <Suspense fallback={<Loading />}>
+            <Routes key={pathname}>
+              <Route path="/" element={<Dashboard />} />
+              <Route path="/dashboard" element={<Navigate to="/" replace />} />
+              <Route path="/keuangan/:part?" element={<Finance />} />
+              <Route path="/kalender" element={<Calendar />} />
+              <Route path="/catatan" element={<Notes />} />
+              <Route path="/pengaturan" element={<Settings />} />
+              <Route path="*" element={<Navigate to="/" />} />
+            </Routes>
+          </Suspense>
+        </main>
+      </div>
+      <nav className="bottom" aria-label="Navigasi seluler">
+        {main.map(([url, I, label]) => (
+          <NavLink key={url} to={url}>
+            <I />
+            {url === '/catatan' ? 'Catatan' : label}
+          </NavLink>
+        ))}
+      </nav>
+      <Suspense fallback={<Loading />}>
+        <Dialogs />
+      </Suspense>
+      <Toast />
+    </div>
+  )
+}
+function Ready() {
+  const locked = useUI((s) => s.locked),
+    { prefs } = useLedger()
+  useNotifications()
+  useClock()
+  useEffect(() => {
+    applyTheme(prefs.theme)
+    document.documentElement.dataset.density = prefs.density
+  }, [prefs.theme, prefs.density])
+  return locked ? (
+    <Suspense fallback={<Loading />}>
+      <Lock />
+    </Suspense>
+  ) : (
+    <Shell />
+  )
+}
+export default function App() {
+  const rows = useLiveQuery(() => db.rows.toArray()),
+    prefs = useLiveQuery(() => db.prefs.get('app'))
+  const preview = useUI((s) => s.preview),
+    previewPrefs = useUI((s) => s.previewPrefs)
+  const data = useMemo(() => {
+    if (!preview) return group(rows ?? [])
+    const draft = new Map(preview.map((x) => [x.id, x]))
+    return group((rows ?? []).map((x) => draft.get(x.id) ?? x))
+  }, [rows, preview])
+  useEffect(() => {
+    if (!preview || !rows) return
+    const byId = new Map(rows.map((x) => [x.id, x]))
+    if (
+      preview.every((r) => JSON.stringify(byId.get(r.id)) === JSON.stringify(r)) &&
+      useUI.getState().preview === preview
+    )
+      useUI.setState({ preview: undefined })
+  }, [rows, preview])
+  useEffect(() => {
+    if (!previewPrefs || !prefs) return
+    const key = previewPrefs.order ? 'order' : 'folderOrder'
+    if (
+      JSON.stringify(prefs[key]) === JSON.stringify(previewPrefs[key]) &&
+      useUI.getState().previewPrefs === previewPrefs
+    )
+      useUI.setState({ previewPrefs: undefined })
+  }, [prefs, previewPrefs])
+  const [, refresh] = useState(0)
+  useEffect(() => {
+    const timer = setInterval(() => refresh((n) => n + 1), 60000)
+    return () => clearInterval(timer)
+  }, [])
+  if (!rows || !prefs) return <Loading />
+  return (
+    <LedgerContext.Provider value={{ data, prefs: { ...(prefs ?? defaults), ...previewPrefs } }}>
+      <Ready />
+    </LedgerContext.Provider>
+  )
+}

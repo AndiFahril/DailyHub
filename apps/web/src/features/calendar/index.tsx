@@ -1,0 +1,234 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import {
+  addDays,
+  addMonths,
+  eachDayOfInterval,
+  endOfMonth,
+  endOfWeek,
+  startOfMonth,
+  startOfWeek,
+} from '@dailyhub/shared/domain/civil'
+import { ChevronLeft, ChevronRight, ListChecks } from 'lucide-react'
+import { day, fmt } from '@dailyhub/shared/i18n'
+import { configure, open, useLedger, useUI } from '../../data/store'
+import { schedule, onDate } from '@dailyhub/shared/domain/calendar'
+import { Button, Empty, IconButton, PageTitle, Tabs, Select, History } from '../../components/ui/kit'
+import Grid, { blockTask, Chip } from './Grid'
+import { Timeline } from './Timeline'
+import { AgendaLine } from './Agenda'
+import './calendar.css'
+const views = ['Bulan', 'Minggu', 'Hari', 'Agenda', 'Linimasa'] as const
+export default function Calendar() {
+  const { prefs, data } = useLedger(),
+    [cursor, set] = useState(new Date()),
+    [view, choose] = useState<(typeof views)[number]>('Bulan'),
+    [tasks, show] = useState(false)
+  const nav = useCallback(
+    (delta: number) =>
+      set((d) =>
+        view === 'Bulan'
+          ? addMonths(d, delta)
+          : addDays(d, delta * (view === 'Minggu' ? 7 : view === 'Agenda' ? 30 : 1)),
+      ),
+    [view],
+  )
+  const create = useCallback((d = day(cursor)) => open({ kind: 'event', start: d + 'T09:00' }), [cursor])
+  useEffect(() => {
+    function key(e: KeyboardEvent) {
+      if (
+        useUI.getState().view ||
+        e.ctrlKey ||
+        e.altKey ||
+        e.metaKey ||
+        (e.target as HTMLElement).closest('input,textarea,select,[contenteditable]')
+      )
+        return
+      switch (e.key.toLowerCase()) {
+        case 'n':
+          create()
+          break
+        case 't':
+          set(new Date())
+          break
+        case 'arrowleft':
+          nav(-1)
+          break
+        case 'arrowright':
+          nav(1)
+          break
+        default:
+          if (/^[1-5]$/.test(e.key)) choose(views[Number(e.key) - 1])
+          else return
+      }
+      e.preventDefault()
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [nav, create])
+  const options = { weekStartsOn: 1 } as const
+  const start =
+    view === 'Bulan'
+      ? startOfWeek(startOfMonth(cursor), options)
+      : view === 'Minggu'
+        ? startOfWeek(cursor, options)
+        : cursor
+  const end =
+    view === 'Bulan'
+      ? endOfWeek(endOfMonth(cursor), options)
+      : view === 'Minggu'
+        ? addDays(start, 6)
+        : view === 'Agenda'
+          ? addDays(cursor, 29)
+          : cursor
+  const from = day(start),
+    to = day(end)
+  const days = eachDayOfInterval({ start, end }).map((d) => day(d))
+  const slots = useMemo(() => schedule(data, from, to), [data, from, to])
+  const available = data.task.filter((t) => !t.archived && !t.deleted && t.status !== 'Done')
+  return (
+    <>
+      <PageTitle
+        title="Kalender"
+        detail={'Zona lokal · ' + Intl.DateTimeFormat().resolvedOptions().timeZone}
+      >
+        <Button aria-pressed={tasks} onClick={() => show(!tasks)}>
+          <ListChecks />
+          Blok tugas
+        </Button>
+      </PageTitle>
+      <section className="panel calendar stack">
+        <div className="between wrap">
+          <div className="row wrap">
+            <Button onClick={() => set(new Date())}>Hari ini</Button>
+            <IconButton label="Sebelumnya" onClick={() => nav(-1)}>
+              <ChevronLeft />
+            </IconButton>
+            <IconButton label="Berikutnya" onClick={() => nav(1)}>
+              <ChevronRight />
+            </IconButton>
+            <h2>
+              {view === 'Bulan'
+                ? fmt(cursor, 'MMMM yyyy')
+                : from === to
+                  ? fmt(cursor, 'd MMMM yyyy')
+                  : fmt(start, 'd MMM') + ' - ' + fmt(end, 'd MMM yyyy')}
+            </h2>
+          </div>
+          <Tabs items={views} value={view} onChange={choose} />
+        </div>
+        {tasks && (
+          <div className="stack">
+            <p>Seret tugas ke tanggal atau jam, atau klik tugas untuk menjadwalkan.</p>
+            <div className="row wrap">
+              {available.map((t) => (
+                <Button
+                  key={t.id}
+                  draggable
+                  onDragStart={(e) => e.dataTransfer.setData('text/plain', t.id)}
+                  onClick={() => blockTask(t, day(cursor), 540)}
+                >
+                  {t.name}
+                </Button>
+              ))}
+              {!available.length && (
+                <Empty
+                  action={
+                    <button className="text-action" onClick={() => open({ kind: 'task' })}>
+                      Tambah tugas
+                    </button>
+                  }
+                >
+                  Belum ada tugas aktif.
+                </Empty>
+              )}
+            </div>
+          </div>
+        )}
+        {view === 'Bulan' ? (
+          <div className="month">
+            {days.slice(0, 7).map((d) => (
+              <b key={d}>{fmt(d, 'EEE')}</b>
+            ))}
+            {days.map((d) => {
+              const items = onDate(slots, d)
+              return (
+                <div
+                  className={
+                    'date-cell ' +
+                    (new Date(d + 'T00:00').getMonth() !== cursor.getMonth() ? 'muted-cell' : '')
+                  }
+                  key={d}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => {
+                    e.preventDefault()
+                    const t = available.find((t) => t.id === e.dataTransfer.getData('text/plain'))
+                    if (t) blockTask(t, d, 540)
+                  }}
+                  onClick={(e) => {
+                    if (e.currentTarget === e.target) create(d)
+                  }}
+                >
+                  <button
+                    className={d === day() ? 'today' : ''}
+                    onClick={() => create(d)}
+                    aria-label={fmt(d, 'd MMMM yyyy') + ' · Tambah kegiatan'}
+                  >
+                    {Number(d.slice(-2))}
+                  </button>
+                  {items.slice(0, 3).map((x) => (
+                    <Chip slot={x} key={x.row.id + x.occ} />
+                  ))}
+                  {items.length > 3 && (
+                    <button
+                      onClick={() => {
+                        set(new Date(d + 'T12:00'))
+                        choose('Hari')
+                      }}
+                    >
+                      +{items.length - 3} lagi
+                    </button>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        ) : view === 'Agenda' ? (
+          slots.length ? (
+            slots.map((s) => <AgendaLine key={s.row.id + s.occ} slot={s} withDate />)
+          ) : (
+            <Empty
+              action={
+                <button className="text-action" onClick={() => create()}>
+                  Tambah kegiatan
+                </button>
+              }
+            >
+              Tidak ada agenda 30 hari ke depan.
+            </Empty>
+          )
+        ) : view === 'Linimasa' ? (
+          <Timeline date={from} slots={slots} />
+        ) : (
+          <Grid days={days} slots={slots} />
+        )}
+        <div className="between wrap">
+          <div className="row">
+            <History />
+            {(view === 'Minggu' || view === 'Hari') && (
+              <Select
+                label=""
+                aria-label="Presisi waktu"
+                value={prefs.snap}
+                onChange={(e) => configure({ snap: e.target.value === '5' ? 5 : 15 })}
+              >
+                <option value="5">5 menit</option>
+                <option value="15">15 menit</option>
+              </Select>
+            )}
+          </div>
+          <small>N · Baru　 T · Hari ini　 1–5 · Tampilan</small>
+        </div>
+      </section>
+    </>
+  )
+}

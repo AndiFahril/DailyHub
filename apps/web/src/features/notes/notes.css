@@ -1,0 +1,97 @@
+.lanes,
+.note-grid,
+.matrix {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.matrix {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.note-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(255px, 100%), 1fr));
+}
+.lane {
+  padding: 14px;
+  background: var(--tint);
+  border-radius: var(--radius);
+  min-height: 110px;
+  align-content: start;
+}
+.lane.over {
+  background: var(--soft);
+  outline: 2px dashed var(--brand);
+}
+.task-card {
+  background: var(--card);
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-top: 8px;
+}
+.handle {
+  touch-action: none;
+  cursor: grab;
+  color: var(--muted);
+}
+.editor {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px;
+}
+.editor .row {
+  gap: 2px;
+  border-bottom: 1px solid var(--line);
+}
+.tiptap {
+  min-height: 210px;
+  max-height: 42vh;
+  overflow: auto;
+  padding: 16px;
+  line-height: 1.65;
+}
+.tiptap p,
+.tiptap li {
+  color: var(--ink);
+  font-size: 1rem;
+}
+.tiptap ul,
+.tiptap ol {
+  list-style: revert;
+  padding-left: 25px;
+}
+.tiptap li[data-checked] {
+  display: flex;
+  gap: 10px;
+}
+.tiptap td,
+.tiptap th {
+  border: 1px solid var(--muted);
+  padding: 5px;
+}
+.tiptap blockquote {
+  padding-left: 12px;
+  border-left: 4px solid var(--brand);
+}
+.tiptap pre {
+  background: var(--bg);
+  padding: 12px;
+  white-space: pre-wrap;
+}
+.tiptap a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+@media (max-width: 760px) {
+  .matrix {
+    grid-template-columns: 1fr;
+  }
+  .lanes {
+    display: flex;
+    overflow: auto;
+  }
+  .lane {
+    min-width: 245px;
+  }
+}

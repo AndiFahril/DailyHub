@@ -1,0 +1,181 @@
+:root {
+  color-scheme: light;
+
+  /* Semantic surfaces & borders */
+  --bg-app: #f7f8fc;
+  --bg-app-gradient:
+    radial-gradient(60% 45% at 0% 0%, rgba(220, 223, 247, 0.75) 0%, rgba(247, 248, 252, 0) 70%),
+    linear-gradient(180deg, #f7f8fc 0%, #eef1fa 100%);
+  --bg-surface: #ffffff;
+  --bg-surface-raised: #ffffff;
+  --bg-subtle: #eff1f8;
+  --surface-solid-fallback: #ffffff;
+  --surface-glass: rgba(255, 255, 255, 0.88);
+  --surface-glass-border: #e6e8f0;
+  --surface-accent: linear-gradient(135deg, #2338a6 0%, #0b1026 100%);
+  --surface-accent-text: #ffffff;
+  --surface-accent-muted: #cbd5f5;
+  --surface-accent-line: rgba(255, 255, 255, 0.16);
+  --surface-accent-income: #6ee7b7;
+  --surface-accent-expense: #fda4af;
+  --surface-highlight: linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, #dcdff7 100%);
+  --border-subtle: #e6e8f0;
+  --border-strong: #cbd0e0;
+
+  /* Semantic text */
+  --text-primary: #0f1322;
+  --text-secondary: #626977;
+  --text-muted: #525866;
+  --text-on-brand: #ffffff;
+
+  /* Brand & interactive */
+  --brand: #2338a6;
+  --brand-hover: #1b2c85;
+  --brand-soft: #dcdff7;
+  --btn-primary-bg: #0f1322;
+  --btn-primary-ink: #ffffff;
+  --btn-primary-hover: #2338a6;
+
+  /* Money & status semantics */
+  --income: #0f764a;
+  --expense: #c0262d;
+  --transfer: #2557a7;
+  --warning: #9a5b00;
+  --warning-bg: #fef3c7;
+  --danger: #c0262d;
+  --danger-bg: #fee2e2;
+  --focus-ring: #2338a6;
+
+  /* Radii & layout */
+  --radius-card: 16px;
+  --radius-input: 10px;
+  --radius-pill: 9999px;
+  --radius-sm: 6px;
+  --radius: var(--radius-input);
+  --radius-lg: var(--radius-card);
+  --gap: 18px;
+  --step: 4px;
+  --shadow: none;
+  --veil: rgba(15, 19, 34, 0.35);
+  --shadow-dialog: 0 18px 42px rgba(15, 19, 34, 0.16);
+  --overlay: 0 10px 26px rgba(15, 19, 34, 0.12);
+
+  /* Typography */
+  --ui: 'Hanken Grotesk Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --display: 'Fraunces Variable', Georgia, serif;
+  --mono: 'JetBrains Mono Variable', monospace;
+  --text-base: 15px;
+  --leading-body: 1.5;
+  --leading-heading: 1.25;
+  font-family: var(--ui);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+  background: var(--bg-app);
+  background-image: var(--bg-app-gradient);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  font-synthesis: none;
+
+  /* Motion */
+  --curve: cubic-bezier(0.2, 0.75, 0.3, 1);
+  --ease: 160ms var(--curve);
+  --fade: 150ms var(--curve);
+
+  /* Legacy token aliases mapped to semantic tokens */
+  --bg: var(--bg-app);
+  --card: var(--bg-surface);
+  --ink: var(--text-primary);
+  --muted: var(--text-secondary);
+  --line: var(--border-subtle);
+  --tint: var(--bg-subtle);
+  --accent: var(--brand);
+  --soft: var(--brand-soft);
+  --rose: var(--danger-bg);
+  --paper: var(--text-on-brand);
+  --ink-cover: var(--brand);
+  --edge: var(--border-strong);
+  --focus: var(--focus-ring);
+  --neutral: var(--transfer);
+  --new-color: var(--brand);
+  --hover-primary: var(--brand-hover);
+  --fallback-chart: var(--text-secondary);
+  --chart-green: var(--income);
+  --chart-red: var(--expense);
+  --warning-ink: var(--warning);
+  --warning-bar: var(--warning);
+  --error-bar: var(--danger);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --bg-app: #050508;
+  --bg-app-gradient:
+    radial-gradient(
+      55% 45% at 0% 0%,
+      rgba(35, 56, 166, 0.24) 0%,
+      rgba(107, 127, 215, 0.08) 42%,
+      rgba(5, 5, 8, 0) 75%
+    ),
+    linear-gradient(180deg, #050508 0%, #0b1026 100%);
+  --bg-surface: #0b1026;
+  --bg-surface-raised: #141b3a;
+  --bg-subtle: #111833;
+  --surface-solid-fallback: #0b1026;
+  --surface-glass: rgba(255, 255, 255, 0.07);
+  --surface-glass-border: rgba(255, 255, 255, 0.11);
+  --surface-highlight: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.09) 0%,
+    rgba(107, 127, 215, 0.22) 100%
+  );
+  --border-subtle: #1f294d;
+  --border-strong: #324070;
+
+  --text-primary: #ffffff;
+  --text-secondary: #a3acce;
+  --text-muted: #94a0c7;
+  --text-on-brand: #050508;
+
+  --brand: #6b7fd7;
+  --brand-hover: #8395e3;
+  --brand-soft: rgba(107, 127, 215, 0.16);
+  --btn-primary-bg: #ffffff;
+  --btn-primary-ink: #050508;
+  --btn-primary-hover: #dcdff7;
+
+  --income: #34d399;
+  --expense: #fb7185;
+  --transfer: #7dd3fc;
+  --warning: #fbbf24;
+  --warning-bg: rgba(251, 191, 36, 0.16);
+  --danger: #fb7185;
+  --danger-bg: rgba(251, 113, 133, 0.16);
+  --focus-ring: #8395e3;
+
+  --veil: rgba(5, 5, 8, 0.65);
+  --shadow-dialog: 0 20px 50px rgba(0, 0, 0, 0.55);
+  --overlay: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root,
+  .dark {
+    --surface-glass: var(--surface-solid-fallback);
+    --surface-glass-border: var(--border-strong);
+  }
+}
+
+:root[data-density='ringkas'] {
+  --gap: 12px;
+}
+:root[data-density='ringkas'] .line {
+  padding-block: 8px;
+  min-height: 40px;
+}
+:root[data-density='ringkas'] .panel {
+  padding: 14px;
+}
+:root[data-density='ringkas'] .stack {
+  gap: 12px;
+}

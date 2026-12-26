@@ -1,0 +1,118 @@
+.figures {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  border: 1px solid var(--surface-glass-border);
+  border-radius: var(--radius-card);
+  background: var(--surface-accent);
+  color: var(--surface-accent-text);
+  padding: 20px 24px;
+  gap: 5%;
+  align-items: center;
+}
+.figures.onboarding {
+  background: var(--surface-highlight);
+  color: var(--text-primary);
+}
+.balance strong {
+  font: 700 clamp(26px, 2.8vw, 44px)/1.15 var(--ui);
+  font-variant-numeric: tabular-nums;
+  display: block;
+  letter-spacing: -0.025em;
+  margin: 0 0 8px;
+  color: var(--surface-accent-text);
+  overflow-wrap: anywhere;
+}
+.figures.onboarding .balance strong {
+  color: var(--text-primary);
+}
+.figures:not(.onboarding) .balance a,
+.figures:not(.onboarding) .balance .btn.icon {
+  color: var(--surface-accent-text);
+}
+.figures:not(.onboarding) .balance small {
+  color: var(--surface-accent-muted);
+}
+.figures:not(.onboarding) .figure {
+  border-bottom-color: var(--surface-accent-line);
+}
+.figures:not(.onboarding) .figure .positive {
+  color: var(--surface-accent-income);
+}
+.figures:not(.onboarding) .figure .negative {
+  color: var(--surface-accent-expense);
+}
+.figures:not(.onboarding) .figure small {
+  color: var(--surface-accent-muted);
+}
+.balance > .row:first-child {
+  font-weight: 580;
+  gap: 4px;
+}
+.balance > .row small {
+  font-size: 0.86rem;
+}
+.balance a:hover {
+  text-decoration: underline;
+}
+.figure {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  padding-block: 8px;
+  font-size: 0.92rem;
+}
+.checklist-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 16px;
+}
+.onboard-step {
+  padding: 9px 4px;
+  border-bottom: 1px solid var(--line);
+}
+.onboard-step:hover {
+  color: var(--accent);
+}
+@media (max-width: 680px) {
+  .checklist-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.figure:last-child {
+  border: none;
+}
+.figure-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.figure-val {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 8px;
+  text-align: right;
+}
+.figure b {
+  font-size: 0.98rem;
+  font-variant-numeric: tabular-nums;
+}
+.figure small.delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+.category-legend b {
+  font-family: var(--ui);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  text-align: right;
+}
+.figure b,
+.figure small {
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,64 @@
+generator client {
+  provider = "prisma-client"
+  output = "../src/generated/postgresql"
+  moduleFormat = "esm"
+  importFileExtension = "ts"
+}
+datasource db {
+  provider = "postgresql"
+}
+model User {
+  id String @id
+  email String @unique
+  hash String
+  zone String
+  slot String? @unique
+  prefs String
+  revision Int @default(0)
+  created String
+  sessions Session[]
+  entries Entry[]
+  logs Audit[]
+  recovery Recovery[]
+}
+model Session {
+  id String @id
+  owner String
+  user User @relation(fields:[owner],references:[id],onDelete:Cascade)
+  access String @unique
+  refresh String @unique
+  expires String
+  deadline String
+  revoked String?
+  @@index([owner])
+}
+model Entry {
+  owner String
+  id String
+  user User @relation(fields:[owner],references:[id],onDelete:Cascade)
+  kind String
+  payload String
+  search String
+  updated String
+  deleted String?
+  @@id([owner,id])
+  @@index([owner,kind,deleted,id])
+}
+model Audit {
+  id String @id
+  owner String
+  user User @relation(fields:[owner],references:[id],onDelete:Cascade)
+  at String
+  action String
+  count Int
+  @@index([owner,at])
+}
+
+model Recovery {
+  digest String @id
+  owner String
+  user User @relation(fields:[owner],references:[id],onDelete:Cascade)
+  kind String
+  expires String?
+  @@index([owner,kind])
+}

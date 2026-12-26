@@ -1,0 +1,263 @@
+@keyframes enter-drawer {
+  from {
+    translate: 12px 0;
+    opacity: 0;
+  }
+}
+@keyframes shrink {
+  to {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+@keyframes leave-drawer {
+  to {
+    opacity: 0;
+    translate: 12px 0;
+  }
+}
+@keyframes fill-track {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes shade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes shade-out {
+  to {
+    opacity: 0;
+  }
+}
+:root {
+  color-scheme: light;
+  scrollbar-color: var(--edge) var(--tint);
+}
+:root.dark {
+  color-scheme: dark;
+}
+::selection {
+  color: var(--card);
+  background: var(--accent);
+}
+:root:not([data-ready]) * {
+  transition: none !important;
+}
+::view-transition-old(root) {
+  animation: shade-out 200ms var(--curve) both;
+}
+::view-transition-new(root) {
+  animation: shade-in 200ms var(--curve) both;
+}
+.theme-changing,
+.theme-changing * {
+  transition:
+    background-color 200ms var(--curve),
+    color 200ms var(--curve),
+    fill 200ms var(--curve),
+    stroke 200ms var(--curve),
+    border-color 200ms var(--curve) !important;
+}
+:where(input, select, button, textarea) {
+  accent-color: var(--accent);
+}
+input:not([type='checkbox']),
+select,
+textarea,
+.btn:not(.icon):not(.primary),
+.editor,
+.top .search {
+  border-color: var(--edge);
+}
+.btn.primary,
+.today {
+  background: var(--accent);
+  color: var(--card);
+  border-color: var(--accent);
+}
+.btn.primary:not(:disabled):hover {
+  background: var(--hover-primary);
+}
+.top .search:focus-visible,
+.combo-box button:focus-visible {
+  outline-offset: -3px;
+}
+input:is([type='time'], [type='date'], [type='month']) {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+input:is([type='time'], [type='date'], [type='month'])::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  padding: 4px;
+}
+button,
+a,
+.line,
+.track,
+.task-card,
+.combo-option,
+.chip,
+select,
+input,
+textarea,
+.combo-box,
+.date-cell {
+  transition:
+    background-color var(--ease),
+    color var(--ease),
+    border-color var(--ease),
+    box-shadow var(--ease),
+    opacity var(--ease),
+    scale var(--ease);
+}
+button:active:not(:disabled, .handle),
+.btn:active:not(:disabled) {
+  scale: 0.985;
+}
+input[type='checkbox'] {
+  accent-color: var(--accent);
+  transition: scale var(--ease);
+}
+input[type='checkbox']:active {
+  scale: 0.9;
+}
+.task-card:hover,
+.editor:focus-within,
+.combo-box:hover {
+  border-color: var(--accent);
+}
+button[disabled] {
+  cursor: not-allowed;
+}
+.theme-options .tabs button {
+  font-size: 0.82rem;
+  padding-inline: 10px;
+}
+.skeleton div {
+  animation: lift var(--ease);
+}
+main > .page-title,
+.sort-item,
+.note-grid .panel,
+.recharts-wrapper,
+.panel,
+.toast,
+.figures .numeric,
+.figures strong {
+  animation: lift var(--ease);
+}
+.toast {
+  animation: reveal var(--fade);
+}
+dialog[open] {
+  animation: lift var(--ease);
+}
+dialog[open]::backdrop {
+  animation: reveal var(--ease);
+}
+dialog.drawer[open] {
+  animation: enter-drawer var(--ease);
+}
+dialog[data-closing][open] {
+  animation: shrink var(--fade) forwards;
+  pointer-events: none;
+}
+dialog.drawer[data-closing][open] {
+  animation: leave-drawer var(--fade) forwards;
+}
+progress {
+  color: var(--chart-green);
+}
+progress::-webkit-progress-value {
+  transform-origin: left;
+  animation: fill-track 200ms var(--curve);
+  transition: width var(--ease);
+}
+progress::-moz-progress-bar {
+  background: currentColor;
+  transition: width var(--ease);
+}
+.recharts-tooltip-wrapper {
+  transition: none !important;
+}
+.recharts-default-tooltip .recharts-tooltip-item,
+.recharts-default-tooltip .recharts-tooltip-label {
+  color: var(--ink) !important;
+}
+.time-col .ghost {
+  border-color: var(--accent);
+  overflow: visible;
+  min-height: 22px;
+  font: 600 0.75rem var(--mono);
+  white-space: nowrap;
+}
+.lane.stack.over {
+  outline-color: var(--accent);
+}
+@media (max-width: 550px) {
+  .theme-options .tabs button {
+    font-size: 0.76rem;
+    gap: 4px;
+    padding-inline: 6px;
+  }
+  .theme-options .tabs svg {
+    width: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+.panel:has(.sort-item),
+.sort-item {
+  animation-name: reveal;
+}
+.sort-item > .line {
+  border-bottom: none;
+}
+:root[data-ready] .drag-copy {
+  animation: reveal var(--fade);
+}
+:root[data-ready] .combo-pop {
+  animation: reveal var(--fade);
+}
+@media (prefers-reduced-motion: reduce) {
+  .disclosure:not(.expanded) {
+    transition: none !important;
+  }
+}
+
+.check-order {
+  padding-top: 6px;
+}
+.check-group {
+  padding-block: 8px;
+}
+.check-group + .check-group {
+  border-top: 1px solid var(--line);
+}
+[aria-busy='true'] .primary {
+  cursor: progress;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .toast:not(dialog .toast) {
+    animation:
+      lift var(--ease),
+      shrink var(--fade) 3850ms forwards;
+  }
+  .task-card,
+  .track {
+    animation: reveal var(--fade);
+  }
+}

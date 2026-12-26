@@ -1,0 +1,432 @@
+.combo {
+  min-width: 0;
+  max-width: 100%;
+  align-self: start;
+}
+.toolbar .combo {
+  width: min(205px, 100%);
+}
+.combo-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 42px;
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  padding: 2px 5px 2px 10px;
+  overflow: hidden;
+  font-size: 0.91rem;
+  font-weight: 450;
+}
+.combo-box > svg,
+.combo-option > svg {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+  flex: none;
+}
+.combo-box > button {
+  flex: none;
+  width: 28px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  border-radius: 4px;
+}
+.combo-box > button:hover {
+  background: var(--soft);
+  color: var(--accent);
+}
+.combo-box:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.combo-box input:not([type='checkbox']) {
+  min-height: 30px;
+  padding: 0;
+  min-width: 0;
+  outline: none;
+  border: 0;
+  flex: 1;
+  background: transparent;
+}
+.combo-box input.covered {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(100% - 38px);
+  opacity: 0;
+  cursor: pointer;
+}
+.combo-box:has(button:nth-of-type(2)) input.covered {
+  width: calc(100% - 72px);
+}
+.choice-chip,
+.combo-option span,
+.short {
+  min-width: 0;
+  flex: 1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.choice-chip {
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+.combo-box:has(button:nth-of-type(2)) .choice-chip {
+  padding: 4px 8px;
+  border-radius: 5px;
+  background: var(--soft);
+}
+.combo-pop {
+  position: fixed;
+  z-index: 180;
+  overscroll-behavior: contain;
+  overflow-y: auto;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--overlay);
+  padding: 4px;
+  animation: reveal var(--fade);
+}
+.combo-option {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  cursor: pointer;
+  gap: 8px;
+  font-size: 0.88rem;
+  padding: 8px;
+  min-height: 38px;
+  border-radius: 4px;
+}
+.combo-option small {
+  font: 500 0.71rem var(--mono);
+  white-space: nowrap;
+}
+.combo-option[data-active='true'] {
+  background: var(--soft);
+  color: var(--accent);
+  box-shadow: inset 3px 0 var(--accent);
+}
+.combo-option:hover {
+  background: var(--tint);
+}
+.combo-group {
+  display: block;
+  padding: 8px 10px;
+  color: var(--muted);
+}
+@container (max-width:330px) {
+  .combo-option small {
+    font-size: 0.65rem;
+  }
+}
+.extras-bar {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.extras-bar button {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  align-items: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 6px;
+  color: var(--muted);
+  border-radius: var(--radius);
+}
+.extras-bar button:hover,
+.extras-bar button[aria-expanded='true'] {
+  background: var(--soft);
+  color: var(--accent);
+}
+.extras-bar button[data-used]::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  border-radius: 100%;
+  position: absolute;
+  right: 3px;
+  top: 3px;
+}
+.extras-bar .expand-all {
+  margin-left: auto;
+  font-weight: 650;
+  color: var(--accent);
+  font-size: 0.855rem;
+}
+.extras-bar svg {
+  width: 17px;
+}
+.extras-bar button[data-hint]:is(:focus-visible, :hover)::before {
+  content: attr(data-hint);
+  background: var(--ink);
+  color: var(--bg);
+  bottom: 110%;
+  padding: 5px 9px;
+  font-size: 0.78rem;
+  border-radius: 4px;
+  position: absolute;
+  white-space: nowrap;
+  left: 0;
+  z-index: 3;
+  animation: reveal var(--fade);
+}
+.disclosure {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--ease),
+    opacity var(--ease);
+}
+.disclosure > div {
+  overflow: clip;
+  min-height: 0;
+}
+.disclosure.expanded {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.disclosure.expanded > div {
+  overflow: visible;
+}
+.disclosure .form-grid {
+  padding-top: 14px;
+}
+.disclosure .form-grid > :only-child {
+  grid-column: 1/-1;
+}
+.auto-area {
+  resize: none;
+  min-height: 56px;
+  max-height: 164px;
+  field-sizing: content;
+}
+.money input#cash {
+  font: 600 clamp(1.25rem, 4vw, 1.85rem) var(--mono);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  padding: 8px 12px;
+}
+.receipt-field {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 10px;
+  border: 1px dashed var(--edge);
+  border-radius: var(--radius);
+}
+.receipt-field img {
+  width: 58px;
+  height: 58px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.note-grid .note-pin {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+}
+.note-grid h3 {
+  padding-right: 32px;
+}
+.note-grid .sort-item > .panel {
+  align-self: stretch;
+}
+.note-grid .sort-item h3,
+.note-grid .sort-item p,
+.folders button,
+.lane b,
+.combo-box {
+  overflow-wrap: anywhere;
+}
+.sort-item:has(.task-card) {
+  align-items: start;
+  padding-left: 26px;
+}
+.sort-item:has(.task-card) .sort-grip {
+  position: absolute;
+  top: 13px;
+  left: 0;
+}
+.lane.stack {
+  gap: 4px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+@media (max-width: 760px) {
+  .lanes .lane.stack {
+    min-width: 255px;
+  }
+  .toolbar .combo {
+    flex: auto;
+  }
+  .toolbar .combo-box {
+    min-width: 126px;
+  }
+  .extras-bar button[data-hint]:nth-of-type(n + 4)::before {
+    right: 0;
+    left: auto;
+  }
+  .actions .icon {
+    width: 33px;
+  }
+  .combo-option {
+    gap: 4px;
+  }
+  .combo-option small {
+    font-size: 0.67rem;
+  }
+  .extras-bar {
+    gap: 1px;
+  }
+}
+@media (max-width: 410px) {
+  .mobile-brand {
+    font-size: 1rem;
+  }
+  .mobile-brand img {
+    width: 25px;
+  }
+  .top .actions {
+    gap: 0;
+  }
+  .top .icon,
+  .top .search {
+    width: 30px;
+  }
+}
+@media (max-width: 360px) {
+  .mobile-brand img {
+    display: none;
+  }
+  .top {
+    padding-inline: 10px;
+  }
+}
+.local-picker {
+  position: relative;
+  display: block;
+}
+.local-picker input {
+  cursor: pointer;
+}
+.local-picker > span {
+  position: absolute;
+  inset: 4px 36px 4px 5px;
+  display: flex;
+  align-items: center;
+  background: var(--card);
+  pointer-events: none;
+  padding-left: 7px;
+  color: var(--ink);
+  font: 500 0.84rem var(--mono);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.local-picker input:focus + span {
+  visibility: hidden;
+}
+.local-picker input:not(:focus)::-webkit-datetime-edit {
+  opacity: 0;
+}
+.combo-pop {
+  container-type: inline-size;
+}
+.combo-option {
+  min-height: 42px;
+}
+@container (max-width:350px) {
+  .combo-option:has(small) {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr);
+    gap: 3px 6px;
+  }
+  .combo-option small {
+    grid-column: 2;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+}
+.disclosure:not(.expanded) {
+  visibility: hidden;
+  transition:
+    visibility 0s 160ms,
+    grid-template-rows var(--ease),
+    opacity var(--ease);
+}
+.combo-pop .combo-option span,
+.choice-chip {
+  display: block;
+}
+.pick-file:focus-within {
+  outline: 2px solid var(--focus);
+}
+@media (max-width: 620px) {
+  .toolbar > input:first-child {
+    flex: 1 0 100%;
+    width: 100%;
+  }
+  .tx-kind + .toolbar > .field {
+    flex: 1;
+  }
+  .toolbar .combo.compact-combo {
+    width: auto;
+    flex: 1 1 125px;
+  }
+  .toolbar > .row {
+    margin-left: auto;
+  }
+  .tx-kind .tabs button {
+    min-height: 35px;
+  }
+  .note-grid .sort-item > .panel {
+    max-width: calc(100% - 32px);
+  }
+  .toolbar.wrap > .field:not(.combo) {
+    width: 100px;
+  }
+  .money input#cash {
+    font-size: clamp(1.05rem, 5.5vw, 1.5rem);
+  }
+  .task-line button.grow {
+    min-width: 100px;
+  }
+}
+@media (min-width: 601px) and (max-height: 800px) {
+  .modal-body {
+    padding-block: 16px;
+  }
+  .modal-body > header {
+    margin-bottom: 12px;
+  }
+  .modal-body .form-grid {
+    gap: 12px 16px;
+  }
+  .modal-body .tiptap {
+    min-height: 126px;
+    max-height: 27vh;
+  }
+  .extras-bar {
+    padding-top: 8px;
+  }
+}

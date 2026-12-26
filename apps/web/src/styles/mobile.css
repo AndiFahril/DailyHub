@@ -1,0 +1,215 @@
+@media (max-width: 760px) {
+  :root {
+    --gap: 14px;
+  }
+  .shell,
+  .shell:not(.compact) {
+    --side: 0px;
+    --pad: 16px;
+  }
+  .side,
+  .side-toggle.btn,
+  .top-date,
+  .search span,
+  .search kbd {
+    display: none;
+  }
+  .bottom {
+    position: fixed;
+    display: flex;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    justify-content: space-around;
+    align-items: center;
+    z-index: 10;
+    border-top: 1px solid var(--line);
+    padding: 10px 1px max(9px, env(safe-area-inset-bottom));
+    background: var(--card);
+  }
+  .bottom a {
+    font-size: 0.75rem;
+    color: var(--muted);
+    display: grid;
+    gap: 4px;
+    justify-items: center;
+    font-weight: 540;
+  }
+  .bottom svg {
+    width: 20px;
+    height: 20px;
+  }
+  .bottom a.active {
+    color: var(--accent);
+    font-weight: 680;
+  }
+  .mobile-brand {
+    display: flex;
+    font-size: 1.18rem;
+    padding: 0;
+    height: auto;
+    gap: 7px;
+  }
+  .mobile-account {
+    display: block;
+    margin-left: 4px;
+  }
+  .mobile-account .avatar {
+    width: 34px;
+    height: 34px;
+    font-size: 0.78rem;
+  }
+  .mobile-brand img {
+    width: 31px;
+  }
+  .top {
+    height: 62px;
+  }
+  .search {
+    border: 0;
+    padding: 0;
+    width: 32px;
+    justify-content: center;
+    margin: 0;
+    background: transparent;
+    color: var(--ink);
+  }
+  .actions {
+    gap: 1px;
+  }
+  .page-title {
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  main {
+    padding-top: 23px;
+    padding-bottom: 95px;
+  }
+  .page-title > .row {
+    width: 100%;
+  }
+  .page-title .primary {
+    margin-left: auto;
+  }
+  .page-title .btn {
+    padding-inline: 12px;
+    font-size: 0.84rem;
+  }
+  .page-title .btn.square {
+    padding: 0;
+  }
+  .mobile-guide {
+    display: block;
+    color: var(--accent);
+    font-size: 0.84rem;
+    margin: -85px 0 90px 20px;
+  }
+  .settings {
+    grid-template-columns: 1fr;
+  }
+  .toolbar {
+    flex-wrap: wrap;
+  }
+  .line {
+    gap: 9px;
+    font-size: 0.83rem;
+  }
+  .panel-head {
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .task-line .icon {
+    width: 28px;
+  }
+  .agenda-line .pill {
+    display: none;
+  }
+  .task-line .grow {
+    min-width: 125px;
+  }
+  .panel h2 {
+    font-size: 1rem;
+  }
+  .toast {
+    width: max-content;
+    max-width: 90vw;
+    bottom: 88px;
+  }
+  .modal-body {
+    padding: 18px;
+  }
+  .form-grid {
+    gap: 12px;
+  }
+  .tabs button {
+    padding-inline: 9px;
+  }
+  .legend {
+    font-size: 0.78rem;
+  }
+  .calendar .tabs {
+    width: 100%;
+  }
+}
+@media (max-width: 495px) {
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .field input,
+  .field textarea,
+  .field select {
+    font-size: 1rem;
+  }
+  .form-grid footer {
+    position: sticky;
+    bottom: 0;
+    background: var(--card);
+    padding: 10px 0;
+  }
+  .modal-body {
+    padding-bottom: 12px;
+  }
+  .period {
+    gap: 6px;
+  }
+  .page-title p {
+    font-size: 0.85rem;
+  }
+  .toolbar .btn {
+    padding-inline: 11px;
+  }
+  .task-line small {
+    display: none;
+  }
+  .task-line button small {
+    display: block;
+  }
+  .priority {
+    padding: 5px 6px;
+  }
+  .priority svg {
+    display: none;
+  }
+  .calendar .tabs button {
+    font-size: 0.78rem;
+    padding: 8px 7px;
+  }
+  .calendar .tabs {
+    gap: 0;
+  }
+  .page-title .btn {
+    min-height: 40px;
+  }
+  .scroll-list .badge-icon {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::after,
+  *::before {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
