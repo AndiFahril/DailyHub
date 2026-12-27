@@ -105,15 +105,15 @@ export function Metrics({
   const expenseDelta = deltaText(current.expense, before.expense)
   const netDelta = deltaText(current.net, before.net)
   const topWallets = walletBalances.slice(0, 3)
+  const incomeCount = rows.filter((r) => r.type === 'Pemasukan').length
+  const expenseCount = rows.filter((r) => r.type === 'Pengeluaran').length
+  const netTone = current.net > 0 ? 'lime' : current.net < 0 ? 'danger' : ''
 
   return (
-    <section className="panel figures-panel" aria-label="Posisi keuangan">
-      <div className="between panel-head">
+    <section className="figures-section" aria-label="Posisi keuangan">
+      <div className="between figures-head">
         <h2>Ringkasan saldo</h2>
-        <span
-          className={'figures-net numeric ' + (current.net >= 0 ? 'positive' : '')}
-          title={netDelta ?? undefined}
-        >
+        <span className={'pill figures-net numeric ' + netTone} title={netDelta ?? undefined}>
           {netLabel()}
         </span>
       </div>
@@ -138,8 +138,9 @@ export function Metrics({
           {topWallets.length > 0 && (
             <div className="metric-wallets">
               {topWallets.map((w) => (
-                <span key={w.id} className="numeric">
-                  {w.name} {prefs.private ? '••••' : rpCompact(w.amount)}
+                <span key={w.id} className="metric-wallet-chip numeric">
+                  <span>{w.name}</span>
+                  <b>{prefs.private ? '••••' : rpCompact(w.amount)}</b>
                 </span>
               ))}
             </div>
@@ -149,23 +150,41 @@ export function Metrics({
         <article className="metric-card metric-income">
           <div className="between metric-head">
             <span>Pemasukan</span>
-            <ArrowDownLeft size={16} aria-hidden="true" />
+            <span className="metric-icon metric-icon-income" aria-hidden="true">
+              <ArrowDownLeft size={16} />
+            </span>
           </div>
-          <strong key={signed(current.income, '+')} className="metric-amount numeric">
-            {signed(current.income, '+')}
-          </strong>
-          {incomeDelta && <small className="metric-delta">{incomeDelta}</small>}
+          <div className="metric-body">
+            <strong key={signed(current.income, '+')} className="metric-amount numeric positive">
+              {signed(current.income, '+')}
+            </strong>
+            {incomeDelta && <span className="metric-delta-badge positive">{incomeDelta}</span>}
+          </div>
+          <div className="metric-foot">
+            <span>
+              {incomeCount > 0 ? `${incomeCount} transaksi masuk` : 'Belum ada pemasukan'}
+            </span>
+          </div>
         </article>
 
         <article className="metric-card metric-expense">
           <div className="between metric-head">
             <span>Pengeluaran</span>
-            <ArrowUpRight size={16} aria-hidden="true" />
+            <span className="metric-icon metric-icon-expense" aria-hidden="true">
+              <ArrowUpRight size={16} />
+            </span>
           </div>
-          <strong key={signed(current.expense, '−')} className="metric-amount numeric">
-            {signed(current.expense, '−')}
-          </strong>
-          {expenseDelta && <small className="metric-delta">{expenseDelta}</small>}
+          <div className="metric-body">
+            <strong key={signed(current.expense, '−')} className="metric-amount numeric">
+              {signed(current.expense, '−')}
+            </strong>
+            {expenseDelta && <span className="metric-delta-badge">{expenseDelta}</span>}
+          </div>
+          <div className="metric-foot">
+            <span>
+              {expenseCount > 0 ? `${expenseCount} transaksi keluar` : 'Belum ada pengeluaran'}
+            </span>
+          </div>
         </article>
       </div>
     </section>

@@ -15,7 +15,7 @@ import {
   type Viewer,
 } from '@dailyhub/shared/contracts'
 import { todayZone } from '@dailyhub/shared/domain/schema'
-import { ArrowRight, KeyRound } from 'lucide-react'
+import { KeyRound } from 'lucide-react'
 import { api, bind, HttpError, flush, current } from './data/client'
 import { resetTimer } from './features/notes/Focus'
 import { db, selectCache, useUI } from './data/store'
@@ -163,7 +163,7 @@ function Login({ options }: { options: z.infer<typeof mode> }) {
             </div>
           ))}
           <Button disabled={isSubmitting} type="submit" className="primary">
-            {isSubmitting ? 'Memeriksa…' : create ? 'Buat akun' : 'Masuk'} <ArrowRight />
+            {isSubmitting ? 'Memeriksa…' : create ? 'Buat akun' : 'Masuk'}
           </Button>
           {!create && (
             <button
@@ -205,10 +205,12 @@ export default function Gate({ children }: { children: ReactNode }) {
   if (session.isError || options.isError)
     return (
       <main className="locked">
-        <section className="stack">
+        <section className="panel stack lock-card">
           <h1>Koneksi terputus</h1>
           <p>Periksa layanan API dan sambungan internet.</p>
-          <Button onClick={() => location.reload()}>Coba lagi</Button>
+          <Button className="primary" onClick={() => location.reload()}>
+            Coba lagi
+          </Button>
         </section>
       </main>
     )

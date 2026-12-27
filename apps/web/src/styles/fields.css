@@ -24,16 +24,28 @@
 input:not([type='checkbox']),
 textarea,
 select {
-  border: 1px solid var(--edge);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-input);
   min-height: 40px;
   min-width: 0;
   width: 100%;
   font-size: 14px;
   padding: 8px 12px;
-  background: var(--card);
-  color: var(--ink);
+  background: var(--bg-surface);
+  color: var(--text-primary);
   font-weight: 400;
+}
+input:not([type='checkbox']):hover:not(:disabled),
+textarea:hover:not(:disabled),
+select:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--brand) 45%, var(--border-strong));
+}
+input:not([type='checkbox']):focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  border-color: var(--focus-ring);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+  outline: none;
 }
 input[type='color'] {
   padding: 4px;
@@ -98,10 +110,10 @@ fieldset legend {
   width: max-content;
   max-width: 100%;
   overflow: auto;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-input);
   padding: 3px;
-  background: var(--card);
+  background: var(--bg-subtle);
 }
 .tabs button,
 .subnav a {
@@ -109,20 +121,21 @@ fieldset legend {
   padding: 6px 12px;
   border-radius: var(--radius-sm);
   font-weight: 500;
-  color: var(--muted);
+  color: var(--text-secondary);
   font-size: 14px;
 }
 .subnav a.active {
   background: var(--btn-primary-bg);
   color: var(--btn-primary-ink);
+  box-shadow: 0 1px 2px rgba(37, 41, 67, 0.14);
 }
 .subnav {
   margin-bottom: 16px;
 }
 .tabs button:not([aria-pressed='true']):hover,
 .subnav a:not(.active):hover {
-  color: var(--ink);
-  background: var(--tint);
+  color: var(--text-primary);
+  background: var(--bg-surface);
 }
 table {
   border-collapse: collapse;
@@ -138,15 +151,19 @@ th {
 .money-input {
   display: flex;
   align-items: center;
-  border: 1px solid var(--edge);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-input);
   background: var(--bg-surface);
   min-height: 40px;
   padding-left: 12px;
+  transition:
+    border-color var(--fade),
+    box-shadow var(--fade);
 }
 .money-input:focus-within {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 1px;
+  border-color: var(--focus-ring);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+  outline: none;
 }
 .money-prefix {
   color: var(--text-secondary);
@@ -155,10 +172,12 @@ th {
   user-select: none;
   flex: none;
 }
-.money-input input {
+.money-input input,
+.money-input input:focus-visible {
   border: 0 !important;
   background: transparent !important;
   outline: none !important;
+  box-shadow: none !important;
   min-height: 38px;
   padding-left: 8px;
   font-variant-numeric: tabular-nums;
@@ -168,30 +187,54 @@ th {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  min-height: 0;
-  padding: 8px 0;
-  color: var(--muted);
+  gap: 12px;
+  min-height: 56px;
+  padding: 14px 16px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-input);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
   font-size: 14px;
   text-align: left;
 }
+.empty-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.empty-text b {
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 14px;
+}
 dialog {
-  border: none;
-  background: var(--surface-solid-fallback);
+  border: 1px solid var(--surface-glass-border);
+  background: transparent;
   color: var(--ink);
   width: min(94vw, 490px);
   margin: auto;
+  padding: 0;
   max-height: 90dvh;
   border-radius: var(--radius-lg);
-  border: 1px solid var(--surface-glass-border);
   box-shadow: var(--shadow-dialog);
   overscroll-behavior: contain;
+  overflow: visible;
+}
+/* Keep backdrop-filter on ::before so <dialog> does not trap position:fixed popovers (.combo-pop, .toast). */
+dialog::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--surface-solid-fallback);
+  pointer-events: none;
 }
 dialog::backdrop {
   background: var(--veil);
 }
 @supports (backdrop-filter: blur(14px)) {
-  dialog {
+  dialog::before {
     background: var(--surface-glass);
     backdrop-filter: blur(14px);
   }
@@ -203,10 +246,19 @@ dialog.drawer {
   width: min(94vw, 420px);
   margin: 0 0 0 auto;
   min-height: 100dvh;
+  max-height: 100dvh;
   border-radius: 0;
 }
 .modal-body {
   padding: 20px;
+  max-height: 90dvh;
+  border-radius: inherit;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+dialog.drawer .modal-body {
+  max-height: 100dvh;
+  min-height: 100dvh;
 }
 .modal-body > header {
   margin-bottom: 20px;
@@ -235,18 +287,19 @@ dialog.drawer {
   border-radius: var(--radius-input);
   background: var(--bg-surface);
 }
-.search-box input {
+.search-box input,
+.search-box input:focus-visible {
   border: 0;
   background: transparent;
   min-height: 36px;
   padding: 0;
-}
-.search-box input:focus {
   outline: none;
+  box-shadow: none;
 }
 .search-box:focus-within {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 1px;
+  border-color: var(--focus-ring);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+  outline: none;
 }
 .search-box kbd {
   font-family: var(--ui);
@@ -422,9 +475,11 @@ dialog.drawer {
   padding: 12px 16px;
   background: var(--ink-cover);
   color: var(--paper);
-  box-shadow: none;
-  border-radius: var(--radius);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: var(--overlay);
+  border-radius: var(--radius-input);
   font-size: 14px;
+  font-weight: 500;
   z-index: 20;
   pointer-events: none;
 }
@@ -453,18 +508,44 @@ dialog.drawer {
 .skeleton {
   display: grid;
   gap: 16px;
-  padding: 4%;
+  padding: 24px var(--pad, 24px);
+  max-width: 1710px;
+  margin: auto;
 }
-.skeleton div {
+.skeleton-row {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr 1fr;
+  gap: 16px;
+}
+.skeleton-block {
   height: 128px;
   background: var(--bg-surface);
-  border: 1px solid var(--line);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-card);
-  animation: pulse var(--ease);
+  box-shadow: var(--shadow-card);
+  padding: 20px;
+  display: grid;
+  align-content: start;
+  gap: 10px;
 }
-@keyframes pulse {
-  to {
-    opacity: 0.45;
+.skeleton-line {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--bg-subtle);
+}
+.skeleton-line.short {
+  width: 38%;
+}
+.skeleton-line.mid {
+  width: 68%;
+}
+.skeleton-line.tall {
+  height: 26px;
+  width: 52%;
+}
+@media (max-width: 760px) {
+  .skeleton-row {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 @keyframes appear {

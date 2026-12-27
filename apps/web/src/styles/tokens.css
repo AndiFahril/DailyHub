@@ -9,27 +9,27 @@
   --gray-blue: #dee0ed;
 
   /* Semantic surfaces & borders */
-  --bg-app: var(--gray-blue);
+  --bg-app: #f4f6fb;
   --bg-surface: #ffffff;
   --bg-surface-raised: #ffffff;
-  --bg-subtle: #eef0f7;
+  --bg-subtle: #edf0f8;
   --surface-solid-fallback: #ffffff;
-  --surface-glass: rgba(255, 255, 255, 0.9);
-  --surface-glass-border: var(--gray-blue);
+  --surface-glass: rgba(255, 255, 255, 0.92);
+  --surface-glass-border: rgba(37, 41, 67, 0.1);
   --surface-accent: var(--blue);
   --surface-accent-text: #ffffff;
-  --surface-accent-muted: rgba(255, 255, 255, 0.78);
-  --surface-accent-line: rgba(255, 255, 255, 0.2);
+  --surface-accent-muted: rgba(255, 255, 255, 0.82);
+  --surface-accent-line: rgba(255, 255, 255, 0.22);
   --surface-accent-income: var(--lime);
   --surface-accent-expense: #ffffff;
   --surface-highlight: var(--bg-surface);
-  --border-subtle: var(--gray-blue);
-  --border-strong: #c9cce0;
+  --border-subtle: rgba(37, 41, 67, 0.08);
+  --border-strong: rgba(37, 41, 67, 0.16);
 
   /* Semantic text */
   --text-primary: var(--navy);
-  --text-secondary: rgba(37, 41, 67, 0.7);
-  --text-muted: rgba(37, 41, 67, 0.7);
+  --text-secondary: rgba(37, 41, 67, 0.72);
+  --text-muted: rgba(37, 41, 67, 0.68);
   --text-on-brand: #ffffff;
 
   /* Brand & interactive */
@@ -41,10 +41,15 @@
   --btn-primary-hover: #2b3ee6;
   --nav-marker: var(--blue);
   --nav-active: var(--blue);
+  --nav-active-bg: rgba(58, 78, 251, 0.08);
 
   /* Money & status semantics */
   --income: var(--blue);
+  --income-soft: rgba(58, 78, 251, 0.1);
   --expense: var(--navy);
+  --expense-soft: rgba(37, 41, 67, 0.07);
+  --sky-soft: rgba(51, 164, 250, 0.14);
+  --lime-soft: rgba(227, 255, 59, 0.34);
   --transfer: var(--navy);
   --warning: var(--navy);
   --warning-bg: var(--lime);
@@ -52,7 +57,7 @@
   --danger-bg: rgba(201, 54, 59, 0.1);
   --focus-ring: var(--blue);
 
-  /* Radii & layout */
+  /* Radii, elevation & layout */
   --radius-card: 12px;
   --radius-input: 8px;
   --radius-pill: 9999px;
@@ -61,10 +66,13 @@
   --radius-lg: var(--radius-card);
   --gap: 16px;
   --step: 4px;
-  --shadow: none;
+  --shadow-card: 0 1px 2px rgba(37, 41, 67, 0.04), 0 4px 12px rgba(37, 41, 67, 0.03);
+  --shadow-card-hover: 0 2px 6px rgba(37, 41, 67, 0.06), 0 10px 24px rgba(37, 41, 67, 0.06);
+  --shadow-control: 0 1px 2px rgba(37, 41, 67, 0.05);
+  --shadow: var(--shadow-card);
   --veil: rgba(37, 41, 67, 0.35);
-  --shadow-dialog: 0 12px 32px rgba(37, 41, 67, 0.14);
-  --overlay: 0 8px 20px rgba(37, 41, 67, 0.1);
+  --shadow-dialog: 0 14px 36px rgba(37, 41, 67, 0.16);
+  --overlay: 0 8px 22px rgba(37, 41, 67, 0.12);
 
   /* Typography */
   --ui: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -115,34 +123,43 @@
   --bg-app: var(--navy);
   --bg-surface: #2f3454;
   --bg-surface-raised: #353b5e;
-  --bg-subtle: #292d4a;
+  --bg-subtle: #282c48;
   --surface-solid-fallback: #2f3454;
   --surface-glass: rgba(47, 52, 84, 0.92);
-  --surface-glass-border: #434a70;
-  --border-subtle: #434a70;
-  --border-strong: #535b85;
+  --surface-glass-border: rgba(222, 224, 237, 0.14);
+  --border-subtle: rgba(222, 224, 237, 0.1);
+  --border-strong: rgba(222, 224, 237, 0.2);
 
-  --text-primary: var(--gray-blue);
-  --text-secondary: rgba(222, 224, 237, 0.7);
+  --text-primary: #e6e8f4;
+  --text-secondary: rgba(222, 224, 237, 0.74);
   --text-muted: rgba(222, 224, 237, 0.7);
   --text-on-brand: var(--navy);
 
   --brand: var(--sky);
   --brand-hover: #5bb6fb;
-  --brand-soft: rgba(51, 164, 250, 0.14);
+  --brand-soft: rgba(51, 164, 250, 0.16);
   --nav-marker: var(--lime);
-  --nav-active: var(--gray-blue);
+  --nav-active: #ffffff;
+  --nav-active-bg: rgba(227, 255, 59, 0.1);
 
   --income: var(--sky);
-  --expense: var(--gray-blue);
-  --transfer: var(--gray-blue);
+  --income-soft: rgba(51, 164, 250, 0.16);
+  --expense: #e6e8f4;
+  --expense-soft: rgba(222, 224, 237, 0.1);
+  --sky-soft: rgba(51, 164, 250, 0.18);
+  --lime-soft: rgba(227, 255, 59, 0.18);
+  --transfer: #e6e8f4;
   --danger: #ff8a8f;
   --danger-bg: rgba(255, 138, 143, 0.14);
   --focus-ring: var(--sky);
 
-  --veil: rgba(20, 22, 38, 0.6);
-  --shadow-dialog: 0 16px 40px rgba(10, 12, 24, 0.45);
-  --overlay: 0 10px 24px rgba(10, 12, 24, 0.4);
+  --shadow-card: 0 1px 2px rgba(10, 12, 24, 0.22), 0 4px 14px rgba(10, 12, 24, 0.16);
+  --shadow-card-hover: 0 4px 12px rgba(10, 12, 24, 0.3), 0 12px 26px rgba(10, 12, 24, 0.24);
+  --shadow-control: 0 1px 2px rgba(10, 12, 24, 0.24);
+  --shadow: var(--shadow-card);
+  --veil: rgba(16, 18, 32, 0.62);
+  --shadow-dialog: 0 16px 40px rgba(10, 12, 24, 0.48);
+  --overlay: 0 10px 26px rgba(10, 12, 24, 0.42);
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {

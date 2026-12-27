@@ -43,13 +43,19 @@
   color: var(--paper);
 }
 .entry form {
-  width: min(380px, 88%);
-  margin: 44px auto;
+  width: min(410px, 90%);
+  margin: 40px auto;
+  padding: 32px 28px;
   gap: 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
 }
 .entry h2 {
-  font: 600 26px / 1.2 var(--ui);
-  margin: 4px 0 8px;
+  font: 600 24px / 1.2 var(--ui);
+  letter-spacing: -0.02em;
+  margin: 2px 0 6px;
 }
 .entry input,
 .entry .btn {
@@ -90,7 +96,6 @@ select,
 textarea,
 .search {
   border-radius: var(--radius-input);
-  box-shadow: none;
 }
 input[type='number'],
 input[type='time'],
@@ -139,8 +144,8 @@ details > summary {
     width: 72px;
   }
   .entry form {
-    margin-block: auto;
-    padding-block: 40px;
+    margin-block: 24px;
+    padding: 24px 20px;
   }
   .actions .create {
     padding: 0;

@@ -83,7 +83,7 @@ textarea,
 }
 .top .search:focus-visible,
 .combo-box button:focus-visible {
-  outline-offset: -3px;
+  outline-offset: -2px;
 }
 input:is([type='time'], [type='date'], [type='month']) {
   font-family: var(--ui);
@@ -137,18 +137,11 @@ button[disabled] {
   font-size: 0.82rem;
   padding-inline: 10px;
 }
-.skeleton div {
-  animation: lift var(--ease);
-}
 main > .page-title,
 .sort-item,
-.note-grid .panel,
-.recharts-wrapper,
 .panel,
-.toast,
-.figures .numeric,
-.figures strong {
-  animation: lift var(--ease);
+.toast {
+  animation: reveal var(--fade);
 }
 .toast {
   animation: reveal var(--fade);

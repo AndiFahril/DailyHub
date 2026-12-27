@@ -115,6 +115,19 @@ export default function Focus() {
         </div>
         {!s ? (
           <>
+            <div className="focus-presets" role="group" aria-label="Durasi cepat">
+              {[15, 25, 45, 60].map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  className="btn"
+                  aria-pressed={minutes === m}
+                  onClick={() => choose(m)}
+                >
+                  {m} mnt
+                </button>
+              ))}
+            </div>
             <Input
               label="Durasi (menit)"
               type="number"

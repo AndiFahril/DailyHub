@@ -101,7 +101,7 @@ function Transactions() {
             aria-label="Cari transaksi"
             placeholder="Cari transaksi, tag, catatan…"
           />
-          <Button onClick={() => toggle(!show)} aria-expanded={show}>
+          <Button onClick={() => toggle(!show)} aria-expanded={show} aria-pressed={show || hasFilter}>
             <SlidersHorizontal />
             Filter
           </Button>
@@ -265,20 +265,33 @@ export default function Finance() {
               Belum ada {t[k].toLowerCase()}.
             </Empty>
           )}
-          <Ordered items={[...rows]} className={isTrackSection ? 'finance-tracks' : ''}>
+          <Ordered
+            items={[...rows]}
+            className={
+              isTrackSection ? 'finance-tracks' : k === 'wallet' ? 'wallet-grid' : ''
+            }
+          >
             {(x) =>
-              x.kind === 'wallet' || x.kind === 'category' ? (
+              x.kind === 'wallet' ? (
+                <button className="wallet-card" key={x.id} onClick={() => edit(x)}>
+                  <div className="between wallet-card-head">
+                    <CategoryIcon />
+                    <span className="pill">{x.type}</span>
+                  </div>
+                  <div className="wallet-card-body">
+                    <b>{x.name}</b>
+                    <strong className="numeric wallet-card-amount">
+                      {rp(wallets.find((w) => w.id === x.id)?.amount ?? 0)}
+                    </strong>
+                  </div>
+                </button>
+              ) : x.kind === 'category' ? (
                 <button className="line" key={x.id} onClick={() => edit(x)}>
-                  <CategoryIcon category={x.kind === 'category' ? x : undefined} />
+                  <CategoryIcon category={x} />
                   <span className="grow left finance-row-title">
                     <b>{x.name}</b>
-                    {x.kind === 'wallet' && <span className="pill">{x.type}</span>}
                   </span>
-                  {x.kind === 'wallet' ? (
-                    <span className="numeric finance-amount">
-                      {rp(wallets.find((w) => w.id === x.id)?.amount ?? 0)}
-                    </span>
-                  ) : x.archived ? (
+                  {x.archived ? (
                     <span className="pill">Diarsipkan</span>
                   ) : (
                     <small>

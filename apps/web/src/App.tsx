@@ -38,8 +38,9 @@ const main = [
   ['/keuangan', Wallet, t.finance],
   ['/kalender', CalendarDays, t.calendar],
   ['/catatan', NotebookPen, t.notes],
-  ['/utilities', Wrench, 'Quick Utilities'],
 ] as const
+const tools = [['/utilities', Wrench, 'Quick Utilities']] as const
+const allNav = [...main, ...tools] as const
 function Sidebar() {
   const link = ([url, I, label]: readonly [string, typeof Wallet, string]) => (
     <NavLink
@@ -47,19 +48,29 @@ function Sidebar() {
       to={url}
       end={url === '/'}
       title={label}
+      aria-label={label}
       className={({ isActive }) => 'nav-item ' + (isActive ? 'active' : '')}
     >
-      <I />
+      <I aria-hidden="true" />
       <span>{label}</span>
     </NavLink>
   )
   return (
     <aside className="side">
       <Link className="brand" to="/">
-        <img src="/mark.svg" alt="" />
+        <img src="/mark.svg" alt="" width={30} height={30} />
         <span>DailyHub</span>
       </Link>
-      <nav aria-label="Menu utama">{main.map(link)}</nav>
+      <nav aria-label="Menu utama">
+        <span className="nav-group" aria-hidden="true">
+          Utama
+        </span>
+        {main.map(link)}
+        <span className="nav-group" aria-hidden="true">
+          Alat
+        </span>
+        {tools.map(link)}
+      </nav>
       <div className="grow" />
       <nav className="side-foot" aria-label="Menu lainnya">
         {link(['/pengaturan', SettingsIcon, t.settings])}
@@ -68,7 +79,7 @@ function Sidebar() {
     </aside>
   )
 }
-function Top({ toggle }: { toggle: () => void }) {
+function Top({ toggle, collapsed }: { toggle: () => void; collapsed: boolean }) {
   const { data } = useLedger()
   const pinEnabled = useUI((s) => s.pinEnabled)
   const hasAlerts = useMemo(() => {
@@ -82,33 +93,39 @@ function Top({ toggle }: { toggle: () => void }) {
   return (
     <header className="top between">
       <div className="row">
-        <IconButton className="icon side-toggle" label="Alihkan sidebar" onClick={toggle}>
+        <IconButton
+          className="icon side-toggle"
+          label={collapsed ? 'Perluas sidebar' : 'Ciutkan sidebar'}
+          aria-expanded={!collapsed}
+          onClick={toggle}
+        >
           <PanelLeft />
         </IconButton>
         <span className="top-date">
-          <CalendarDays />
+          <CalendarDays aria-hidden="true" />
           {fmt(new Date(), 'EEEE, d MMMM yyyy')}
         </span>
         <Link className="brand mobile-brand" to="/">
-          <img src="/mark.svg" alt="" />
+          <img src="/mark.svg" alt="" width={28} height={28} />
           DailyHub
         </Link>
       </div>
       <div className="row actions">
         <button
+          type="button"
           className="search"
           aria-label={t.search}
           aria-keyshortcuts="Control+K Meta+K"
           onClick={() => open('search')}
         >
-          <Search />
+          <Search aria-hidden="true" />
           <span className="grow">Cari apa saja...</span>
           <kbd>Ctrl K</kbd>
         </button>
         <Theme quick />
         <IconButton className="icon alerts" label="Pengingat" onClick={() => open('alerts')}>
           <Bell />
-          {hasAlerts && <i />}
+          {hasAlerts && <i aria-hidden="true" />}
         </IconButton>
         {pinEnabled && (
           <IconButton label="Kunci" onClick={() => useUI.setState({ locked: true })}>
@@ -116,7 +133,7 @@ function Top({ toggle }: { toggle: () => void }) {
           </IconButton>
         )}
         <Button className="primary create" aria-label="Tambah" onClick={() => open('quick')}>
-          <Plus />
+          <Plus aria-hidden="true" />
           <span>Tambah</span>
         </Button>
         <AccountMenu placement="down" mobile />
@@ -185,7 +202,7 @@ function Shell() {
       </a>
       <Sidebar />
       <div className="workspace">
-        <Top toggle={() => toggle(!collapse)} />
+        <Top toggle={() => toggle(!collapse)} collapsed={collapse} />
         <main id="main" tabIndex={-1}>
           {!online && (
             <p className="warning" role="status">
@@ -207,10 +224,10 @@ function Shell() {
         </main>
       </div>
       <nav className="bottom" aria-label="Navigasi seluler">
-        {main.map(([url, I, label]) => (
-          <NavLink key={url} to={url}>
-            <I />
-            {url === '/catatan' ? 'Catatan' : url === '/utilities' ? 'Utilitas' : label}
+        {allNav.map(([url, I, label]) => (
+          <NavLink key={url} to={url} end={url === '/'}>
+            <I aria-hidden="true" />
+            <span>{url === '/catatan' ? 'Catatan' : url === '/utilities' ? 'Utilitas' : label}</span>
           </NavLink>
         ))}
       </nav>

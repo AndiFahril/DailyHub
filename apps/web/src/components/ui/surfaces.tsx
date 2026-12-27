@@ -57,10 +57,26 @@ export function PageTitle({
 }
 export function Loading() {
   return (
-    <div className="skeleton" role="status" aria-label="Memuat">
-      <div />
-      <div />
-      <div />
+    <div className="skeleton" role="status" aria-label="Memuat halaman">
+      <div className="skeleton-row">
+        <div className="skeleton-block">
+          <span className="skeleton-line short" />
+          <span className="skeleton-line tall" />
+          <span className="skeleton-line mid" />
+        </div>
+        <div className="skeleton-block">
+          <span className="skeleton-line short" />
+          <span className="skeleton-line tall" />
+        </div>
+        <div className="skeleton-block">
+          <span className="skeleton-line short" />
+          <span className="skeleton-line tall" />
+        </div>
+      </div>
+      <div className="skeleton-block">
+        <span className="skeleton-line short" />
+        <span className="skeleton-line mid" />
+      </div>
     </div>
   )
 }

@@ -27,10 +27,12 @@ export const green = 'var(--chart-green)',
 const style = {
   background: 'var(--bg-surface)',
   color: 'var(--text-primary)',
-  borderRadius: 8,
-  border: '1px solid var(--border-subtle)',
+  borderRadius: 10,
+  border: '1px solid var(--border-strong)',
+  boxShadow: 'var(--overlay)',
   fontFamily: 'var(--ui)',
   fontSize: 12,
+  padding: '8px 10px',
 }
 const tick = { fontFamily: 'var(--ui)', fill: 'var(--text-secondary)', fontSize: 12 }
 const amount = (v: unknown) => rp(Number(v))
@@ -153,6 +155,16 @@ export function Flow({ rows, from, to }: { rows: Tx[]; from: string; to: string 
               </BarChart>
             ) : (
               <AreaChart data={points} margin={{ top: 10, right: 8, left: 0, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="flowIncomeFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={green} stopOpacity={0.22} />
+                    <stop offset="100%" stopColor={green} stopOpacity={0.01} />
+                  </linearGradient>
+                  <linearGradient id="flowExpenseFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={red} stopOpacity={0.14} />
+                    <stop offset="100%" stopColor={red} stopOpacity={0.01} />
+                  </linearGradient>
+                </defs>
                 <CartesianGrid stroke="var(--border-subtle)" strokeDasharray="3 3" vertical={false} />
                 <XAxis
                   dataKey="label"
@@ -186,8 +198,7 @@ export function Flow({ rows, from, to }: { rows: Tx[]; from: string; to: string 
                     type="monotone"
                     stroke={i ? red : green}
                     strokeWidth={2}
-                    fill={i ? red : green}
-                    fillOpacity={0.12}
+                    fill={i ? 'url(#flowExpenseFill)' : 'url(#flowIncomeFill)'}
                     dot={points.length === 1}
                     activeDot={{ r: 4, strokeWidth: 2 }}
                     isAnimationActive={false}
@@ -275,17 +286,29 @@ export function Donut({ items }: { items: ReturnType<typeof breakdown> }) {
             </div>
           </div>
           <div className="category-legend">
-            {items.map((x, i) => (
-              <div className="between" key={i} title={rp(x.amount)}>
-                <span>
-                  <i style={{ background: x.fill }} />
-                  {x.name}
-                </span>
-                <b className="numeric">
-                  {detail ? rp(x.amount) : Math.round((100 * x.amount) / total) + '%'}
-                </b>
-              </div>
-            ))}
+            {items.map((x, i) => {
+              const pct = Math.round((100 * x.amount) / total)
+              return (
+                <div className="category-item" key={i} title={rp(x.amount)}>
+                  <div className="between">
+                    <span className="category-name">
+                      <i style={{ background: x.fill }} />
+                      <span>{x.name}</span>
+                    </span>
+                    <span className="category-vals numeric">
+                      <small>{detail ? rp(x.amount) : rpCompact(x.amount)}</small>
+                      <b>{pct}%</b>
+                    </span>
+                  </div>
+                  <div className="category-bar" aria-hidden="true">
+                    <div
+                      className="category-bar-fill"
+                      style={{ width: `${Math.max(4, pct)}%`, background: x.fill }}
+                    />
+                  </div>
+                </div>
+              )
+            })}
           </div>
         </div>
       )}

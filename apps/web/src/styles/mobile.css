@@ -23,16 +23,23 @@
     justify-content: space-around;
     align-items: center;
     z-index: 10;
-    border-top: 1px solid var(--line);
-    padding: 10px 1px max(9px, env(safe-area-inset-bottom));
-    background: var(--card);
+    border-top: 1px solid var(--border-subtle);
+    padding: 6px 4px max(8px, env(safe-area-inset-bottom));
+    background: var(--bg-surface);
+    box-shadow: 0 -2px 12px rgba(37, 41, 67, 0.06);
   }
   .bottom a {
+    position: relative;
     font-size: 12px;
-    color: var(--muted);
+    color: var(--text-secondary);
     display: grid;
-    gap: 4px;
+    gap: 3px;
     justify-items: center;
+    align-content: center;
+    min-width: 56px;
+    min-height: 44px;
+    padding: 4px 6px;
+    border-radius: var(--radius-input);
     font-weight: 500;
   }
   .bottom svg {
@@ -40,8 +47,19 @@
     height: 20px;
   }
   .bottom a.active {
-    color: var(--accent);
+    color: var(--nav-active);
+    background: var(--nav-active-bg);
     font-weight: 600;
+  }
+  .bottom a.active::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 22%;
+    right: 22%;
+    height: 2.5px;
+    border-radius: 0 0 4px 4px;
+    background: var(--nav-marker);
   }
   .mobile-brand {
     display: flex;

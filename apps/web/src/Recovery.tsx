@@ -57,11 +57,11 @@ export function Codes() {
               Simpan di tempat aman. Setiap kode hanya bisa dipakai sekali dan tidak bisa ditampilkan
               kembali.
             </p>
-            {codes.map((code) => (
-              <code key={code} style={{ fontFamily: 'var(--mono)', overflowWrap: 'anywhere' }}>
-                {code}
-              </code>
-            ))}
+            <div className="recovery-codes-grid">
+              {codes.map((code) => (
+                <code key={code}>{code}</code>
+              ))}
+            </div>
             <Button
               onClick={async () => {
                 try {

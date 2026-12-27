@@ -1,3 +1,17 @@
+.figures-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.figures-head {
+  padding-inline: 2px;
+  gap: 12px;
+}
+.figures-head h2 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
 .figures-panel {
   display: flex;
   flex-direction: column;
@@ -7,14 +21,14 @@
   margin-bottom: 0;
 }
 .figures-net {
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 600;
   white-space: nowrap;
 }
 .figures-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--gap);
   align-items: stretch;
 }
 .metric-card {
@@ -23,34 +37,67 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
   min-width: 0;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+  transition:
+    border-color var(--ease),
+    box-shadow var(--ease);
+}
+.metric-card:hover {
+  box-shadow: var(--shadow-card-hover);
 }
 .metric-balance {
   background: var(--blue);
+  border-color: rgba(255, 255, 255, 0.14);
   color: #ffffff;
+  box-shadow:
+    0 6px 20px rgba(58, 78, 251, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
-.metric-income {
-  background: var(--sky);
-  color: var(--navy);
+.metric-balance:hover {
+  box-shadow:
+    0 10px 26px rgba(58, 78, 251, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
 }
+.metric-income,
 .metric-expense {
-  background: var(--navy);
-  color: #ffffff;
-  border: 1px solid transparent;
-}
-.dark .metric-expense {
-  border-color: var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
 }
 .metric-head {
   font-size: 14px;
   font-weight: 500;
   gap: 8px;
 }
+.metric-income .metric-head > span:first-child,
+.metric-expense .metric-head > span:first-child {
+  color: var(--text-secondary);
+}
+.metric-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-input);
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+.metric-icon-income {
+  background: var(--income-soft);
+  color: var(--income);
+}
+.metric-icon-expense {
+  background: var(--expense-soft);
+  color: var(--expense);
+}
 .metric-balance a {
-  color: #ffffff;
+  color: rgba(255, 255, 255, 0.92);
+  font-weight: 500;
 }
 .metric-balance a:hover {
+  color: #ffffff;
   text-decoration: underline;
 }
 .metric-balance .btn.icon {
@@ -62,47 +109,76 @@
   color: #ffffff;
 }
 .metric-balance .btn.icon:hover {
-  background: rgba(255, 255, 255, 0.26);
+  background: rgba(255, 255, 255, 0.28);
 }
 .metric-body {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  align-items: flex-start;
+  gap: 6px;
   min-width: 0;
 }
 .metric-amount {
   font-family: var(--ui);
   font-weight: 600;
   font-size: clamp(20px, 1.8vw, 24px);
-  line-height: 1.25;
-  letter-spacing: -0.02em;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
   white-space: nowrap;
   display: block;
   text-align: left;
 }
 .metric-amount-lg {
-  font-size: clamp(26px, 2.5vw, 36px);
-  line-height: 1.15;
+  font-size: clamp(28px, 2.6vw, 36px);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
 }
 .metric-delta {
   font-size: 12px;
-  font-weight: 400;
-  color: inherit;
-  opacity: 0.85;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.88);
+}
+.metric-delta-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+.metric-delta-badge.positive {
+  background: var(--income-soft);
+  color: var(--income);
 }
 .metric-wallets {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 6px 12px;
-  padding-top: 10px;
+  gap: 6px;
+  padding-top: 12px;
   border-top: 1px solid rgba(255, 255, 255, 0.2);
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.9);
 }
-.metric-wallets span {
+.metric-wallet-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.94);
   white-space: nowrap;
-  text-align: left;
+}
+.metric-wallet-chip b {
+  font-weight: 600;
+  color: #ffffff;
+}
+.metric-foot {
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 12px;
+  color: var(--text-secondary);
 }
 .onboarding-body {
   display: grid;
@@ -132,7 +208,10 @@
 }
 @media (max-width: 960px) {
   .figures-grid {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .metric-balance {
+    grid-column: 1 / -1;
   }
   .onboarding-body {
     grid-template-columns: minmax(0, 1fr);
@@ -140,6 +219,9 @@
   }
 }
 @media (max-width: 680px) {
+  .figures-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .checklist-grid {
     grid-template-columns: minmax(0, 1fr);
   }

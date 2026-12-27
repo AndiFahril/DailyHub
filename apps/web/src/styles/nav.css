@@ -14,52 +14,74 @@
   background: var(--bg-surface);
   display: flex;
   flex-direction: column;
-  padding: 0 16px 16px;
-  border-right: 1px solid var(--line);
+  padding: 0 14px 16px;
+  border-right: 1px solid var(--border-subtle);
   overflow: visible;
   z-index: 8;
 }
 .brand {
   font-size: 16px;
-  height: 72px;
+  letter-spacing: -0.015em;
+  height: 64px;
   flex: none;
-  gap: 12px;
-  padding-left: 8px;
-  color: var(--ink);
+  gap: 10px;
+  padding-left: 10px;
+  color: var(--text-primary);
 }
 .brand img {
-  width: 32px;
+  width: 30px;
+  height: 30px;
 }
 .side nav {
   display: grid;
-  gap: 4px;
-  margin-top: 8px;
+  gap: 3px;
+  margin-top: 6px;
+}
+.nav-group {
+  display: block;
+  padding: 12px 12px 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.nav-group:first-child {
+  padding-top: 4px;
 }
 .side .side-foot {
   margin-top: 0;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
 }
 .nav-item {
+  position: relative;
   font-size: 14px;
   line-height: 1.4;
-  color: var(--muted);
+  color: var(--text-secondary);
   font-weight: 500;
   height: 40px;
   width: 100%;
   padding: 0 12px;
-  border-radius: var(--radius);
-  gap: 12px;
+  border-radius: var(--radius-input);
+  gap: 11px;
   flex: none;
 }
 .nav-item svg {
   width: 18px;
   height: 18px;
+  opacity: 0.85;
+}
+.nav-item:hover {
+  color: var(--text-primary);
+  background: var(--bg-subtle);
 }
 .nav-item.active {
-  background: var(--tint);
+  background: var(--nav-active-bg);
   color: var(--nav-active);
-  box-shadow: inset 3px 0 var(--nav-marker);
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--nav-marker);
+}
+.nav-item.active svg {
+  opacity: 1;
 }
 .account-wrap {
   position: relative;
@@ -74,12 +96,14 @@
   gap: 10px;
   margin-top: 8px;
   padding: 8px;
-  background: var(--tint);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
   font-size: 14px;
-  border-radius: var(--radius);
+  border-radius: var(--radius-input);
 }
 .profile:hover {
-  background: var(--soft);
+  background: var(--brand-soft);
+  border-color: var(--border-strong);
 }
 .profile-caret {
   color: var(--muted);
@@ -121,8 +145,15 @@
 .menu-item:focus-visible {
   background: var(--tint);
 }
+.menu-item[aria-checked='true'] {
+  color: var(--brand);
+  font-weight: 500;
+}
 .menu-item.danger {
   color: var(--danger);
+}
+.menu-item.danger:hover {
+  background: var(--danger-bg);
 }
 .menu-sep {
   height: 1px;
@@ -162,48 +193,68 @@
   font-weight: 600;
 }
 .top {
-  height: 56px;
+  height: 60px;
   padding: 0 var(--pad);
   background: var(--bg-surface);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--border-subtle);
+  position: sticky;
+  top: 0;
+  z-index: 6;
 }
 .top-date {
-  padding-left: 4px;
+  padding-left: 6px;
   font-size: 14px;
-  font-weight: 400;
-  color: var(--muted);
+  font-weight: 500;
+  color: var(--text-secondary);
   height: 24px;
+  gap: 8px;
+}
+.top-date svg {
+  width: 16px;
+  height: 16px;
+  opacity: 0.75;
 }
 .actions {
   gap: 8px;
   align-items: center;
 }
 .top .icon {
-  color: var(--ink);
-  border: 1px solid var(--edge);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+.top .icon:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-subtle);
 }
 .top .icon svg {
   width: 18px;
   height: 18px;
 }
 .search {
-  background: var(--tint);
-  border: 1px solid var(--edge);
-  border-radius: var(--radius);
-  color: var(--muted);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-input);
+  color: var(--text-secondary);
   font-size: 14px;
-  padding: 8px 10px;
-  width: clamp(200px, 18vw, 320px);
+  padding: 6px 10px 6px 12px;
+  width: clamp(200px, 18vw, 310px);
   height: 36px;
   text-align: left;
+}
+.search:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
 }
 .search kbd {
   font-family: inherit;
   font-size: 12px;
+  font-weight: 500;
   padding: 1px 6px;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--edge);
-  background: var(--card);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
 }
 .alerts i {
   position: absolute;

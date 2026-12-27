@@ -105,21 +105,23 @@ export function Combo({
       const el = root.current?.querySelector('.combo-box')
       if (!el) return
       const box = el.getBoundingClientRect(),
-        height = window.visualViewport?.height ?? window.innerHeight
-      const below = height - box.bottom - 12,
+        vw = window.visualViewport?.width ?? window.innerWidth,
+        vh = window.visualViewport?.height ?? window.innerHeight
+      const below = vh - box.bottom - 12,
         above = box.top - 12,
         flip = below < 180 && above > below
+      const width = Math.min(vw - 12, Math.max(box.width, 180))
       place({
-        left: Math.max(6, Math.min(box.left, innerWidth - box.width - 6)),
-        width: Math.min(innerWidth - 12, box.width),
+        left: Math.max(6, Math.min(box.left, vw - width - 6)),
+        width,
         maxHeight: Math.min(266, Math.max(72, flip ? above : below)),
         top: flip ? undefined : box.bottom + 4,
-        bottom: flip ? innerHeight - box.top + 4 : undefined,
+        bottom: flip ? window.innerHeight - box.top + 4 : undefined,
       })
     }
     adjust()
-    const observer = new ResizeObserver(adjust)
-    observer.observe(root.current!)
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(adjust) : null
+    observer?.observe(root.current!)
     const scroll = (e: Event) => {
       if (e.target !== list.current) adjust()
     }
@@ -129,7 +131,7 @@ export function Combo({
     const later = setTimeout(adjust, 225)
     return () => {
       clearTimeout(later)
-      observer.disconnect()
+      observer?.disconnect()
       window.removeEventListener('scroll', scroll, true)
       window.removeEventListener('resize', adjust)
       window.visualViewport?.removeEventListener('resize', adjust)
@@ -137,7 +139,7 @@ export function Combo({
   }, [open])
   useLayoutEffect(() => {
     if (open && active >= 0)
-      document.getElementById(id + '-' + active)?.scrollIntoView({ block: 'nearest' })
+      document.getElementById(id + '-' + active)?.scrollIntoView?.({ block: 'nearest' })
   }, [active, id, open])
   return (
     <div

@@ -6,6 +6,11 @@
   flex-direction: column;
   gap: 12px;
 }
+.util-section-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 .util-section h2 {
   font-size: 16px;
   font-weight: 600;
@@ -22,18 +27,24 @@
 .util-card {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   padding: 16px;
   border-radius: var(--radius-card);
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
   color: var(--text-primary);
   text-align: left;
   min-width: 0;
+  transition:
+    border-color var(--ease),
+    background-color var(--ease),
+    box-shadow var(--ease);
 }
 .util-card:hover {
   border-color: var(--border-strong);
   background: var(--bg-surface-raised);
+  box-shadow: var(--shadow-card-hover);
 }
 .util-card-icon {
   width: 40px;
@@ -97,12 +108,15 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: 36px 20px;
+  padding: 38px 24px;
   border: 1.5px dashed var(--border-strong);
   border-radius: var(--radius-card);
-  background: var(--bg-surface);
+  background: var(--bg-subtle);
   text-align: center;
   cursor: pointer;
+  transition:
+    border-color var(--ease),
+    background-color var(--ease);
 }
 .util-drop:hover,
 .util-drop.dragging {
@@ -110,12 +124,14 @@
   background: var(--brand-soft);
 }
 .util-drop-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-input);
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-card);
   display: inline-grid;
   place-items: center;
-  background: var(--bg-subtle);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-control);
   color: var(--income);
 }
 .util-drop b {

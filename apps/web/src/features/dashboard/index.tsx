@@ -32,6 +32,14 @@ function quickAction(label: string, onClick: () => void) {
   )
 }
 
+function greeting(name: string) {
+  const h = new Date().getHours()
+  const salutation =
+    h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 19 ? 'Selamat sore' : 'Selamat malam'
+  const first = name.trim().split(/\s+/)[0]
+  return first ? `${salutation}, ${first}` : salutation
+}
+
 const Dashboard = memo(function Dashboard() {
   const { data, prefs } = useLedger(),
     now = day()
@@ -247,9 +255,18 @@ const Dashboard = memo(function Dashboard() {
     ),
   }
 
+  const pulseParts = [
+    today.length ? `${today.length} agenda hari ini` : null,
+    tasks.length ? `${tasks.length} tugas aktif` : null,
+    rows.length ? `${rows.length} transaksi ${period.toLowerCase()}` : null,
+  ].filter(Boolean)
+  const dailyPulse = pulseParts.length
+    ? pulseParts.join(' · ')
+    : `Belum ada agenda atau transaksi pada ${period.toLowerCase()}.`
+
   return (
     <>
-      <PageTitle title="Dashboard">
+      <PageTitle title={greeting(prefs.name)} detail={dailyPulse}>
         <label className="btn period">
           <CalendarDays />
           {period}

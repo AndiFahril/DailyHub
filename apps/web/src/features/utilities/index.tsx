@@ -260,7 +260,10 @@ export default function Utilities() {
           if (!items.length) return null
           return (
             <section className="util-section" key={group}>
-              <h2>{group}</h2>
+              <div className="util-section-head">
+                <h2>{group}</h2>
+                <span className="pill">{items.length}</span>
+              </div>
               <div className={'util-grid' + (group !== 'PDF' ? ' util-grid-3' : '')}>
                 {items.map((item) => {
                   const Icon = item.icon
