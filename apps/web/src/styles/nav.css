@@ -78,10 +78,17 @@
   background: var(--nav-active-bg);
   color: var(--nav-active);
   font-weight: 600;
-  box-shadow: inset 3px 0 0 var(--nav-marker);
 }
-.nav-item.active svg {
+/* Lime icon box is the shared "you are here" marker: sidebar, collapsed rail, bottom nav. */
+.nav-item.active svg,
+.bottom a.active svg {
   opacity: 1;
+  box-sizing: content-box;
+  padding: 4px;
+  margin: -4px;
+  border-radius: 6px;
+  background: var(--marker);
+  color: var(--marker-ink);
 }
 .account-wrap {
   position: relative;

@@ -294,9 +294,6 @@
     right: 0;
     left: auto;
   }
-  .actions .icon {
-    width: 33px;
-  }
   .combo-option {
     gap: 4px;
   }
@@ -307,27 +304,9 @@
     gap: 1px;
   }
 }
-@media (max-width: 410px) {
-  .mobile-brand {
-    font-size: 1rem;
-  }
-  .mobile-brand img {
-    width: 25px;
-  }
-  .top .actions {
-    gap: 0;
-  }
-  .top .icon,
-  .top .search {
-    width: 30px;
-  }
-}
 @media (max-width: 360px) {
-  .mobile-brand img {
-    display: none;
-  }
   .top {
-    padding-inline: 10px;
+    padding-inline: 8px;
   }
 }
 .local-picker {

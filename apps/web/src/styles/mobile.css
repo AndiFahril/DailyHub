@@ -48,18 +48,10 @@
   }
   .bottom a.active {
     color: var(--nav-active);
-    background: var(--nav-active-bg);
     font-weight: 600;
   }
-  .bottom a.active::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 22%;
-    right: 22%;
-    height: 2.5px;
-    border-radius: 0 0 4px 4px;
-    background: var(--nav-marker);
+  .bottom a.active svg {
+    margin: -4px -4px 0;
   }
   .mobile-brand {
     display: flex;
@@ -86,14 +78,28 @@
   .search {
     border: 0;
     padding: 0;
-    width: 32px;
     justify-content: center;
     margin: 0;
     background: transparent;
     color: var(--ink);
   }
+  .top .icon,
+  .top .search,
+  .top .avatar-btn,
+  .actions .create {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+  .top .icon {
+    border-color: transparent;
+  }
   .actions {
-    gap: 1px;
+    gap: 0;
+  }
+  .top .actions .create {
+    margin-left: 4px;
   }
   .page-title {
     gap: 14px;

@@ -15,7 +15,7 @@ for (const dark of [false, true]) {
     for (const [i, route] of ['/', '/keuangan', '/kalender', '/catatan', '/pengaturan'].entries()) {
       await page.goto('/#' + route)
       await expect(page.locator('main h1')).toContainText(
-        ['Dashboard', 'Keuangan', 'Kalender', 'Catatan', 'Pengaturan'][i],
+        ['Selamat', 'Keuangan', 'Kalender', 'Catatan', 'Pengaturan'][i],
       )
       const results = await page.evaluate(async () => {
         const axe = (window as unknown as { axe: { run: (opt: object) => Promise<AxeResults> } }).axe

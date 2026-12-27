@@ -10,7 +10,7 @@ for (const mode of ['light', 'dark'] as const) {
     for (const [i, route] of ['/', '/keuangan', '/kalender', '/catatan', '/pengaturan'].entries()) {
       await page.goto('/#' + route)
       await expect(page.locator('main h1')).toContainText(
-        ['Dashboard', 'Keuangan', 'Kalender', 'Catatan', 'Pengaturan'][i],
+        ['Selamat', 'Keuangan', 'Kalender', 'Catatan', 'Pengaturan'][i],
       )
       await page.evaluate(() => document.fonts.ready)
       const overflow = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth])

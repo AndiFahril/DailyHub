@@ -9,10 +9,10 @@
   --gray-blue: #dee0ed;
 
   /* Semantic surfaces & borders */
-  --bg-app: #f4f6fb;
+  --bg-app: var(--gray-blue);
   --bg-surface: #ffffff;
   --bg-surface-raised: #ffffff;
-  --bg-subtle: #edf0f8;
+  --bg-subtle: #eef0f7;
   --surface-solid-fallback: #ffffff;
   --surface-glass: rgba(255, 255, 255, 0.92);
   --surface-glass-border: rgba(37, 41, 67, 0.1);
@@ -23,8 +23,8 @@
   --surface-accent-income: var(--lime);
   --surface-accent-expense: #ffffff;
   --surface-highlight: var(--bg-surface);
-  --border-subtle: rgba(37, 41, 67, 0.08);
-  --border-strong: rgba(37, 41, 67, 0.16);
+  --border-subtle: rgba(37, 41, 67, 0.1);
+  --border-strong: rgba(37, 41, 67, 0.24);
 
   /* Semantic text */
   --text-primary: var(--navy);
@@ -39,9 +39,11 @@
   --btn-primary-bg: var(--blue);
   --btn-primary-ink: #ffffff;
   --btn-primary-hover: #2b3ee6;
-  --nav-marker: var(--blue);
-  --nav-active: var(--blue);
-  --nav-active-bg: rgba(58, 78, 251, 0.08);
+  --nav-marker: var(--lime);
+  --nav-active: var(--navy);
+  --nav-active-bg: var(--bg-subtle);
+  --marker: var(--lime);
+  --marker-ink: var(--navy);
 
   /* Money & status semantics */
   --income: var(--blue);
@@ -66,8 +68,8 @@
   --radius-lg: var(--radius-card);
   --gap: 16px;
   --step: 4px;
-  --shadow-card: 0 1px 2px rgba(37, 41, 67, 0.04), 0 4px 12px rgba(37, 41, 67, 0.03);
-  --shadow-card-hover: 0 2px 6px rgba(37, 41, 67, 0.06), 0 10px 24px rgba(37, 41, 67, 0.06);
+  --shadow-card: 0 1px 2px rgba(37, 41, 67, 0.06);
+  --shadow-card-hover: 0 2px 4px rgba(37, 41, 67, 0.06), 0 6px 16px rgba(37, 41, 67, 0.08);
   --shadow-control: 0 1px 2px rgba(37, 41, 67, 0.05);
   --shadow: var(--shadow-card);
   --veil: rgba(37, 41, 67, 0.35);
@@ -90,7 +92,7 @@
 
   /* Motion */
   --curve: cubic-bezier(0.2, 0.75, 0.3, 1);
-  --ease: 160ms var(--curve);
+  --ease: 150ms var(--curve);
   --fade: 150ms var(--curve);
 
   /* Legacy token aliases mapped to semantic tokens */
@@ -111,7 +113,7 @@
   --new-color: var(--brand);
   --hover-primary: var(--btn-primary-hover);
   --fallback-chart: var(--text-secondary);
-  --chart-green: var(--income);
+  --chart-green: var(--sky);
   --chart-red: var(--expense);
   --warning-ink: var(--warning);
   --error-bar: var(--danger);
@@ -130,7 +132,7 @@
   --border-subtle: rgba(222, 224, 237, 0.1);
   --border-strong: rgba(222, 224, 237, 0.2);
 
-  --text-primary: #e6e8f4;
+  --text-primary: var(--gray-blue);
   --text-secondary: rgba(222, 224, 237, 0.74);
   --text-muted: rgba(222, 224, 237, 0.7);
   --text-on-brand: var(--navy);
@@ -138,23 +140,22 @@
   --brand: var(--sky);
   --brand-hover: #5bb6fb;
   --brand-soft: rgba(51, 164, 250, 0.16);
-  --nav-marker: var(--lime);
-  --nav-active: #ffffff;
-  --nav-active-bg: rgba(227, 255, 59, 0.1);
+  --nav-active: var(--gray-blue);
+  --nav-active-bg: rgba(222, 224, 237, 0.08);
 
   --income: var(--sky);
   --income-soft: rgba(51, 164, 250, 0.16);
-  --expense: #e6e8f4;
+  --expense: var(--gray-blue);
   --expense-soft: rgba(222, 224, 237, 0.1);
   --sky-soft: rgba(51, 164, 250, 0.18);
   --lime-soft: rgba(227, 255, 59, 0.18);
-  --transfer: #e6e8f4;
+  --transfer: var(--gray-blue);
   --danger: #ff8a8f;
   --danger-bg: rgba(255, 138, 143, 0.14);
   --focus-ring: var(--sky);
 
-  --shadow-card: 0 1px 2px rgba(10, 12, 24, 0.22), 0 4px 14px rgba(10, 12, 24, 0.16);
-  --shadow-card-hover: 0 4px 12px rgba(10, 12, 24, 0.3), 0 12px 26px rgba(10, 12, 24, 0.24);
+  --shadow-card: 0 1px 2px rgba(10, 12, 24, 0.24);
+  --shadow-card-hover: 0 2px 4px rgba(10, 12, 24, 0.24), 0 6px 16px rgba(10, 12, 24, 0.28);
   --shadow-control: 0 1px 2px rgba(10, 12, 24, 0.24);
   --shadow: var(--shadow-card);
   --veil: rgba(16, 18, 32, 0.62);

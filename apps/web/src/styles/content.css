@@ -29,9 +29,7 @@
 .line,
 .track {
   width: 100%;
-  padding: 11px 8px;
-  margin-inline: -8px;
-  width: calc(100% + 16px);
+  padding: 12px 8px;
   border-bottom: 1px solid var(--line);
   border-radius: var(--radius-sm);
   font-size: 14px;
@@ -83,7 +81,7 @@
   white-space: nowrap;
 }
 .pill.positive {
-  background: var(--income-soft);
+  background: var(--bg-subtle);
   color: var(--income);
 }
 .pill.danger {

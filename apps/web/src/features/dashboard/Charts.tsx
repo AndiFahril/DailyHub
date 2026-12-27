@@ -155,16 +155,6 @@ export function Flow({ rows, from, to }: { rows: Tx[]; from: string; to: string 
               </BarChart>
             ) : (
               <AreaChart data={points} margin={{ top: 10, right: 8, left: 0, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="flowIncomeFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor={green} stopOpacity={0.22} />
-                    <stop offset="100%" stopColor={green} stopOpacity={0.01} />
-                  </linearGradient>
-                  <linearGradient id="flowExpenseFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor={red} stopOpacity={0.14} />
-                    <stop offset="100%" stopColor={red} stopOpacity={0.01} />
-                  </linearGradient>
-                </defs>
                 <CartesianGrid stroke="var(--border-subtle)" strokeDasharray="3 3" vertical={false} />
                 <XAxis
                   dataKey="label"
@@ -198,7 +188,8 @@ export function Flow({ rows, from, to }: { rows: Tx[]; from: string; to: string 
                     type="monotone"
                     stroke={i ? red : green}
                     strokeWidth={2}
-                    fill={i ? 'url(#flowExpenseFill)' : 'url(#flowIncomeFill)'}
+                    fill={i ? red : green}
+                    fillOpacity={i ? 0.06 : 0.14}
                     dot={points.length === 1}
                     activeDot={{ r: 4, strokeWidth: 2 }}
                     isAnimationActive={false}

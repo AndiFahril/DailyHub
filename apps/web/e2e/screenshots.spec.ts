@@ -8,7 +8,7 @@ for (const mode of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: mode, reducedMotion: 'reduce' })
     await page.setViewportSize({ width: 1440, height: 960 })
     await page.goto('/#/')
-    await expect(page.locator('main h1')).toContainText('Dashboard')
+    await expect(page.locator('main h1')).toContainText('Selamat')
 
     if (mode === 'dark') {
       await page.locator('.profile').click()
@@ -43,7 +43,7 @@ for (const mode of ['light', 'dark'] as const) {
 
     // Cek overflow 390px di semua halaman utama
     await page.setViewportSize({ width: 390, height: 844 })
-    for (const route of ['/', '/keuangan', '/kalender', '/catatan', '/pengaturan']) {
+    for (const route of ['/', '/keuangan', '/kalender', '/catatan', '/pengaturan', '/utilities']) {
       await page.goto('/#' + route)
       await page.evaluate(() => document.fonts.ready)
       const [scrollWidth, innerWidth] = await page.evaluate(() => [

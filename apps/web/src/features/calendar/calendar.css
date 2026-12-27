@@ -177,12 +177,12 @@
   box-shadow: 0 2px 6px rgba(58, 78, 251, 0.3);
 }
 .date-today-tag {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   padding: 1px 6px;
   border-radius: var(--radius-pill);
-  background: var(--brand-soft);
-  color: var(--income);
+  background: var(--marker);
+  color: var(--marker-ink);
   white-space: nowrap;
 }
 .chip {
@@ -212,7 +212,7 @@
 .more-chip {
   font-size: 12px;
   font-weight: 500;
-  color: var(--income);
+  color: var(--text-primary);
   padding: 2px 4px;
   text-align: left;
 }

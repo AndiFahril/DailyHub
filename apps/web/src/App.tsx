@@ -107,7 +107,7 @@ function Top({ toggle, collapsed }: { toggle: () => void; collapsed: boolean }) 
         </span>
         <Link className="brand mobile-brand" to="/">
           <img src="/mark.svg" alt="" width={28} height={28} />
-          DailyHub
+          <span className="brand-text">DailyHub</span>
         </Link>
       </div>
       <div className="row actions">
