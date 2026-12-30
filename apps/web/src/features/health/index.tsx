@@ -19,20 +19,27 @@ import {
   Footprints,
   Coffee,
   Scale,
-  Wallet,
   Pencil,
   ChevronDown,
+  UtensilsCrossed,
 } from 'lucide-react'
 import {
   activityLevels,
   mealTypes,
+  repeatDefaults,
+  schema,
+  todayZone,
   uid,
   type DailyHabit,
   type Food,
   type FoodLog,
   type HealthProfile,
+  type Row,
   type WeightLog,
 } from '@dailyhub/shared/domain/schema'
+import { wall } from '@dailyhub/shared/domain/calendar'
+import { current } from '../../data/client'
+import { defaultAccounts } from '../finance/defaultAccounts'
 import {
   activityLabels,
   calcEnergy,
@@ -43,7 +50,9 @@ import {
   summarizeDay,
 } from '@dailyhub/shared/domain/health'
 import { csvList, day, fmt, rp } from '@dailyhub/shared/i18n'
-import { commit, open, toast, useLedger } from '../../data/store'
+import { commit, toast, useLedger } from '../../data/store'
+import { Combo } from '../../components/ui/Combo'
+import { MoneyInput } from '../../components/ui/Money'
 import {
   Button,
   Check,
@@ -51,6 +60,7 @@ import {
   Empty,
   IconButton,
   Input,
+  Modal,
   PageTitle,
   Panel,
   Tabs,
@@ -60,7 +70,6 @@ import './health.css'
 
 const healthTabs = ['Catatan Makan', 'Katalog Makanan', 'Kebiasaan & Tidur', 'Berat Badan'] as const
 type HealthTab = (typeof healthTabs)[number]
-const portions = [0.5, 1, 1.5, 2] as const
 const filterCategories = [
   'Semua',
   'Karbohidrat',
@@ -141,13 +150,26 @@ export default function Health() {
   const [logMode, setLogMode] = useState<'katalog' | 'kustom'>('katalog')
   const [foodQuery, setFoodQuery] = useState('')
   const [pickedFoodId, setPickedFoodId] = useState('')
-  const [portion, setPortion] = useState<number>(1)
+  const [portionInput, setPortionInput] = useState('1')
+  const [mealQueue, setMealQueue] = useState<{ food: CatalogFood; portion: number }[]>([])
   const [customName, setCustomName] = useState('')
   const [customCal, setCustomCal] = useState('')
   const [customPro, setCustomPro] = useState('')
   const [customCarbs, setCustomCarbs] = useState('')
   const [customFat, setCustomFat] = useState('')
   const [logNotes, setLogNotes] = useState('')
+
+  // Unified catalog action modal state
+  const [modalFood, setModalFood] = useState<CatalogFood | null>(null)
+  const [modalMeal, setModalMeal] = useState<(typeof mealTypes)[number]>('Pagi')
+  const [modalPortion, setModalPortion] = useState('1')
+  const [modalNotes, setModalNotes] = useState('')
+  const [alsoExpense, setAlsoExpense] = useState(false)
+  const [expenseAmount, setExpenseAmount] = useState('')
+  const [expenseWallet, setExpenseWallet] = useState('')
+  const [expenseCategory, setExpenseCategory] = useState('')
+  const [expenseDate, setExpenseDate] = useState(() => day())
+  const [modalBusy, setModalBusy] = useState(false)
 
   // Catalog state
   const [catQuery, setCatQuery] = useState('')
@@ -210,8 +232,183 @@ export default function Health() {
       .slice(0, 14)
   }, [allFoods, foodQuery])
 
+  const portion = Math.max(0.25, Math.min(50, Number(portionInput) || 1))
   const pickedFood = foodsById.get(pickedFoodId) ?? filteredLogFoods[0]
   const preview = pickedFood ? scaleNutrition(pickedFood, portion) : undefined
+
+  const queueTotals = useMemo(() => {
+    let cal = 0,
+      pro = 0,
+      carbs = 0,
+      fat = 0,
+      price = 0
+    for (const item of mealQueue) {
+      const s = scaleNutrition(item.food, item.portion)
+      cal += s.calculated_calories
+      pro += s.calculated_protein_g
+      carbs += s.calculated_carbs_g
+      fat += s.calculated_fat_g
+      price += item.food.estimated_price_idr * item.portion
+    }
+    return {
+      cal: Math.round(cal),
+      pro: round1(pro),
+      carbs: round1(carbs),
+      fat: round1(fat),
+      price: Math.round(price),
+    }
+  }, [mealQueue])
+
+  function addToMealQueue(food: CatalogFood, mult: number) {
+    const qty = Math.max(0.25, Math.min(50, round1(mult)))
+    setMealQueue((prev) => {
+      const idx = prev.findIndex((x) => x.food.id === food.id)
+      if (idx >= 0) {
+        const next = [...prev]
+        next[idx] = { ...next[idx], portion: Math.min(50, round1(next[idx].portion + qty)) }
+        return next
+      }
+      return [...prev, { food, portion: qty }]
+    })
+    setFoodQuery('')
+    setPortionInput('1')
+  }
+
+  function openFoodModal(food: CatalogFood) {
+    const defaultWalletId = data.wallet[0]?.id ?? ''
+    const foodCat =
+      data.category.find((c) => !c.parent && !c.archived && /makan|konsumsi|kuliner/i.test(c.name)) ??
+      data.category.find((c) => !c.parent && !c.archived)
+    setModalFood(food)
+    setModalMeal(mealType)
+    setModalPortion('1')
+    setModalNotes('')
+    setAlsoExpense(false)
+    setExpenseAmount(food.estimated_price_idr > 0 ? String(food.estimated_price_idr) : '')
+    setExpenseWallet(defaultWalletId)
+    setExpenseCategory(foodCat?.id ?? '')
+    setExpenseDate(selectedDate)
+  }
+
+  function buildFoodLogs(
+    items: { food: CatalogFood; portion: number }[],
+    meal: (typeof mealTypes)[number],
+    date: string,
+    notes: string,
+  ): FoodLog[] {
+    const nowIso = new Date().toISOString()
+    const entries: FoodLog[] = []
+    for (const { food, portion: mult } of items) {
+      if (food.is_combo && food.components.length) {
+        for (const c of food.components) {
+          const comp = foodsById.get(c.food_id)
+          if (!comp) continue
+          const scaled = scaleNutrition(comp, c.portion_multiplier * mult)
+          entries.push({
+            id: uid(),
+            kind: 'food_logs',
+            name: `${comp.name} (${food.name})`,
+            date,
+            meal_type: meal,
+            food_id: comp.isBuiltin ? '' : comp.id,
+            portion_multiplier: round1(c.portion_multiplier * mult),
+            ...scaled,
+            notes,
+            created_at: nowIso,
+          })
+        }
+      } else {
+        const scaled = scaleNutrition(food, mult)
+        entries.push({
+          id: uid(),
+          kind: 'food_logs',
+          name: food.name,
+          date,
+          meal_type: meal,
+          food_id: food.isBuiltin ? '' : food.id,
+          portion_multiplier: mult,
+          ...scaled,
+          notes,
+          created_at: nowIso,
+        })
+      }
+    }
+    return entries
+  }
+
+  async function commitMealSelection() {
+    const items = mealQueue.length ? mealQueue : pickedFood ? [{ food: pickedFood, portion }] : []
+    if (!items.length) return toast('Pilih minimal satu makanan.')
+    const entries = buildFoodLogs(items, mealType, selectedDate, logNotes.trim())
+    if (!entries.length) return toast('Komponen racikan tidak ditemukan.')
+    await commit(
+      entries,
+      [],
+      items.length > 1 ? `${items.length} menu dicatat ke ${mealType}` : 'Catatan makan tersimpan',
+    )
+    setMealQueue([])
+    setLogNotes('')
+    setPortionInput('1')
+  }
+
+  async function submitFoodModal(e: React.FormEvent) {
+    e.preventDefault()
+    if (!modalFood || modalBusy) return
+    const qty = Math.max(0.25, Math.min(50, Number(modalPortion) || 0))
+    if (!qty || Number.isNaN(qty)) return toast('Masukkan jumlah porsi yang valid.')
+    const rowsToSave: Row[] = buildFoodLogs(
+      [{ food: modalFood, portion: qty }],
+      modalMeal,
+      selectedDate,
+      modalNotes.trim(),
+    )
+    if (!rowsToSave.length) return toast('Komponen racikan tidak ditemukan.')
+
+    if (alsoExpense) {
+      const amt = Number(expenseAmount)
+      if (Number.isNaN(amt) || amt <= 0) {
+        return toast('Masukkan nominal pengeluaran yang valid (> 0).')
+      }
+      const { defaultWallet, defaultCategory } = defaultAccounts()
+      const walletId = expenseWallet || data.wallet[0]?.id || defaultWallet.id
+      const categoryId =
+        expenseCategory || data.category.find((c) => !c.parent && !c.archived)?.id || defaultCategory.id
+      if (!data.wallet.some((w) => w.id === walletId)) rowsToSave.unshift(defaultWallet)
+      if (!data.category.some((c) => c.id === categoryId)) rowsToSave.unshift(defaultCategory)
+      const nowTime = wall(new Date(), current()?.zone ?? todayZone).slice(11, 16)
+      rowsToSave.push(
+        schema.parse({
+          id: uid(),
+          kind: 'tx',
+          name: qty === 1 ? modalFood.name : `${modalFood.name} (${qty}×)`,
+          type: 'Pengeluaran',
+          amount: Math.round(amt * 100) / 100,
+          start: `${expenseDate || selectedDate}T${nowTime}`,
+          wallet: walletId,
+          to: '',
+          category: categoryId,
+          sub: '',
+          memo: modalNotes.trim(),
+          tags: ['Kesehatan'],
+          photo: '',
+          ...repeatDefaults,
+          posted: [],
+        }),
+      )
+    }
+
+    setModalBusy(true)
+    try {
+      await commit(
+        rowsToSave,
+        [],
+        alsoExpense ? 'Makanan & pengeluaran keuangan tersimpan' : 'Catatan makan tersimpan',
+      )
+      setModalFood(null)
+    } finally {
+      setModalBusy(false)
+    }
+  }
 
   const filteredCatalog = useMemo(() => {
     const q = catQuery.trim().toLowerCase()
@@ -236,53 +433,6 @@ export default function Health() {
   const totalPages = Math.max(1, Math.ceil(filteredCatalog.length / PAGE_SIZE))
   const safePage = Math.min(catPage, totalPages)
   const pagedCatalog = filteredCatalog.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
-
-  async function logFoodItem(
-    food: CatalogFood,
-    mult: number,
-    meal: (typeof mealTypes)[number] = mealType,
-  ) {
-    const nowIso = new Date().toISOString()
-    if (food.is_combo && food.components.length) {
-      const entries: FoodLog[] = []
-      for (const c of food.components) {
-        const comp = foodsById.get(c.food_id)
-        if (!comp) continue
-        const scaled = scaleNutrition(comp, c.portion_multiplier * mult)
-        entries.push({
-          id: uid(),
-          kind: 'food_logs',
-          name: `${comp.name} (${food.name})`,
-          date: selectedDate,
-          meal_type: meal,
-          food_id: comp.isBuiltin ? '' : comp.id,
-          portion_multiplier: round1(c.portion_multiplier * mult),
-          ...scaled,
-          notes: logNotes.trim(),
-          created_at: nowIso,
-        })
-      }
-      if (!entries.length) return toast('Komponen racikan tidak ditemukan.')
-      await commit(entries, [], `Racikan ${food.name} dicatat`)
-      setLogNotes('')
-      return
-    }
-    const scaled = scaleNutrition(food, mult)
-    const entry: FoodLog = {
-      id: uid(),
-      kind: 'food_logs',
-      name: food.name,
-      date: selectedDate,
-      meal_type: meal,
-      food_id: food.isBuiltin ? '' : food.id,
-      portion_multiplier: mult,
-      ...scaled,
-      notes: logNotes.trim(),
-      created_at: nowIso,
-    }
-    await commit([entry], [], 'Catatan makan tersimpan')
-    setLogNotes('')
-  }
 
   async function submitCustomLog(e: React.FormEvent) {
     e.preventDefault()
@@ -571,7 +721,9 @@ export default function Health() {
           }}
         />
         <Button
-          className="primary"
+          className="primary mobile-icon-btn"
+          aria-label="Catat makanan"
+          title="Catat makanan"
           onClick={() => {
             setTab('Catatan Makan')
             document
@@ -579,8 +731,8 @@ export default function Health() {
               ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
           }}
         >
-          <Plus size={16} aria-hidden="true" />
-          Catat makanan
+          <Plus size={18} aria-hidden="true" />
+          <span>Catat makanan</span>
         </Button>
       </PageTitle>
 
@@ -736,8 +888,8 @@ export default function Health() {
                     </div>
                     {pickedFood && preview && (
                       <div className="stack">
-                        <div className="between wrap">
-                          <div>
+                        <div className="between wrap health-pick-row">
+                          <div className="grow">
                             <b>{pickedFood.name}</b>
                             <small>
                               1× = {pickedFood.serving_size} {pickedFood.serving_unit} ·{' '}
@@ -746,18 +898,38 @@ export default function Health() {
                                 : 'Tanpa estimasi harga'}
                             </small>
                           </div>
-                          <div className="portion-chips" role="group" aria-label="Pilih porsi">
-                            {portions.map((p) => (
-                              <button
-                                key={p}
-                                type="button"
-                                className="chip-btn"
-                                aria-pressed={portion === p}
-                                onClick={() => setPortion(p)}
-                              >
-                                {p.toLocaleString('id-ID')}×
-                              </button>
-                            ))}
+                          <div className="portion-stepper" role="group" aria-label="Jumlah porsi">
+                            <Button
+                              aria-label="Kurangi porsi"
+                              disabled={portion <= 0.25}
+                              onClick={() =>
+                                setPortionInput(String(Math.max(0.25, round1(portion - 0.5))))
+                              }
+                            >
+                              <Minus size={14} aria-hidden="true" />
+                            </Button>
+                            <input
+                              type="number"
+                              aria-label="Jumlah porsi"
+                              className="portion-num numeric"
+                              min={0.25}
+                              max={50}
+                              step="0.25"
+                              value={portionInput}
+                              onChange={(e) => setPortionInput(e.target.value)}
+                            />
+                            <span className="portion-suffix" aria-hidden="true">
+                              ×
+                            </span>
+                            <Button
+                              aria-label="Tambah porsi"
+                              disabled={portion >= 50}
+                              onClick={() =>
+                                setPortionInput(String(Math.min(50, round1(portion + 0.5))))
+                              }
+                            >
+                              <Plus size={14} aria-hidden="true" />
+                            </Button>
                           </div>
                         </div>
                         <div className="health-macro-row">
@@ -776,40 +948,86 @@ export default function Health() {
                           </span>
                         </div>
                         <div className="row wrap">
-                          <Input
-                            label="Catatan (opsional)"
-                            value={logNotes}
-                            onChange={(e) => setLogNotes(e.target.value)}
-                            placeholder="Mis. tanpa sambal, ekstra kuah"
-                          />
-                        </div>
-                        <div className="row wrap">
-                          <Button
-                            className="primary"
-                            onClick={() => void logFoodItem(pickedFood, portion)}
-                          >
+                          <Button onClick={() => addToMealQueue(pickedFood, portion)}>
                             <Plus size={16} aria-hidden="true" />
-                            Catat ke {mealType}
+                            Tambah menu
                           </Button>
-                          {pickedFood.estimated_price_idr > 0 && (
-                            <Button
-                              onClick={() =>
-                                open({
-                                  kind: 'tx',
-                                  prefill: {
-                                    name: pickedFood.name,
-                                    amount: Math.round(pickedFood.estimated_price_idr * portion),
-                                  },
-                                })
-                              }
-                            >
-                              <Wallet size={16} aria-hidden="true" />
-                              Catat biaya ke Keuangan
-                            </Button>
-                          )}
                         </div>
                       </div>
                     )}
+                    {mealQueue.length > 0 && (
+                      <div className="meal-queue stack" aria-label="Menu terpilih untuk sesi makan">
+                        <div className="between">
+                          <span className="row">
+                            <UtensilsCrossed size={15} aria-hidden="true" />
+                            <b>Daftar menu ({mealQueue.length})</b>
+                          </span>
+                          <small className="numeric">
+                            Total: {queueTotals.cal} kkal · P {queueTotals.pro}g · K {queueTotals.carbs}g
+                            · L {queueTotals.fat}g
+                            {queueTotals.price > 0 ? ` · ${rp(queueTotals.price)}` : ''}
+                          </small>
+                        </div>
+                        {mealQueue.map((item, idx) => {
+                          const s = scaleNutrition(item.food, item.portion)
+                          return (
+                            <div key={item.food.id} className="line between meal-queue-row">
+                              <div className="grow left">
+                                <b>{item.food.name}</b>
+                                <small className="numeric">
+                                  {Math.round(s.calculated_calories)} kkal · P{' '}
+                                  {round1(s.calculated_protein_g)}g
+                                </small>
+                              </div>
+                              <div className="row">
+                                <input
+                                  type="number"
+                                  aria-label={`Jumlah porsi ${item.food.name}`}
+                                  className="portion-num portion-num-sm numeric"
+                                  min={0.25}
+                                  max={50}
+                                  step="0.25"
+                                  value={item.portion}
+                                  onChange={(e) => {
+                                    const nextVal = Math.max(
+                                      0.25,
+                                      Math.min(50, Number(e.target.value) || 0.25),
+                                    )
+                                    setMealQueue((prev) =>
+                                      prev.map((m, i) => (i === idx ? { ...m, portion: nextVal } : m)),
+                                    )
+                                  }}
+                                />
+                                <IconButton
+                                  label={`Hapus ${item.food.name} dari daftar`}
+                                  onClick={() =>
+                                    setMealQueue((prev) => prev.filter((_, i) => i !== idx))
+                                  }
+                                >
+                                  <Trash2 size={15} />
+                                </IconButton>
+                              </div>
+                            </div>
+                          )
+                        })}
+                      </div>
+                    )}
+                    <div className="row wrap">
+                      <Input
+                        label="Catatan (opsional)"
+                        value={logNotes}
+                        onChange={(e) => setLogNotes(e.target.value)}
+                        placeholder="Mis. tanpa sambal, ekstra kuah"
+                      />
+                    </div>
+                    <div className="row wrap">
+                      <Button className="primary" onClick={() => void commitMealSelection()}>
+                        <Plus size={16} aria-hidden="true" />
+                        {mealQueue.length > 0
+                          ? `Catat ${mealQueue.length} menu ke ${mealType}`
+                          : `Catat ke ${mealType}`}
+                      </Button>
+                    </div>
                   </div>
                 ) : (
                   <form className="form-grid" onSubmit={(e) => void submitCustomLog(e)}>
@@ -1209,21 +1427,10 @@ export default function Health() {
                           )}
                         </div>
                         <div className="food-card-actions">
-                          <Button className="primary" onClick={() => void logFoodItem(f, 1)}>
-                            + Catat
+                          <Button className="primary grow" onClick={() => openFoodModal(f)}>
+                            <Plus size={15} aria-hidden="true" />
+                            Catat
                           </Button>
-                          {f.estimated_price_idr > 0 && (
-                            <Button
-                              onClick={() =>
-                                open({
-                                  kind: 'tx',
-                                  prefill: { name: f.name, amount: f.estimated_price_idr },
-                                })
-                              }
-                            >
-                              Keuangan
-                            </Button>
-                          )}
                           {!f.isBuiltin && !f.is_combo && (
                             <IconButton
                               label={`Ubah ${f.name}`}
@@ -1627,6 +1834,153 @@ export default function Health() {
           </Panel>
         </div>
       )}
+      {modalFood &&
+        (() => {
+          const qty = Math.max(0.25, Math.min(50, Number(modalPortion) || 1))
+          const calc = scaleNutrition(modalFood, qty)
+          const wallets = data.wallet.length ? data.wallet : [{ id: '', name: 'Tunai (baru)' }]
+          const categories = data.category.filter((c) => !c.parent && !c.archived)
+          return (
+            <Modal title="Catat makanan" onClose={() => setModalFood(null)}>
+              <form className="form-grid" onSubmit={(e) => void submitFoodModal(e)}>
+                <div className="span health-modal-info">
+                  <div className="between wrap">
+                    <div>
+                      <b>{modalFood.name}</b>
+                      <small>
+                        1× = {modalFood.serving_size} {modalFood.serving_unit} ·{' '}
+                        {modalFood.source || 'TKPI Kemenkes RI'}
+                      </small>
+                    </div>
+                    <span className="pill numeric">{Math.round(calc.calculated_calories)} kkal</span>
+                  </div>
+                  <div className="health-macro-row numeric">
+                    <span>
+                      Protein: <b>{round1(calc.calculated_protein_g)} g</b>
+                    </span>
+                    <span>
+                      Karbo: <b>{round1(calc.calculated_carbs_g)} g</b>
+                    </span>
+                    <span>
+                      Lemak: <b>{round1(calc.calculated_fat_g)} g</b>
+                    </span>
+                    {modalFood.estimated_price_idr > 0 && (
+                      <span>
+                        Estimasi: <b>{rp(Math.round(modalFood.estimated_price_idr * qty))}</b>
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="span">
+                  <Tabs items={mealTypes} value={modalMeal} onChange={setModalMeal} />
+                </div>
+
+                <div className="field">
+                  <span>Jumlah porsi</span>
+                  <div className="portion-stepper" role="group" aria-label="Jumlah porsi modal">
+                    <Button
+                      aria-label="Kurangi porsi"
+                      disabled={qty <= 0.25}
+                      onClick={() => {
+                        const next = Math.max(0.25, round1(qty - 0.5))
+                        setModalPortion(String(next))
+                        if (modalFood.estimated_price_idr > 0)
+                          setExpenseAmount(String(Math.round(modalFood.estimated_price_idr * next)))
+                      }}
+                    >
+                      <Minus size={14} aria-hidden="true" />
+                    </Button>
+                    <input
+                      type="number"
+                      aria-label="Jumlah porsi"
+                      className="portion-num numeric"
+                      min={0.25}
+                      max={50}
+                      step="0.25"
+                      value={modalPortion}
+                      onChange={(e) => {
+                        setModalPortion(e.target.value)
+                        const next = Number(e.target.value)
+                        if (next > 0 && modalFood.estimated_price_idr > 0)
+                          setExpenseAmount(String(Math.round(modalFood.estimated_price_idr * next)))
+                      }}
+                    />
+                    <span className="portion-suffix" aria-hidden="true">
+                      ×
+                    </span>
+                    <Button
+                      aria-label="Tambah porsi"
+                      disabled={qty >= 50}
+                      onClick={() => {
+                        const next = Math.min(50, round1(qty + 0.5))
+                        setModalPortion(String(next))
+                        if (modalFood.estimated_price_idr > 0)
+                          setExpenseAmount(String(Math.round(modalFood.estimated_price_idr * next)))
+                      }}
+                    >
+                      <Plus size={14} aria-hidden="true" />
+                    </Button>
+                  </div>
+                </div>
+
+                <Input
+                  label="Catatan (opsional)"
+                  value={modalNotes}
+                  onChange={(e) => setModalNotes(e.target.value)}
+                  placeholder="Mis. tanpa sambal"
+                />
+
+                <div className="span health-expense-box">
+                  <Check
+                    label="Sekalian catat sebagai Pengeluaran Keuangan"
+                    checked={alsoExpense}
+                    onChange={(e) => setAlsoExpense(e.target.checked)}
+                  />
+                  {alsoExpense && (
+                    <div className="form-grid health-expense-fields">
+                      <MoneyInput
+                        label="Nominal Pengeluaran (Rp)"
+                        name="expenseAmount"
+                        value={expenseAmount}
+                        onValueChange={(val) => setExpenseAmount(val !== undefined ? String(val) : '')}
+                      />
+                      <DatePicker
+                        label="Tanggal"
+                        required
+                        value={expenseDate}
+                        onChange={(e) => {
+                          if (e.target.value) setExpenseDate(e.target.value)
+                        }}
+                      />
+                      <Combo
+                        label="Dompet"
+                        items={wallets}
+                        value={expenseWallet}
+                        onPick={setExpenseWallet}
+                        clear={false}
+                      />
+                      <Combo
+                        label="Kategori"
+                        items={categories.length ? categories : [{ id: '', name: 'Umum (baru)' }]}
+                        value={expenseCategory}
+                        onPick={setExpenseCategory}
+                        clear={false}
+                      />
+                    </div>
+                  )}
+                </div>
+
+                <footer className="span row between">
+                  <Button onClick={() => setModalFood(null)}>Batal</Button>
+                  <Button type="submit" className="primary" disabled={modalBusy}>
+                    {alsoExpense ? 'Catat makanan & pengeluaran' : 'Simpan'}
+                  </Button>
+                </footer>
+              </form>
+            </Modal>
+          )
+        })()}
     </div>
   )
 }

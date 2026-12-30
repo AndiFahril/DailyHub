@@ -70,3 +70,42 @@ test('urutan catatan, folder, dan sematan', async ({ page }) => {
   await button(page, 'Sematkan Rangkuman rapat produk').click()
   await expect(button(page, 'Lepas sematan Rangkuman rapat produk')).toBeVisible()
 })
+
+test('responsif 0 overflow pada 320, 393, 768, 1440 dan hamburger drawer', async ({ page }) => {
+  const routes: [string, string][] = [
+    ['/', 'Selamat'],
+    ['/keuangan', 'Keuangan'],
+    ['/kalender', 'Kalender'],
+    ['/catatan', 'Catatan'],
+    ['/kesehatan', 'Kesehatan'],
+    ['/utilities', 'Quick Utilities'],
+    ['/pengaturan', 'Pengaturan'],
+  ]
+  const viewports = [
+    { width: 320, height: 568, mobile: true },
+    { width: 393, height: 852, mobile: true },
+    { width: 768, height: 1024, mobile: true },
+    { width: 1440, height: 900, mobile: false },
+  ]
+  for (const vp of viewports) {
+    await page.setViewportSize({ width: vp.width, height: vp.height })
+    for (const [route, heading] of routes) {
+      await page.goto('/#' + route)
+      await expect(page.locator('main h1')).toContainText(heading)
+      const [scrollW, innerW] = await page.evaluate(() => [
+        document.documentElement.scrollWidth,
+        window.innerWidth,
+      ])
+      expect.soft(scrollW, `${vp.width}px ${route}`).toBeLessThanOrEqual(innerW + 1)
+    }
+    if (vp.mobile) {
+      await page.getByRole('button', { name: 'Buka menu navigasi' }).click()
+      await expect(page.locator('aside.side.mobile-open')).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(page.locator('aside.side.mobile-open')).toHaveCount(0)
+    } else {
+      await expect(page.locator('aside.side')).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Buka menu navigasi' })).toBeHidden()
+    }
+  }
+})

@@ -1,37 +1,43 @@
 @keyframes lift {
   from {
     opacity: 0;
-    transform: scale(0.98);
+    transform: scale(0.95) translateY(8px);
   }
 }
 @keyframes reveal {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(12px);
   }
 }
 @keyframes reveal-mobile {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(8px);
+  }
+}
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
   }
 }
 @keyframes enter-drawer {
   from {
-    translate: 12px 0;
+    translate: 24px 0;
     opacity: 0;
   }
 }
 @keyframes shrink {
   to {
     opacity: 0;
-    translate: 0 4px;
+    transform: scale(0.96) translateY(6px);
   }
 }
 @keyframes leave-drawer {
   to {
     opacity: 0;
-    translate: 12px 0;
+    translate: 24px 0;
   }
 }
 @keyframes fill-track {
@@ -67,19 +73,19 @@
   transition: none !important;
 }
 ::view-transition-old(root) {
-  animation: shade-out 280ms var(--curve-move) both;
+  animation: shade-out 300ms var(--curve-move) both;
 }
 ::view-transition-new(root) {
-  animation: shade-in 280ms var(--curve-move) both;
+  animation: shade-in 300ms var(--curve-move) both;
 }
 .theme-changing,
 .theme-changing * {
   transition:
-    background-color 280ms var(--curve-move),
-    color 280ms var(--curve-move),
-    fill 280ms var(--curve-move),
-    stroke 280ms var(--curve-move),
-    border-color 280ms var(--curve-move) !important;
+    background-color 300ms var(--curve-move),
+    color 300ms var(--curve-move),
+    fill 300ms var(--curve-move),
+    stroke 300ms var(--curve-move),
+    border-color 300ms var(--curve-move) !important;
 }
 :where(input, select, button, textarea) {
   accent-color: var(--accent);
@@ -160,52 +166,51 @@ button[disabled] {
   padding-inline: 10px;
 }
 main > .page-title,
-.panel,
-.toast {
-  animation: reveal 280ms var(--curve-enter);
+.panel {
+  animation: reveal 340ms var(--curve-enter) both;
 }
 .dashboard > .widget:nth-child(1) {
-  animation: reveal 220ms var(--curve-enter) both;
+  animation: reveal 300ms var(--curve-enter) both;
 }
 .dashboard > .widget:nth-child(2) {
-  animation: reveal 220ms var(--curve-enter) 50ms both;
+  animation: reveal 300ms var(--curve-enter) 65ms both;
 }
 .dashboard > .widget:nth-child(3) {
-  animation: reveal 220ms var(--curve-enter) 100ms both;
+  animation: reveal 300ms var(--curve-enter) 130ms both;
 }
 @media (max-width: 760px) {
   main > .page-title,
   .panel {
-    animation: reveal-mobile 280ms var(--curve-enter);
+    animation: reveal-mobile 340ms var(--curve-enter) both;
   }
 }
 .toast {
-  animation: reveal 160ms var(--curve-enter);
+  animation: drop-in 220ms var(--curve-enter) both;
 }
 dialog[open] {
-  animation: lift 220ms var(--curve-enter);
+  animation: lift 280ms var(--curve-enter) both;
 }
 dialog[open]::backdrop {
-  animation: shade-in 220ms var(--curve-enter);
+  animation: shade-in 260ms var(--curve-enter) both;
 }
 dialog.drawer[open] {
-  animation: enter-drawer 220ms var(--curve-enter);
+  animation: enter-drawer 300ms var(--curve-enter) both;
 }
 dialog[data-closing][open] {
-  animation: shrink 160ms var(--curve-exit) forwards;
+  animation: shrink 200ms var(--curve-exit) forwards;
   pointer-events: none;
 }
 dialog.drawer[data-closing][open] {
-  animation: leave-drawer 160ms var(--curve-exit) forwards;
+  animation: leave-drawer 220ms var(--curve-exit) forwards;
 }
 progress::-webkit-progress-value {
   transform-origin: left;
-  animation: fill-track 200ms var(--curve);
-  transition: width var(--ease);
+  animation: fill-track 280ms var(--curve-enter);
+  transition: width 260ms var(--curve-enter);
 }
 progress::-moz-progress-bar {
   background: currentColor;
-  transition: width var(--ease);
+  transition: width 260ms var(--curve-enter);
 }
 .recharts-tooltip-wrapper {
   transition: none !important;
@@ -256,8 +261,9 @@ progress::-moz-progress-bar {
 :root[data-ready] .drag-copy {
   animation: reveal var(--fade);
 }
-:root[data-ready] .combo-pop {
-  animation: reveal var(--fade);
+:root[data-ready] .combo-pop,
+:root[data-ready] .account-menu {
+  animation: drop-in 220ms var(--curve-enter) both;
 }
 @media (prefers-reduced-motion: reduce) {
   .disclosure:not(.expanded) {
@@ -291,10 +297,10 @@ progress::-moz-progress-bar {
 
 :is(.quick-tile, .alert-card, .wallet-card, .util-card, .note-card, .finance-track, .task-card) {
   transition:
-    background-color var(--ease),
-    border-color var(--ease),
-    box-shadow var(--ease),
-    translate var(--ease);
+    background-color 220ms var(--curve-enter),
+    border-color 220ms var(--curve-enter),
+    box-shadow 220ms var(--curve-enter),
+    translate 220ms var(--curve-enter);
 }
 /* Clickable cards lift 2px on hover; static cards stay flat (DESIGN.md 7.2). */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {

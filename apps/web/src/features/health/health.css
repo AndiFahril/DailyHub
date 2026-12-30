@@ -1,6 +1,13 @@
 .health-page {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
+  min-width: 0;
+  max-width: 100%;
+}
+.health-page > * {
+  min-width: 0;
+  max-width: 100%;
 }
 .health-title-wrap {
   display: inline-flex;
@@ -153,6 +160,60 @@
   font-size: 14px;
   font-weight: 600;
   color: var(--text-primary);
+}
+.portion-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.portion-stepper .btn {
+  min-height: 38px;
+  width: 38px;
+  padding: 0;
+}
+.portion-num {
+  width: 78px !important;
+  min-height: 38px !important;
+  text-align: center;
+  font-weight: 600;
+  padding: 6px 8px !important;
+}
+.portion-num-sm {
+  width: 68px !important;
+  min-height: 34px !important;
+}
+.portion-suffix {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.meal-queue {
+  padding: 12px 14px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+}
+.meal-queue-row {
+  padding: 8px 4px;
+}
+.health-modal-info {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius-input);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+}
+.health-expense-box {
+  display: grid;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-input);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+}
+.health-expense-fields {
+  margin-top: 4px;
 }
 .food-card-actions {
   display: flex;

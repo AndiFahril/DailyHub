@@ -25,7 +25,8 @@ test('kesehatan: profil, katalog 100+ menu, catat makan, kebiasaan, berat badan,
   await expect(page.getByText(/Katalog Makanan \(223 dari 223 menu\)/)).toBeVisible()
   await page.getByLabel('Cari katalog makanan').fill('Telur Ayam Rebus')
   await expect(page.getByText(/USDA FoodData Central/).first()).toBeVisible()
-  await page.getByRole('button', { name: '+ Catat' }).first().click()
+  await page.getByRole('button', { name: 'Catat', exact: true }).first().click()
+  await page.getByRole('button', { name: 'Simpan', exact: true }).click()
   await expect(page.getByText('Catatan makan tersimpan')).toBeVisible()
   await expect(page.getByText(/75 \/ 1\.688 kkal/)).toBeVisible()
 

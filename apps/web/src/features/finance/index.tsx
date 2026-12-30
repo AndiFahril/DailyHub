@@ -3,7 +3,7 @@ import { Combo } from '../../components/ui/Combo'
 import { Ordered } from '../../components/ui/Sortable'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { Plus, SlidersHorizontal } from 'lucide-react'
+import { Plus, SlidersHorizontal, Wallet } from 'lucide-react'
 import { edit, open, useLedger } from '../../data/store'
 import { balances, filterTx, type Filter, sum } from '@dailyhub/shared/domain/finance'
 import { txTypes, type Tx } from '@dailyhub/shared/domain/schema'
@@ -215,14 +215,32 @@ export default function Finance() {
   )
   const rows = k === 'budget' ? data.budget.filter((x) => x.month === period) : data[k]
   const isTrackSection = k === 'budget' || k === 'goal' || k === 'debt'
+  const totalBalance = sum(wallets)
   return (
     <>
-      <PageTitle title={t.finance} detail={'Total saldo · ' + rp(sum(wallets))}>
-        <Button className="primary" onClick={() => open({ kind: k })}>
-          <Plus />
-          Tambah {t[k]}
+      <PageTitle title={t.finance}>
+        <Button
+          className="primary mobile-icon-btn"
+          aria-label={'Tambah ' + t[k]}
+          title={'Tambah ' + t[k]}
+          onClick={() => open({ kind: k })}
+        >
+          <Plus aria-hidden="true" />
+          <span>Tambah {t[k]}</span>
         </Button>
       </PageTitle>
+      <div className="finance-balance-card" aria-label="Ringkasan total saldo">
+        <div className="finance-balance-main">
+          <span className="finance-balance-icon" aria-hidden="true">
+            <Wallet size={20} />
+          </span>
+          <div className="finance-balance-copy">
+            <small>Total saldo saat ini</small>
+            <strong className="numeric">{rp(totalBalance)}</strong>
+          </div>
+        </div>
+        <span className="pill numeric">{wallets.length} dompet</span>
+      </div>
       <div className="subnav">
         {sections.map((x) => (
           <Link key={x} className={x === k ? 'active' : ''} to={'/keuangan/' + x}>

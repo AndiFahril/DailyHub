@@ -1,5 +1,15 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { ChevronDown, X, CalendarDays, ArrowRightLeft, Folder, Wallet, Tag, Search } from 'lucide-react'
+import {
+  ChevronDown,
+  X,
+  CalendarDays,
+  ArrowRightLeft,
+  Folder,
+  Wallet,
+  Tag,
+  Search,
+  Check,
+} from 'lucide-react'
 import { useLedger, edit } from '../../data/store'
 import { fmt, rp } from '@dailyhub/shared/i18n'
 export type Choice = {
@@ -80,6 +90,11 @@ export function Combo({
       root.current
         ?.querySelector('input[type=hidden]')
         ?.dispatchEvent(new Event('input', { bubbles: true }))
+  }
+  function openMenu() {
+    const selectedIdx = items.findIndex((x) => x.id === selected)
+    focus(selectedIdx >= 0 ? selectedIdx : 0)
+    show(true)
   }
   function close() {
     show(false)
@@ -174,7 +189,7 @@ export function Combo({
           className={chosen && !free && !open ? 'covered' : ''}
           value={text}
           placeholder={open ? 'Cari…' : empty}
-          onClick={() => show(true)}
+          onClick={() => openMenu()}
           onChange={(e) => {
             show(true)
             focus(0)
@@ -231,7 +246,7 @@ export function Combo({
           onClick={() => {
             if (open) close()
             else {
-              show(true)
+              openMenu()
               input.current?.focus()
             }
           }}
@@ -269,10 +284,15 @@ export function Combo({
                   className="combo-option"
                   aria-label={x.name}
                   title={x.name}
+                  onMouseEnter={() => focus(i)}
+                  onMouseMove={() => {
+                    if (index !== i) focus(i)
+                  }}
                   onClick={() => choose(x)}
                 >
                   <I />
                   <span>{x.name}</span>
+                  {selected === x.id && <Check className="combo-check" size={14} aria-hidden="true" />}
                   {x.detail && <small>{x.detail}</small>}
                   {x.when && (
                     <small>
