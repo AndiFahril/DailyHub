@@ -149,6 +149,23 @@
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-input);
   background: var(--bg-subtle);
+  min-width: 0;
+}
+.util-file-row > .grow {
+  min-width: 0;
+  overflow: hidden;
+}
+.util-file-row > .grow b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+.util-file-row > .row,
+.util-file-row > button,
+.util-file-row > .btn {
+  flex: none;
 }
 .util-file-idx {
   width: 24px;
@@ -311,9 +328,15 @@
   border-radius: var(--radius-input);
   background: var(--bg-subtle);
 }
-.color-swatch-lg {
+.color-hero > div {
+  min-width: 0;
+  flex: 1;
+}
+input.color-swatch-lg {
   width: 48px;
+  min-width: 48px;
   height: 48px;
+  min-height: 48px;
   border-radius: var(--radius-input);
   border: 1px solid var(--border-subtle);
   flex: none;
@@ -366,5 +389,27 @@
   }
   .text-metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .util-file-row {
+    flex-wrap: wrap;
+    padding: 10px 12px;
+  }
+  .util-file-row > .grow {
+    flex: 1 1 calc(100% - 48px);
+    min-width: 0;
+  }
+  .color-hero {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .pw-output {
+    flex-wrap: wrap;
+  }
+  .pw-output code {
+    flex: 1 1 100%;
   }
 }

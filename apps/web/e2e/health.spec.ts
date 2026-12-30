@@ -6,8 +6,8 @@ test('kesehatan: profil, katalog 100+ menu, catat makan, kebiasaan, berat badan,
   await page.goto('/#/kesehatan')
   await expect(page.getByRole('heading', { name: 'Kesehatan', level: 1 })).toBeVisible()
 
-  // 1. Simpan Profil (usia 20, Laki-laki, 170 cm, 72 kg, target 62 kg, Jarang olahraga)
-  await page.getByRole('button', { name: 'Berat Badan' }).click()
+  // 1. Simpan Profil (usia 20, Laki-laki, 170 cm, 72 kg, target 62 kg, Jarang olahraga) lewat modal Setting TDEE
+  await page.getByRole('button', { name: 'Atur profil & TDEE' }).click()
   await page.getByLabel('Usia (tahun)').fill('20')
   await page.getByLabel('Jenis kelamin').selectOption('male')
   await page.getByLabel('Tinggi badan (cm)').fill('170')

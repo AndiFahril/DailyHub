@@ -22,6 +22,7 @@ import {
   Pencil,
   ChevronDown,
   UtensilsCrossed,
+  Settings,
 } from 'lucide-react'
 import {
   activityLevels,
@@ -148,8 +149,8 @@ export default function Health() {
   // Food log state
   const [mealType, setMealType] = useState<(typeof mealTypes)[number]>('Pagi')
   const [logMode, setLogMode] = useState<'katalog' | 'kustom'>('katalog')
-  const [foodQuery, setFoodQuery] = useState('')
   const [pickedFoodId, setPickedFoodId] = useState('')
+  const [showProfileModal, setShowProfileModal] = useState(false)
   const [portionInput, setPortionInput] = useState('1')
   const [mealQueue, setMealQueue] = useState<{ food: CatalogFood; portion: number }[]>([])
   const [customName, setCustomName] = useState('')
@@ -219,21 +220,17 @@ export default function Health() {
     ]
   }, [data.foods])
   const foodsById = useMemo(() => new Map(allFoods.map((f) => [f.id, f])), [allFoods])
-  const filteredLogFoods = useMemo(() => {
-    const q = foodQuery.trim().toLowerCase()
-    return allFoods
-      .filter(
-        (f) =>
-          !q ||
-          f.name.toLowerCase().includes(q) ||
-          f.category.toLowerCase().includes(q) ||
-          f.tags.some((t) => t.toLowerCase().includes(q)),
-      )
-      .slice(0, 14)
-  }, [allFoods, foodQuery])
+  const foodComboItems = useMemo(
+    () =>
+      allFoods.map((f) => ({
+        id: f.id,
+        name: `${f.is_combo ? '[Racikan] ' : ''}${f.name} · ${Math.round(f.calories)} kkal`,
+      })),
+    [allFoods],
+  )
 
   const portion = Math.max(0.25, Math.min(50, Number(portionInput) || 1))
-  const pickedFood = foodsById.get(pickedFoodId) ?? filteredLogFoods[0]
+  const pickedFood = foodsById.get(pickedFoodId) ?? allFoods[0]
   const preview = pickedFood ? scaleNutrition(pickedFood, portion) : undefined
 
   const queueTotals = useMemo(() => {
@@ -270,7 +267,6 @@ export default function Health() {
       }
       return [...prev, { food, portion: qty }]
     })
-    setFoodQuery('')
     setPortionInput('1')
   }
 
@@ -645,6 +641,7 @@ export default function Health() {
     draft.daily_calorie_target =
       customTarget >= 500 && customTarget <= 10000 ? Math.round(customTarget) : calc.autoTarget
     await commit([draft], [], 'Profil kesehatan tersimpan')
+    setShowProfileModal(false)
   }
 
   async function saveWeight(e: React.FormEvent) {
@@ -808,7 +805,15 @@ export default function Health() {
           </div>
         </Panel>
 
-        <Panel title="Defisit / Surplus (vs TDEE)" className="health-stat">
+        <Panel
+          title="Defisit / Surplus (vs TDEE)"
+          className="health-stat"
+          action={
+            <IconButton label="Atur profil & TDEE" onClick={() => setShowProfileModal(true)}>
+              <Settings size={16} />
+            </IconButton>
+          }
+        >
           {energy && summary.balanceVsTdee !== null ? (
             <>
               <div className="between">
@@ -828,7 +833,7 @@ export default function Health() {
           ) : (
             <div className="stack">
               <small>Profil kesehatan belum diisi. Total asupan tercatat {summary.calories} kkal.</small>
-              <Button onClick={() => setTab('Berat Badan')}>Lengkapi profil</Button>
+              <Button onClick={() => setShowProfileModal(true)}>Lengkapi profil</Button>
             </div>
           )}
         </Panel>
@@ -866,26 +871,13 @@ export default function Health() {
 
                 {logMode === 'katalog' ? (
                   <div className="stack">
-                    <Input
-                      label="Cari makanan atau racikan"
-                      placeholder="Ketik nama makanan, kategori, atau tag (mis. telur, nasi, warung)..."
-                      value={foodQuery}
-                      onChange={(e) => setFoodQuery(e.target.value)}
+                    <Combo
+                      label="Pilih makanan atau racikan"
+                      items={foodComboItems}
+                      value={pickedFood?.id ?? ''}
+                      onPick={setPickedFoodId}
+                      clear={false}
                     />
-                    <div className="portion-chips">
-                      {filteredLogFoods.map((f) => (
-                        <button
-                          key={f.id}
-                          type="button"
-                          className="chip-btn"
-                          aria-pressed={pickedFood?.id === f.id}
-                          onClick={() => setPickedFoodId(f.id)}
-                        >
-                          {f.is_combo ? '[Racikan] ' : ''}
-                          {f.name}
-                        </button>
-                      ))}
-                    </div>
                     {pickedFood && preview && (
                       <div className="stack">
                         <div className="between wrap health-pick-row">
@@ -1598,120 +1590,9 @@ export default function Health() {
         </div>
       )}
 
-      {/* TAB 4: BERAT BADAN & PROFIL */}
+      {/* TAB 4: BERAT BADAN */}
       {tab === 'Berat Badan' && (
         <div className="health-bento">
-          <Panel title="Profil & target kalori (Mifflin-St Jeor)" className="health-main">
-            <form className="form-grid" onSubmit={(e) => void saveProfile(e)}>
-              <Input
-                label="Usia (tahun)"
-                name="age"
-                type="number"
-                min={10}
-                max={120}
-                required
-                defaultValue={profile?.age ?? 25}
-              />
-              <label className="field">
-                <span>Jenis kelamin</span>
-                <span className="select">
-                  <select name="gender" defaultValue={profile?.gender ?? 'male'}>
-                    <option value="male">Laki-laki</option>
-                    <option value="female">Perempuan</option>
-                  </select>
-                  <ChevronDown size={16} aria-hidden="true" />
-                </span>
-              </label>
-              <Input
-                label="Tinggi badan (cm)"
-                name="height_cm"
-                type="number"
-                step="any"
-                min={80}
-                max={250}
-                required
-                defaultValue={profile?.height_cm ?? 170}
-              />
-              <Input
-                label="Berat terkini (kg)"
-                name="current_weight_kg"
-                type="number"
-                step="any"
-                min={20}
-                max={350}
-                required
-                defaultValue={energy?.weightKg ?? profile?.current_weight_kg ?? 65}
-              />
-              <Input
-                label="Berat tujuan (kg)"
-                name="target_weight_kg"
-                type="number"
-                step="any"
-                min={20}
-                max={350}
-                required
-                defaultValue={profile?.target_weight_kg ?? 62}
-              />
-              <label className="field">
-                <span>Tingkat aktivitas</span>
-                <span className="select">
-                  <select name="activity_level" defaultValue={profile?.activity_level ?? 'light'}>
-                    {activityLevels.map((lvl) => (
-                      <option key={lvl} value={lvl}>
-                        {activityLabels[lvl]}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown size={16} aria-hidden="true" />
-                </span>
-              </label>
-              <Input
-                label="Target protein harian (g)"
-                name="daily_protein_target_g"
-                type="number"
-                min={10}
-                max={500}
-                required
-                defaultValue={profile?.daily_protein_target_g ?? 100}
-              />
-              <Input
-                label="Target kalori kustom (opsional)"
-                name="daily_calorie_target"
-                type="number"
-                min={0}
-                defaultValue={profile?.daily_calorie_target ?? 0}
-                placeholder="Isi 0 untuk otomatis"
-              />
-              <Input
-                label="Target air harian (ml)"
-                name="water_target_ml"
-                type="number"
-                min={500}
-                max={10000}
-                defaultValue={profile?.water_target_ml ?? 2500}
-              />
-              <Input
-                label="Ukuran 1 gelas (ml)"
-                name="glass_size_ml"
-                type="number"
-                min={100}
-                max={1000}
-                defaultValue={profile?.glass_size_ml ?? 250}
-              />
-              <div className="span row between wrap">
-                <Button type="submit" className="primary">
-                  Simpan profil
-                </Button>
-                {energy && (
-                  <small className="numeric">
-                    BMR {energy.bmr} kkal · TDEE {energy.tdee} kkal · Target otomatis {energy.autoTarget}{' '}
-                    kkal
-                  </small>
-                )}
-              </div>
-            </form>
-          </Panel>
-
           <Panel title="Catat timbangan" className="health-side">
             <form className="stack" onSubmit={(e) => void saveWeight(e)}>
               <Input
@@ -1746,7 +1627,7 @@ export default function Health() {
             </form>
           </Panel>
 
-          <Panel title="Tren berat badan mingguan" className="health-full">
+          <Panel title="Tren berat badan mingguan" className="health-main">
             {weightSeries.length === 0 ? (
               <Empty>Belum ada riwayat timbangan. Catat berat badan pertama Anda di atas.</Empty>
             ) : (
@@ -1833,6 +1714,125 @@ export default function Health() {
             )}
           </Panel>
         </div>
+      )}
+      {showProfileModal && (
+        <Modal
+          title="Profil & target kalori (Mifflin-St Jeor)"
+          wide
+          onClose={() => setShowProfileModal(false)}
+        >
+          <form className="form-grid" onSubmit={(e) => void saveProfile(e)}>
+            <Input
+              label="Usia (tahun)"
+              name="age"
+              type="number"
+              min={10}
+              max={120}
+              required
+              defaultValue={profile?.age ?? 25}
+            />
+            <label className="field">
+              <span>Jenis kelamin</span>
+              <span className="select">
+                <select name="gender" defaultValue={profile?.gender ?? 'male'}>
+                  <option value="male">Laki-laki</option>
+                  <option value="female">Perempuan</option>
+                </select>
+                <ChevronDown size={16} aria-hidden="true" />
+              </span>
+            </label>
+            <Input
+              label="Tinggi badan (cm)"
+              name="height_cm"
+              type="number"
+              step="any"
+              min={80}
+              max={250}
+              required
+              defaultValue={profile?.height_cm ?? 170}
+            />
+            <Input
+              label="Berat terkini (kg)"
+              name="current_weight_kg"
+              type="number"
+              step="any"
+              min={20}
+              max={350}
+              required
+              defaultValue={energy?.weightKg ?? profile?.current_weight_kg ?? 65}
+            />
+            <Input
+              label="Berat tujuan (kg)"
+              name="target_weight_kg"
+              type="number"
+              step="any"
+              min={20}
+              max={350}
+              required
+              defaultValue={profile?.target_weight_kg ?? 62}
+            />
+            <label className="field">
+              <span>Tingkat aktivitas</span>
+              <span className="select">
+                <select name="activity_level" defaultValue={profile?.activity_level ?? 'light'}>
+                  {activityLevels.map((lvl) => (
+                    <option key={lvl} value={lvl}>
+                      {activityLabels[lvl]}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown size={16} aria-hidden="true" />
+              </span>
+            </label>
+            <Input
+              label="Target protein harian (g)"
+              name="daily_protein_target_g"
+              type="number"
+              min={10}
+              max={500}
+              required
+              defaultValue={profile?.daily_protein_target_g ?? 100}
+            />
+            <Input
+              label="Target kalori kustom (opsional)"
+              name="daily_calorie_target"
+              type="number"
+              min={0}
+              defaultValue={profile?.daily_calorie_target ?? 0}
+              placeholder="Isi 0 untuk otomatis"
+            />
+            <Input
+              label="Target air harian (ml)"
+              name="water_target_ml"
+              type="number"
+              min={500}
+              max={10000}
+              defaultValue={profile?.water_target_ml ?? 2500}
+            />
+            <Input
+              label="Ukuran 1 gelas (ml)"
+              name="glass_size_ml"
+              type="number"
+              min={100}
+              max={1000}
+              defaultValue={profile?.glass_size_ml ?? 250}
+            />
+            <div className="span row between wrap">
+              <div className="row">
+                <Button type="submit" className="primary">
+                  Simpan profil
+                </Button>
+                <Button onClick={() => setShowProfileModal(false)}>Batal</Button>
+              </div>
+              {energy && (
+                <small className="numeric">
+                  BMR {energy.bmr} kkal · TDEE {energy.tdee} kkal · Target otomatis {energy.autoTarget}{' '}
+                  kkal
+                </small>
+              )}
+            </div>
+          </form>
+        </Modal>
       )}
       {modalFood &&
         (() => {

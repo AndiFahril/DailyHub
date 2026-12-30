@@ -47,22 +47,26 @@
 }
 .tx-controls {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 16px;
+  flex-direction: column;
+  gap: 12px;
   margin-bottom: 16px;
 }
 .tx-controls .tx-kind {
+  width: 100%;
   margin-bottom: 0;
+}
+.tx-controls .tx-kind button {
+  flex: 1;
+  justify-content: center;
+  text-align: center;
 }
 .tx-controls .toolbar {
   margin-bottom: 0;
-  flex: 1 1 320px;
-  justify-content: flex-end;
+  width: 100%;
+  justify-content: stretch;
 }
 .tx-controls .toolbar > input {
-  max-width: 280px;
+  max-width: none;
 }
 .tx-stats {
   display: grid;

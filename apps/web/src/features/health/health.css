@@ -9,6 +9,18 @@
   min-width: 0;
   max-width: 100%;
 }
+.health-page .page-title > .row {
+  gap: 10px;
+  align-items: flex-end;
+}
+.health-page .page-title .field {
+  flex: 1 1 150px;
+  min-width: 0;
+  max-width: 240px;
+}
+.health-page .page-title .mobile-icon-btn {
+  flex: none;
+}
 .health-title-wrap {
   display: inline-flex;
   align-items: center;

@@ -330,9 +330,17 @@
 .local-picker {
   position: relative;
   display: block;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
 }
 .local-picker input {
   cursor: pointer;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 .local-picker > span {
   position: absolute;

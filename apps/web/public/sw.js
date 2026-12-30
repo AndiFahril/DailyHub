@@ -1,6 +1,9 @@
 const cacheName = 'dailyhub-__VERSION__'
 const urls = [] /*manifest*/
-self.addEventListener('install', (e) => e.waitUntil(caches.open(cacheName).then((c) => c.addAll(urls))))
+self.addEventListener('install', (e) => {
+  self.skipWaiting()
+  e.waitUntil(caches.open(cacheName).then((c) => c.addAll(urls)))
+})
 self.addEventListener('activate', (e) =>
   e.waitUntil(
     caches

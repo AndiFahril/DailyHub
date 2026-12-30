@@ -213,6 +213,7 @@ th {
   font-size: 14px;
 }
 dialog {
+  isolation: isolate;
   border: 1px solid var(--surface-glass-border);
   background: transparent;
   color: var(--ink);
@@ -233,6 +234,7 @@ dialog::before {
   z-index: -1;
   border-radius: inherit;
   background: var(--surface-solid-fallback);
+  transform: translateZ(0);
   pointer-events: none;
 }
 dialog::backdrop {

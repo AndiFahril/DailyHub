@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
-import { addMinutes, startOfDay } from '@dailyhub/shared/domain/civil'
+import { addDays, addMinutes, startOfDay } from '@dailyhub/shared/domain/civil'
 import { Wallet } from 'lucide-react'
 import { day, fmt, stamp } from '@dailyhub/shared/i18n'
 import {
@@ -51,7 +51,20 @@ export default function Grid({ days, slots }: { days: string[]; slots: Slot[] })
   const { prefs, data } = useLedger(),
     step = prefs.snap
   const [gesture, set] = useState<Gesture>(),
+    [dayRange, setDayRange] = useState<{ start: string; end: string } | null>(null),
     ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!dayRange) return
+    const done = () => {
+      const a = dayRange.start <= dayRange.end ? dayRange.start : dayRange.end
+      const b = dayRange.start <= dayRange.end ? dayRange.end : dayRange.start
+      setDayRange(null)
+      open({ kind: 'event', start: a + 'T00:00', end: day(addDays(b, 1)) + 'T00:00' })
+    }
+    window.addEventListener('pointerup', done, { once: true })
+    window.addEventListener('pointercancel', () => setDayRange(null), { once: true })
+    return () => window.removeEventListener('pointerup', done)
+  }, [dayRange])
   const todayStr = day()
   const now = new Date()
   const nowMinutes = now.getHours() * 60 + now.getMinutes()
@@ -191,16 +204,34 @@ export default function Grid({ days, slots }: { days: string[]; slots: Slot[] })
         }
       >
         <div className="day-head">Jam</div>
-        {days.map((d) => (
-          <div className={'day-head ' + (d === todayStr ? 'is-today' : '')} key={d}>
-            <b className={d === todayStr ? 'positive' : ''}>{fmt(d, 'EEE d')}</b>
-            {onDate(slots, d)
-              .filter((s) => s.all)
-              .map((x) => (
-                <Chip slot={x} key={x.row.id + x.occ} />
-              ))}
-          </div>
-        ))}
+        {days.map((d) => {
+          const rA = dayRange ? (dayRange.start <= dayRange.end ? dayRange.start : dayRange.end) : ''
+          const rB = dayRange ? (dayRange.start <= dayRange.end ? dayRange.end : dayRange.start) : ''
+          const picked = !!dayRange && d >= rA && d <= rB
+          return (
+            <div
+              className={
+                'day-head ' + (d === todayStr ? 'is-today ' : '') + (picked ? 'range-pick' : '')
+              }
+              key={d}
+              data-day-head={d}
+              onPointerDown={(e) => {
+                if (e.button !== 0 || (e.target as HTMLElement).closest('.chip')) return
+                setDayRange({ start: d, end: d })
+              }}
+              onPointerEnter={() => {
+                if (dayRange) setDayRange((prev) => (prev ? { ...prev, end: d } : null))
+              }}
+            >
+              <b className={d === todayStr ? 'positive' : ''}>{fmt(d, 'EEE d')}</b>
+              {onDate(slots, d)
+                .filter((s) => s.all)
+                .map((x) => (
+                  <Chip slot={x} key={x.row.id + x.occ} />
+                ))}
+            </div>
+          )
+        })}
         <div>
           {Array.from({ length: 24 }, (_, i) => (
             <div key={i} className="hour">

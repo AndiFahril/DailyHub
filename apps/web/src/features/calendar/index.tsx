@@ -24,7 +24,8 @@ export default function Calendar() {
   const { prefs, data } = useLedger(),
     [cursor, set] = useState(new Date()),
     [view, choose] = useState<(typeof views)[number]>('Bulan'),
-    [tasks, show] = useState(false)
+    [tasks, show] = useState(false),
+    [dragRange, setDragRange] = useState<{ start: string; end: string } | null>(null)
   const nav = useCallback(
     (delta: number) =>
       set((d) =>
@@ -35,6 +36,19 @@ export default function Calendar() {
     [view],
   )
   const create = useCallback((d = day(cursor)) => open({ kind: 'event', start: d + 'T09:00' }), [cursor])
+  useEffect(() => {
+    if (!dragRange) return
+    const finishRange = () => {
+      const a = dragRange.start <= dragRange.end ? dragRange.start : dragRange.end
+      const b = dragRange.start <= dragRange.end ? dragRange.end : dragRange.start
+      setDragRange(null)
+      if (a === b) create(a)
+      else open({ kind: 'event', start: a + 'T00:00', end: day(addDays(b, 1)) + 'T00:00' })
+    }
+    window.addEventListener('pointerup', finishRange, { once: true })
+    window.addEventListener('pointercancel', () => setDragRange(null), { once: true })
+    return () => window.removeEventListener('pointerup', finishRange)
+  }, [dragRange, create])
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (
@@ -131,8 +145,8 @@ export default function Calendar() {
                   : fmt(start, 'd MMM') + ' – ' + fmt(end, 'd MMM yyyy')}
             </h2>
           </div>
-          <div className="row wrap calendar-bar-right">
-            {(view === 'Minggu' || view === 'Hari') && (
+          {(view === 'Minggu' || view === 'Hari') && (
+            <div className="row wrap calendar-bar-right">
               <div className="calendar-snap">
                 <Select
                   label=""
@@ -144,9 +158,11 @@ export default function Calendar() {
                   <option value="15">Presisi: 15 mnt</option>
                 </Select>
               </div>
-            )}
-            <Tabs items={views} value={view} onChange={choose} />
-          </div>
+            </div>
+          )}
+        </div>
+        <div className="calendar-views">
+          <Tabs items={views} value={view} onChange={choose} />
         </div>
 
         <div className={'calendar-workspace' + (tasks ? ' has-rail' : '')}>
@@ -159,11 +175,23 @@ export default function Calendar() {
                 {days.map((d) => {
                   const items = onDate(slots, d)
                   const isToday = d === today
+                  const rangeA = dragRange
+                    ? dragRange.start <= dragRange.end
+                      ? dragRange.start
+                      : dragRange.end
+                    : ''
+                  const rangeB = dragRange
+                    ? dragRange.start <= dragRange.end
+                      ? dragRange.end
+                      : dragRange.start
+                    : ''
+                  const inRange = !!dragRange && d >= rangeA && d <= rangeB
                   return (
                     <div
                       className={
                         'date-cell ' +
-                        (new Date(d + 'T00:00').getMonth() !== cursor.getMonth() ? 'muted-cell' : '')
+                        (new Date(d + 'T00:00').getMonth() !== cursor.getMonth() ? 'muted-cell ' : '') +
+                        (inRange ? 'range-pick' : '')
                       }
                       key={d}
                       onDragOver={(e) => e.preventDefault()}
@@ -172,8 +200,13 @@ export default function Calendar() {
                         const t = available.find((t) => t.id === e.dataTransfer.getData('text/plain'))
                         if (t) blockTask(t, d, 540)
                       }}
-                      onClick={(e) => {
-                        if (e.currentTarget === e.target) create(d)
+                      onPointerDown={(e) => {
+                        if (e.button !== 0) return
+                        if ((e.target as HTMLElement).closest('.chip, .more-chip, .date-num')) return
+                        setDragRange({ start: d, end: d })
+                      }}
+                      onPointerEnter={() => {
+                        if (dragRange) setDragRange((prev) => (prev ? { ...prev, end: d } : null))
                       }}
                     >
                       <div className="date-cell-head">

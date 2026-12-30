@@ -151,9 +151,6 @@ importers:
       '@dnd-kit/utilities':
         specifier: ^3.2.2
         version: 3.2.2(react@19.3.1)
-      '@fontsource/ibm-plex-sans':
-        specifier: ^6.0.0
-        version: 6.0.0
       '@fontsource/plus-jakarta-sans':
         specifier: ^6.0.1
         version: 6.0.1
@@ -894,9 +891,6 @@ packages:
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
-
-  '@fontsource/ibm-plex-sans@6.0.0':
-    resolution: {integrity: sha512-L8r1xxGj/CtzvHP8wpyJlubDdzG34PE1cK9gjxedSpHmm1GEqUduYEDMSNCjClqUNqIq3sZil40djT9ZItIB3w==}
 
   '@fontsource/plus-jakarta-sans@6.0.1':
     resolution: {integrity: sha512-5WpvXffgxOGpCABCNPmfnyklT2OKEL2B96RSKI1KolorXLmHeWwh8xHvciPBLwvNY8LEjdHf1jq8sbGam3zCpQ==}
@@ -4359,8 +4353,6 @@ snapshots:
 
   '@floating-ui/utils@0.2.12':
     optional: true
-
-  '@fontsource/ibm-plex-sans@6.0.0': {}
 
   '@fontsource/plus-jakarta-sans@6.0.1': {}
 

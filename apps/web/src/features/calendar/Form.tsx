@@ -54,7 +54,9 @@ export default function EventForm({
         range?.end ??
         stamp(linked?.estimate ? addMinutes(initial, linked.estimate) : addHours(initial, 1)),
     )
-  const [all, setAll] = useState(r?.allDay ?? false),
+  const [all, setAll] = useState(
+      r?.allDay ?? (!!start?.endsWith('T00:00') && !!end?.endsWith('T00:00')),
+    ),
     [zone, setZone] = useState(r?.zone ?? todayZone)
   const [freq, setFreq] = useState(r?.freq ?? frequencies[0]),
     [list, setList] = useState(r?.list ?? linked?.list ?? [])

@@ -1,6 +1,17 @@
 .calendar-bar {
   gap: 12px;
 }
+.calendar-views {
+  width: 100%;
+}
+.calendar-views .tabs {
+  width: 100%;
+}
+.calendar-views .tabs button {
+  flex: 1;
+  justify-content: center;
+  text-align: center;
+}
 .calendar-bar h2 {
   font-size: 16px;
   font-weight: 600;
@@ -144,6 +155,15 @@
 }
 .date-cell:has(.date-num.today) {
   background: color-mix(in srgb, var(--brand) 4%, var(--bg-surface));
+}
+.date-cell.range-pick,
+.day-head.range-pick {
+  background: var(--brand-soft);
+  box-shadow: inset 0 0 0 1.5px var(--brand);
+}
+.day-head[data-day-head] {
+  cursor: pointer;
+  user-select: none;
 }
 .muted-cell {
   background: var(--bg-subtle);
