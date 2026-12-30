@@ -30,7 +30,12 @@ export default defineConfig({
       apply: 'build',
       closeBundle() {
         const files = readdirSync('dist', { recursive: true, encoding: 'utf8' })
-          .filter((x) => x !== 'sw.js' && x.includes('.'))
+          .filter(
+            (x) =>
+              x !== 'sw.js' &&
+              x.includes('.') &&
+              !/(pdf\.worker|utilities-|prose-)/.test(x.replaceAll('\\', '/')),
+          )
           .map((x) => '/' + x.replaceAll('\\', '/'))
         const hash = createHash('sha256')
         for (const x of [...files, '/sw.js']) hash.update(readFileSync('dist' + x))

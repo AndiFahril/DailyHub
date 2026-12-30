@@ -17,12 +17,13 @@ self.addEventListener('fetch', (e) => {
   if (new URL(e.request.url).pathname.startsWith('/api/')) return
   if (e.request.method === 'GET' && new URL(e.request.url).origin === self.location.origin)
     e.respondWith(
-      caches
-        .open(cacheName)
-        .then(
-          async (c) =>
-            (await c.match(e.request.mode === 'navigate' ? '/' : e.request, { ignoreVary: true })) ||
-            fetch(e.request),
-        ),
+      caches.open(cacheName).then(async (c) => {
+        const hit = await c.match(e.request.mode === 'navigate' ? '/' : e.request, { ignoreVary: true })
+        if (hit) return hit
+        const res = await fetch(e.request)
+        if (res.ok && new URL(e.request.url).pathname.startsWith('/assets/'))
+          c.put(e.request, res.clone())
+        return res
+      }),
     )
 })
