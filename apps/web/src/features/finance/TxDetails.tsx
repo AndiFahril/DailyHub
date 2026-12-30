@@ -43,7 +43,7 @@ function Receipt({ old, setOld }: { old: string; setOld: (v: string) => void }) 
       <small>JPEG, PNG atau WebP · maks. 5 MB</small>
       {old && (
         <div className="row">
-          <img className="receipt" src={old} alt="Struk tersimpan" />
+          <img className="receipt" src={old} alt="Struk tersimpan" width={160} height={160} />
           <IconButton label="Hapus foto" onClick={() => setOld('')}>
             <X />
           </IconButton>

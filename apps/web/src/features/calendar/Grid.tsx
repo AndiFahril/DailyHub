@@ -52,6 +52,9 @@ export default function Grid({ days, slots }: { days: string[]; slots: Slot[] })
     step = prefs.snap
   const [gesture, set] = useState<Gesture>(),
     ref = useRef<HTMLDivElement>(null)
+  const todayStr = day()
+  const now = new Date()
+  const nowMinutes = now.getHours() * 60 + now.getMinutes()
   useEffect(() => {
     if (ref.current) ref.current.scrollTop = hourHeight * 7
   }, [])
@@ -189,8 +192,8 @@ export default function Grid({ days, slots }: { days: string[]; slots: Slot[] })
       >
         <div className="day-head">Jam</div>
         {days.map((d) => (
-          <div className="day-head" key={d}>
-            <b className={d === day() ? 'positive' : ''}>{fmt(d, 'EEE d')}</b>
+          <div className={'day-head ' + (d === todayStr ? 'is-today' : '')} key={d}>
+            <b className={d === todayStr ? 'positive' : ''}>{fmt(d, 'EEE d')}</b>
             {onDate(slots, d)
               .filter((s) => s.all)
               .map((x) => (
@@ -271,6 +274,13 @@ export default function Grid({ days, slots }: { days: string[]; slots: Slot[] })
                 </div>
               )
             })}
+            {d === todayStr && (
+              <div
+                className="now-line"
+                aria-hidden="true"
+                style={{ top: (nowMinutes * hourHeight) / 60 }}
+              />
+            )}
             {gesture?.date === d && (
               <div
                 className="ghost"

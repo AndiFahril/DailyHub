@@ -30,7 +30,6 @@ type ToolSpec = {
   name: string
   desc: string
   icon: LucideIcon
-  tone?: 'sky' | 'lime' | 'navy'
   route?: string
   modal?: 'qr' | 'color'
 }
@@ -83,7 +82,6 @@ const TOOLS: ToolSpec[] = [
     name: 'Kompres',
     desc: 'Kurangi ukuran JPG/PNG/WebP',
     icon: ImageDown,
-    tone: 'sky',
     route: 'kompres-gambar',
   },
   {
@@ -109,7 +107,6 @@ const TOOLS: ToolSpec[] = [
     name: 'Snippet',
     desc: 'Simpan dan salin teks cepat',
     icon: ClipboardList,
-    tone: 'lime',
     route: 'snippet-teks',
   },
   {
@@ -151,7 +148,6 @@ const TOOLS: ToolSpec[] = [
     name: 'Password Generator',
     desc: 'Kata sandi acak & aman',
     icon: KeyRound,
-    tone: 'navy',
     route: 'password-generator',
   },
 ]
@@ -260,7 +256,10 @@ export default function Utilities() {
           if (!items.length) return null
           return (
             <section className="util-section" key={group}>
-              <h2>{group}</h2>
+              <div className="util-section-head">
+                <h2>{group}</h2>
+                <span className="pill">{items.length}</span>
+              </div>
               <div className={'util-grid' + (group !== 'PDF' ? ' util-grid-3' : '')}>
                 {items.map((item) => {
                   const Icon = item.icon
@@ -274,10 +273,7 @@ export default function Utilities() {
                         else if (item.route) void navigate('/utilities/' + item.route)
                       }}
                     >
-                      <span
-                        className={'util-card-icon' + (item.tone ? ' tone-' + item.tone : '')}
-                        aria-hidden="true"
-                      >
+                      <span className="util-card-icon" aria-hidden="true">
                         <Icon size={20} />
                       </span>
                       <span className="util-card-body">

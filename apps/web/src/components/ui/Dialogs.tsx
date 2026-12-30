@@ -1,5 +1,5 @@
 import { lazy, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { addDays } from '@dailyhub/shared/domain/civil'
 import {
   AlertCircle,
@@ -7,6 +7,7 @@ import {
   BookOpen,
   CalendarPlus,
   FileUp,
+  HeartPulse,
   LayoutDashboard,
   ListPlus,
   Search,
@@ -34,6 +35,7 @@ const FinanceForm = lazy(() => import('../../features/finance/Form')),
 
 function Quick({ search = false }: { search?: boolean }) {
   const { data } = useLedger(),
+    navigate = useNavigate(),
     [q, set] = useState('')
   const match = (s: string) => s.toLowerCase().includes(q.toLowerCase().trim())
   const items = Object.values(data)
@@ -58,10 +60,10 @@ function Quick({ search = false }: { search?: boolean }) {
     )
     .slice(0, 30)
   const cmds = [
-    ['tx', Wallet, 'Catat keluar atau masuk', 'tile-blue'],
-    ['event', CalendarPlus, 'Jadwalkan di kalender', 'tile-sky'],
-    ['task', ListPlus, 'Tambah ke daftar kerja', 'tile-lime'],
-    ['note', BookOpen, 'Tulis ide atau notulen', 'tile-navy'],
+    ['tx', Wallet, 'Catat keluar atau masuk'],
+    ['event', CalendarPlus, 'Jadwalkan di kalender'],
+    ['task', ListPlus, 'Tambah ke daftar kerja'],
+    ['note', BookOpen, 'Tulis ide atau notulen'],
   ] as const
 
   return (
@@ -107,8 +109,23 @@ function Quick({ search = false }: { search?: boolean }) {
                       r.kind === 'budget'
                         ? (data.category.find((c) => c.id === r.category)?.name ?? r.name)
                         : r.name
+                    const isHealth =
+                      r.kind === 'user_health_profile' ||
+                      r.kind === 'foods' ||
+                      r.kind === 'food_logs' ||
+                      r.kind === 'daily_habits' ||
+                      r.kind === 'weight_logs'
                     return (
-                      <button className="command line" key={r.id} onClick={() => edit(r)}>
+                      <button
+                        className="command line"
+                        key={r.id}
+                        onClick={() => {
+                          if (isHealth) {
+                            open()
+                            void navigate('/kesehatan')
+                          } else edit(r)
+                        }}
+                      >
                         <span className="pill">{t[r.kind]}</span>
                         <span className="grow left">{title}</span>
                         {r.kind === 'tx' && (
@@ -137,6 +154,12 @@ function Quick({ search = false }: { search?: boolean }) {
                   {t.home}
                 </Link>
               )}
+              {match(t.health) && (
+                <Link className="command line" to="/kesehatan" onClick={() => open()}>
+                  <HeartPulse size={16} />
+                  {t.health}
+                </Link>
+              )}
               {match('Pengaturan') && (
                 <Link className="command line" to="/pengaturan" onClick={() => open()}>
                   <Settings size={16} />
@@ -153,14 +176,14 @@ function Quick({ search = false }: { search?: boolean }) {
           </>
         ) : (
           <div className="quick-grid">
-            {cmds.map(([k, I, desc, tone]) => (
+            {cmds.map(([k, I, desc]) => (
               <button
                 key={k}
                 aria-label={'Tambah ' + t[k]}
                 className="command quick-tile"
                 onClick={() => open({ kind: k })}
               >
-                <span className={'quick-tile-icon ' + tone} aria-hidden="true">
+                <span className="quick-tile-icon" aria-hidden="true">
                   <I size={18} />
                 </span>
                 <b>{t[k]}</b>
@@ -320,7 +343,7 @@ export function Dialogs() {
     case 'data':
       return <Exchange />
   }
-  const { row, kind } = v
+  const { row, kind, prefill } = v
   switch (kind) {
     case 'event':
       return <EventForm {...v} row={row?.kind === kind ? row : undefined} />
@@ -328,14 +351,14 @@ export function Dialogs() {
       return <TaskForm row={row?.kind === kind ? row : undefined} />
     case 'note':
       return <Editor row={row?.kind === kind ? row : undefined} />
+    case 'tx':
+    case 'wallet':
+    case 'category':
+    case 'budget':
+    case 'goal':
+    case 'debt':
+      return <FinanceForm kind={kind} prefill={prefill} row={row?.kind === kind ? row : undefined} />
     default:
-      return (
-        <FinanceForm
-          kind={kind}
-          row={
-            row && row.kind !== 'event' && row.kind !== 'task' && row.kind !== 'note' ? row : undefined
-          }
-        />
-      )
+      return null
   }
 }

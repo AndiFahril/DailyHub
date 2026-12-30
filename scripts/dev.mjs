@@ -88,9 +88,15 @@ try {
     })
     await web.listen()
     web.printUrls()
-    web.watcher.add('apps/api/src')
+    web.watcher.add(['apps/api/src', 'packages/shared/src'])
     web.watcher.on('change', async (file) => {
-      if (closing || restarting || !file.replaceAll('\\', '/').includes('/apps/api/src/')) return
+      const normalized = file.replaceAll('\\', '/')
+      if (
+        closing ||
+        restarting ||
+        (!normalized.includes('/apps/api/src/') && !normalized.includes('/packages/shared/src/'))
+      )
+        return
       restarting = true
       try {
         await endApi()

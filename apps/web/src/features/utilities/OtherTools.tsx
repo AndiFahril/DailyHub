@@ -129,7 +129,7 @@ export function QrModal({ onClose }: { onClose: () => void }) {
       setError('')
       return
     }
-    QRCode.toDataURL(text, { width: 512, margin: 2, color: { dark: '#252943', light: '#FFFFFF' } })
+    QRCode.toDataURL(text, { width: 512, margin: 2, color: { dark: '#101C35', light: '#FFFFFF' } })
       .then((url) => {
         if (!cancelled) {
           setDataUrl(url)
@@ -180,16 +180,16 @@ export function QrModal({ onClose }: { onClose: () => void }) {
 }
 
 const QUICK_PALETTE = [
-  ['#3A4EFB', 'Primary Blue'],
-  ['#33A4FA', 'Sky Blue'],
-  ['#E3FF3B', 'Neon Lime'],
-  ['#252943', 'Midnight Navy'],
+  ['#3670FF', 'Ultramarine Blue'],
+  ['#F9D601', 'Golden'],
+  ['#101C35', 'Midnight Navy'],
+  ['#2456CB', 'Deep Ultramarine'],
   ['#C9363B', 'Merah Aksen'],
-  ['#DEE0ED', 'Gray-Blue'],
+  ['#F5F7FC', 'Light Surface'],
 ] as const
 
 export function ColorPickerModal({ onClose }: { onClose: () => void }) {
-  const [hex, setHex] = useState('#3A4EFB')
+  const [hex, setHex] = useState('#3670FF')
   const matched = QUICK_PALETTE.find(([c]) => c.toLowerCase() === hex.toLowerCase())
   const rgb = hexToRgb(hex)
 

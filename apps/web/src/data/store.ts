@@ -36,6 +36,7 @@ type Draft = {
   task?: string
   occ?: string
   template?: string
+  prefill?: { name?: string; amount?: number; memo?: string }
 }
 type View = Draft | 'search' | 'quick' | 'alerts' | 'data' | 'tour' | 'focus' | 'custom'
 interface Store {

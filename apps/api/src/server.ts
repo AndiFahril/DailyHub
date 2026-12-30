@@ -68,8 +68,27 @@ export async function createApp(env: Config, db: Database) {
   app.setErrorHandler((e, req, res) => {
     if (e instanceof AppError)
       return res.code(e.statusCode).send({ error: { code: e.code, message: e.message } })
-    const issue = e as { validation?: unknown; statusCode?: number }
+    const issue = e as {
+      validation?: { instancePath?: string; message?: string }[]
+      statusCode?: number
+    }
     const status = e instanceof ZodError || issue.validation ? 400 : (issue.statusCode ?? 500)
+    const detail =
+      e instanceof ZodError
+        ? e.issues.map((i) => `${i.path.join('.') || 'data'}: ${i.message}`).join('; ')
+        : Array.isArray(issue.validation)
+          ? issue.validation
+              .map(
+                (v) =>
+                  `${v.instancePath?.replace(/^\//, '').replaceAll('/', '.') || 'data'}: ${v.message ?? 'tidak valid'}`,
+              )
+              .join('; ')
+          : ''
+    if (status === 400 && env.NODE_ENV !== 'production')
+      app.log.warn(
+        { requestId: req.id, validation: detail || (e instanceof Error ? e.message : String(e)) },
+        'Validasi gagal',
+      )
     if (status >= 500)
       app.log.error({ requestId: req.id, kind: e instanceof Error ? e.name : 'Error' }, 'Operasi gagal')
     return res.code(status).send({
@@ -81,7 +100,9 @@ export async function createApp(env: Config, db: Database) {
             : status === 413
               ? 'Berkas melebihi batas.'
               : status === 400
-                ? 'Periksa kolom dan format data.'
+                ? env.NODE_ENV !== 'production' && detail
+                  ? `Periksa kolom dan format data (${detail}).`
+                  : 'Periksa kolom dan format data.'
                 : 'Permintaan gagal diproses.',
       },
     })

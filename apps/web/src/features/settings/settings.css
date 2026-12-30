@@ -22,8 +22,8 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--blue);
-  color: #ffffff;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-ink);
   font-weight: 600;
   font-size: 14px;
   display: inline-grid;
@@ -57,6 +57,10 @@
   border-radius: var(--radius-input);
   background: var(--bg-subtle);
   padding: 10px 14px;
+  transition: border-color var(--ease);
+}
+.settings-details:hover {
+  border-color: var(--border-hover);
 }
 .settings-details > summary {
   font-size: 14px;
@@ -70,8 +74,10 @@
   border-bottom: 1px solid var(--border-subtle);
 }
 .settings-status-active {
-  background: var(--lime);
-  color: var(--navy);
+  background: var(--gold-soft);
+  color: var(--gold-ink);
+  border: 1px solid var(--gold-border);
+  font-weight: 600;
 }
 .settings-actions {
   display: flex;
@@ -84,14 +90,29 @@
 .lock-card {
   width: min(100%, 400px);
   padding: 28px 24px;
+  box-shadow: var(--shadow-dialog);
 }
 .lock-head {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 .lock-head h1 {
   font-size: 22px;
+}
+.recovery-codes-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.recovery-codes-grid code {
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 820px) {

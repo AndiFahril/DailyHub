@@ -1,3 +1,17 @@
+.figures-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.figures-head {
+  padding-inline: 2px;
+  gap: 12px;
+}
+.figures-head h2 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
 .figures-panel {
   display: flex;
   flex-direction: column;
@@ -7,15 +21,22 @@
   margin-bottom: 0;
 }
 .figures-net {
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 600;
   white-space: nowrap;
 }
 .figures-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--gap);
   align-items: stretch;
+}
+.metric-balance {
+  grid-column: span 6;
+}
+.metric-income,
+.metric-expense {
+  grid-column: span 3;
 }
 .metric-card {
   border-radius: var(--radius-card);
@@ -23,34 +44,59 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
   min-width: 0;
+  border: 1px solid var(--border-card);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
 }
 .metric-balance {
-  background: var(--blue);
+  background: var(--balance-gradient);
+  border-color: rgba(255, 255, 255, 0.16);
   color: #ffffff;
 }
-.metric-income {
-  background: var(--sky);
-  color: var(--navy);
+.balance-link {
+  gap: 7px;
 }
+.balance-gold-icon {
+  color: var(--gold);
+}
+.metric-income,
 .metric-expense {
-  background: var(--navy);
-  color: #ffffff;
-  border: 1px solid transparent;
-}
-.dark .metric-expense {
-  border-color: var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
 }
 .metric-head {
   font-size: 14px;
   font-weight: 500;
   gap: 8px;
 }
+.metric-income .metric-head > span:first-child,
+.metric-expense .metric-head > span:first-child {
+  color: var(--text-secondary);
+}
+.metric-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-input);
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+.metric-icon-income {
+  background: var(--income-soft);
+  color: var(--income);
+}
+.metric-icon-expense {
+  background: var(--expense-soft);
+  color: var(--expense);
+}
 .metric-balance a {
-  color: #ffffff;
+  color: rgba(255, 255, 255, 0.92);
+  font-weight: 500;
 }
 .metric-balance a:hover {
+  color: #ffffff;
   text-decoration: underline;
 }
 .metric-balance .btn.icon {
@@ -62,47 +108,79 @@
   color: #ffffff;
 }
 .metric-balance .btn.icon:hover {
-  background: rgba(255, 255, 255, 0.26);
+  background: rgba(255, 255, 255, 0.28);
 }
 .metric-body {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  align-items: flex-start;
+  gap: 6px;
   min-width: 0;
 }
 .metric-amount {
-  font-family: var(--ui);
-  font-weight: 600;
-  font-size: clamp(20px, 1.8vw, 24px);
-  line-height: 1.25;
-  letter-spacing: -0.02em;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
   display: block;
   text-align: left;
 }
 .metric-amount-lg {
-  font-size: clamp(26px, 2.5vw, 36px);
-  line-height: 1.15;
+  font-weight: 800;
+  font-size: 1.875rem;
+  line-height: 2.25rem;
+  letter-spacing: -0.02em;
 }
 .metric-delta {
   font-size: 12px;
-  font-weight: 400;
-  color: inherit;
-  opacity: 0.85;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.88);
+}
+.metric-delta-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+.metric-delta-badge.positive {
+  background: var(--bg-subtle);
+  color: var(--income);
 }
 .metric-wallets {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 6px 12px;
-  padding-top: 10px;
+  gap: 6px;
+  padding-top: 12px;
   border-top: 1px solid rgba(255, 255, 255, 0.2);
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.9);
 }
-.metric-wallets span {
+.metric-wallet-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: rgba(8, 15, 30, 0.26);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 12px;
+  color: #ffffff;
   white-space: nowrap;
-  text-align: left;
+}
+.metric-wallet-chip b {
+  font-weight: 600;
+  color: #ffffff;
+}
+.metric-foot {
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 12px;
+  color: var(--text-secondary);
 }
 .onboarding-body {
   display: grid;
@@ -130,16 +208,32 @@
 .onboard-step:hover {
   color: var(--accent);
 }
-@media (max-width: 960px) {
+@container workspace-main (max-width: 1079px) {
   .figures-grid {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  .metric-balance {
+    grid-column: 1 / -1;
+  }
+  .metric-income,
+  .metric-expense {
+    grid-column: span 4;
   }
   .onboarding-body {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
 }
-@media (max-width: 680px) {
+@container workspace-main (max-width: 719px) {
+  .figures-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .metric-balance,
+  .metric-income,
+  .metric-expense {
+    grid-column: 1 / -1;
+  }
   .checklist-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -147,6 +241,6 @@
     padding: 16px;
   }
   .metric-amount-lg {
-    font-size: 28px;
+    font-size: 1.75rem;
   }
 }

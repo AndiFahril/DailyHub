@@ -1,0 +1,119 @@
+name: dailyhub
+x-service: &service
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+x-probe: &probe
+  interval: 15s
+  timeout: 5s
+  retries: 5
+  start_period: 25s
+services:
+  db:
+    <<: *service
+    image: postgres:17-bookworm
+    user: postgres
+    environment:
+      POSTGRES_DB: dailyhub
+      POSTGRES_USER: ledger
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Kata sandi basis data wajib diisi}
+    volumes:
+      - database:/var/lib/postgresql/data
+    networks: [private]
+    healthcheck:
+      <<: *probe
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "ledger", "-d", "dailyhub"]
+  api:
+    <<: *service
+    build:
+      context: ..
+      dockerfile: deploy/api.Dockerfile
+    user: node
+    init: true
+    environment:
+      NODE_ENV: production
+      MODE: ${MODE:?Isi MODE}
+      ORIGIN: https://${DOMAIN:?Tentukan domain VPS}
+      HOST: 0.0.0.0
+      API_PORT: "3100"
+      SMTP_URL: ${SMTP_URL:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      DATABASE_URL: postgresql://ledger:${POSTGRES_PASSWORD}@db:5432/${LEDGER_DB:-dailyhub}
+      BOOTSTRAP_CODE: ${BOOTSTRAP_CODE:-}
+      INVITE_CODE: ${INVITE_CODE:-}
+      TRUST_PROXY: "true"
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    depends_on:
+      db: {condition: service_healthy}
+    networks: [private, edge]
+    healthcheck:
+      <<: *probe
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:3100/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+  web:
+    <<: *service
+    build:
+      context: ..
+      dockerfile: deploy/web.Dockerfile
+    user: "101"
+    networks: [edge]
+    healthcheck:
+      <<: *probe
+      test: ["CMD","wget","-qO-","http://127.0.0.1:8080/"]
+  caddy:
+    <<: *service
+    build:
+      context: ..
+      dockerfile: deploy/edge.Dockerfile
+    user: "10001:10001"
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: "0"
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      DOMAIN: ${DOMAIN:?Isi domain tanpa protokol}
+      ACME_EMAIL: ${ACME_EMAIL:?Isi alamat surel TLS}
+    networks: [edge]
+    volumes:
+      - certificates:/data
+      - caddy_config:/config
+    depends_on:
+      api: {condition: service_healthy}
+      web: {condition: service_healthy}
+    healthcheck:
+      <<: *probe
+      test: ["CMD","wget","-qO-","http://127.0.0.1:8081/health"]
+  backup:
+    <<: *service
+    build:
+      context: ..
+      dockerfile: deploy/backup.Dockerfile
+    user: postgres
+    init: true
+    environment:
+      PGHOST: db
+      PGUSER: ledger
+      PGDATABASE: ${LEDGER_DB:-dailyhub}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      KEEP_DAYS: ${KEEP_DAYS:-14}
+    networks: [private]
+    volumes:
+      - backups:/backups
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      <<: *probe
+      interval: 1m
+      test: ["CMD-SHELL","find /backups -name .last-ok -mmin -1500 | grep -q ."]
+networks:
+  private:
+    internal: true
+  edge: {}
+volumes:
+  database: {}
+  certificates: {}
+  caddy_config: {}
+  backups: {}

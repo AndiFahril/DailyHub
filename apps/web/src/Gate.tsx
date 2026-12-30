@@ -15,7 +15,6 @@ import {
   type Viewer,
 } from '@dailyhub/shared/contracts'
 import { todayZone } from '@dailyhub/shared/domain/schema'
-import { ArrowRight, KeyRound } from 'lucide-react'
 import { api, bind, HttpError, flush, current } from './data/client'
 import { resetTimer } from './features/notes/Focus'
 import { db, selectCache, useUI } from './data/store'
@@ -101,24 +100,9 @@ function Login({ options }: { options: z.infer<typeof mode> }) {
     <main className="entry">
       <section className="cover">
         <div className="brand">
-          <img src="/mark.svg" alt="" />
+          <img src="/mark.svg" alt="" width={32} height={32} />
           DailyHub
         </div>
-        <svg className="etch" aria-hidden="true" viewBox="-204 -204 408 408">
-          {Array.from({ length: 90 }, (_, i) => (
-            <ellipse
-              key={i}
-              stroke="currentColor"
-              strokeWidth=".65"
-              fill="none"
-              cx="77"
-              cy="0"
-              rx="120"
-              ry="64"
-              transform={'rotate(' + i * 4 + ')'}
-            />
-          ))}
-        </svg>
         <div>
           <h1>
             Uang, waktu,
@@ -132,10 +116,6 @@ function Login({ options }: { options: z.infer<typeof mode> }) {
         <Forgot emailReset={options.emailReset} back={() => recover(false)} />
       ) : (
         <form onSubmit={submit} noValidate className="stack">
-          <span className="eyebrow">
-            <KeyRound size={16} />
-            {personal ? 'Edisi pribadi' : 'Ruang pribadi'}
-          </span>
           <h2>{create ? (personal ? 'Buat akun pemilik' : 'Daftar akun') : 'Masuk ke DailyHub'}</h2>
           {create && <Input label="Nama" {...register('name')} />}
           <Input label="Surel" type="email" autoComplete="email" {...register('email')} />
@@ -163,7 +143,7 @@ function Login({ options }: { options: z.infer<typeof mode> }) {
             </div>
           ))}
           <Button disabled={isSubmitting} type="submit" className="primary">
-            {isSubmitting ? 'Memeriksa…' : create ? 'Buat akun' : 'Masuk'} <ArrowRight />
+            {isSubmitting ? 'Memeriksa…' : create ? 'Buat akun' : 'Masuk'}
           </Button>
           {!create && (
             <button
@@ -205,10 +185,12 @@ export default function Gate({ children }: { children: ReactNode }) {
   if (session.isError || options.isError)
     return (
       <main className="locked">
-        <section className="stack">
+        <section className="panel stack lock-card">
           <h1>Koneksi terputus</h1>
           <p>Periksa layanan API dan sambungan internet.</p>
-          <Button onClick={() => location.reload()}>Coba lagi</Button>
+          <Button className="primary" onClick={() => location.reload()}>
+            Coba lagi
+          </Button>
         </section>
       </main>
     )

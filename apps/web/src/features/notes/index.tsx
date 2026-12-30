@@ -24,6 +24,7 @@ const views = ['Daftar', 'Kanban', 'Eisenhower'] as const
 const sections = ['Aktif', 'Disematkan', 'Arsip', 'Sampah'] as const
 
 function Card({ r }: { r: Task }) {
+  const doneSub = r.list.filter((s) => s.done).length
   return (
     <div className="task-card stack">
       <div className="between task-card-top">
@@ -36,6 +37,7 @@ function Card({ r }: { r: Task }) {
       <div className="between task-card-foot">
         <small className={r.due && r.due < day() && r.status !== 'Done' ? 'negative' : ''}>
           {r.due ? fmt(r.due, 'd MMM') : 'Tanpa tenggat'} · {r.estimate} mnt
+          {r.list.length > 0 ? ` · ${doneSub}/${r.list.length}` : ''}
         </small>
         <IconButton label="Jadwalkan" onClick={() => open({ kind: 'event', task: r.id })}>
           <CalendarClock size={16} />
@@ -303,7 +305,11 @@ export default function Notes() {
                     >
                       <Pin size={16} />
                     </button>
-                    <button key={r.id} className="panel note-card left" onClick={() => edit(r)}>
+                    <button
+                      key={r.id}
+                      className={'panel note-card left ' + (r.pin ? 'is-pinned' : '')}
+                      onClick={() => edit(r)}
+                    >
                       <div className="note-card-meta">
                         {r.folder && <span className="pill">{r.folder}</span>}
                         <small>{fmt(r.updated, 'd MMM yyyy')}</small>

@@ -1,0 +1,1 @@
+{"version":"0.2.0","configurations":[{"type":"node-terminal","request":"launch","name":"DailyHub lokal","command":"pnpm dev"},{"type":"chrome","request":"launch","name":"Web lokal","url":"http://localhost:5173","webRoot":"${workspaceFolder}/apps/web"}]}

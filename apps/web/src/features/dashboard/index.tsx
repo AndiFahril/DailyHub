@@ -7,6 +7,7 @@ import { schedule } from '@dailyhub/shared/domain/calendar'
 import { rangeFor, periods, within, change, type Period } from '@dailyhub/shared/domain/period'
 import { levels } from '@dailyhub/shared/domain/schema'
 import { goal } from '@dailyhub/shared/domain/finance'
+import { calcEnergy, summarizeDay } from '@dailyhub/shared/domain/health'
 import { day, month, fmt, rp } from '@dailyhub/shared/i18n'
 import { useLedger, movePreference, open, edit } from '../../data/store'
 import { Button, PageTitle, Panel, DatePicker, Empty } from '../../components/ui/kit'
@@ -30,6 +31,14 @@ function quickAction(label: string, onClick: () => void) {
       {label}
     </button>
   )
+}
+
+function greeting(name: string) {
+  const h = new Date().getHours()
+  const salutation =
+    h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 19 ? 'Selamat sore' : 'Selamat malam'
+  const first = name.trim().split(/\s+/)[0]
+  return first ? `${salutation}, ${first}` : salutation
 }
 
 const Dashboard = memo(function Dashboard() {
@@ -165,6 +174,57 @@ const Dashboard = memo(function Dashboard() {
         )}
       </Panel>
     ),
+    health: (() => {
+      const todayHabit = data.daily_habits.find((h) => h.date === now)
+      const healthProfile = data.user_health_profile[0]
+      const healthEnergy = healthProfile ? calcEnergy(healthProfile, data.weight_logs) : undefined
+      const todayFood = summarizeDay(
+        data.food_logs.filter((l) => l.date === now),
+        healthEnergy,
+      )
+      const waterMl = todayHabit?.water_ml ?? 0
+      const waterTarget = healthProfile?.water_target_ml ?? 2500
+      return (
+        <Panel title="Kesehatan hari ini" action={more('/kesehatan')}>
+          <div className="health-dash-grid">
+            <div className="health-dash-row">
+              <span>Asupan kalori</span>
+              <b className="numeric">
+                {todayFood.calories.toLocaleString('id-ID')}
+                {healthEnergy
+                  ? ` / ${healthEnergy.calorieTarget.toLocaleString('id-ID')} kkal`
+                  : ' kkal'}
+              </b>
+            </div>
+            <div className="health-dash-row">
+              <span>Air putih</span>
+              <b className="numeric">
+                {(waterMl / 1000).toLocaleString('id-ID', { maximumFractionDigits: 2 })} /{' '}
+                {(waterTarget / 1000).toLocaleString('id-ID', { maximumFractionDigits: 2 })} L
+              </b>
+            </div>
+            <div className="health-dash-row">
+              <span>Tidur</span>
+              <b className="numeric">
+                {todayHabit?.sleep_duration_hours != null
+                  ? `${todayHabit.sleep_duration_hours.toLocaleString('id-ID')} jam`
+                  : 'Belum dicatat'}
+              </b>
+            </div>
+            <div className="health-dash-row">
+              <span>Aktivitas</span>
+              <b className="numeric">
+                {todayHabit?.workout_done
+                  ? 'Latihan selesai'
+                  : todayHabit?.steps_count
+                    ? `${todayHabit.steps_count.toLocaleString('id-ID')} langkah`
+                    : 'Belum dicatat'}
+              </b>
+            </div>
+          </div>
+        </Panel>
+      )
+    })(),
     trend: <Trend rows={entries} to={to} />,
     heat: <Heatmap rows={entries} to={to} />,
     largest: (
@@ -247,9 +307,18 @@ const Dashboard = memo(function Dashboard() {
     ),
   }
 
+  const pulseParts = [
+    today.length ? `${today.length} agenda hari ini` : null,
+    tasks.length ? `${tasks.length} tugas aktif` : null,
+    rows.length ? `${rows.length} transaksi ${period.toLowerCase()}` : null,
+  ].filter(Boolean)
+  const dailyPulse = pulseParts.length
+    ? pulseParts.join(' · ')
+    : `Belum ada agenda atau transaksi pada ${period.toLowerCase()}.`
+
   return (
     <>
-      <PageTitle title="Dashboard">
+      <PageTitle title={greeting(prefs.name)} detail={dailyPulse}>
         <label className="btn period">
           <CalendarDays />
           {period}

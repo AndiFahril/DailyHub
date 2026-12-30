@@ -3,7 +3,7 @@ import { Combo } from '../../components/ui/Combo'
 import { Ordered } from '../../components/ui/Sortable'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { Plus, SlidersHorizontal } from 'lucide-react'
+import { Plus, SlidersHorizontal, Wallet } from 'lucide-react'
 import { edit, open, useLedger } from '../../data/store'
 import { balances, filterTx, type Filter, sum } from '@dailyhub/shared/domain/finance'
 import { txTypes, type Tx } from '@dailyhub/shared/domain/schema'
@@ -101,7 +101,7 @@ function Transactions() {
             aria-label="Cari transaksi"
             placeholder="Cari transaksi, tag, catatan…"
           />
-          <Button onClick={() => toggle(!show)} aria-expanded={show}>
+          <Button onClick={() => toggle(!show)} aria-expanded={show} aria-pressed={show || hasFilter}>
             <SlidersHorizontal />
             Filter
           </Button>
@@ -154,14 +154,10 @@ function Transactions() {
             {txTypes.map((x, i) => {
               if (type && x !== type) return null
               const total = sum(rows.filter((r) => r.type === x))
-              const prefix = total === 0 ? '' : i === 0 ? '−' : i === 1 ? '+' : ''
               return (
                 <div key={x}>
                   <small>{['Total keluar', 'Total masuk', 'Total transfer'][i]}</small>
-                  <strong className={['tx-out', 'tx-in', 'tx-transfer'][i]}>
-                    {prefix}
-                    {rp(total)}
-                  </strong>
+                  <strong className={['tx-out', 'tx-in', 'tx-transfer'][i]}>{rp(total)}</strong>
                 </div>
               )
             })}
@@ -219,14 +215,32 @@ export default function Finance() {
   )
   const rows = k === 'budget' ? data.budget.filter((x) => x.month === period) : data[k]
   const isTrackSection = k === 'budget' || k === 'goal' || k === 'debt'
+  const totalBalance = sum(wallets)
   return (
     <>
-      <PageTitle title={t.finance} detail={'Total saldo · ' + rp(sum(wallets))}>
-        <Button className="primary" onClick={() => open({ kind: k })}>
-          <Plus />
-          Tambah {t[k]}
+      <PageTitle title={t.finance}>
+        <Button
+          className="primary mobile-icon-btn"
+          aria-label={'Tambah ' + t[k]}
+          title={'Tambah ' + t[k]}
+          onClick={() => open({ kind: k })}
+        >
+          <Plus aria-hidden="true" />
+          <span>Tambah {t[k]}</span>
         </Button>
       </PageTitle>
+      <div className="finance-balance-card" aria-label="Ringkasan total saldo">
+        <div className="finance-balance-main">
+          <span className="finance-balance-icon" aria-hidden="true">
+            <Wallet size={20} />
+          </span>
+          <div className="finance-balance-copy">
+            <small>Total saldo saat ini</small>
+            <strong className="numeric">{rp(totalBalance)}</strong>
+          </div>
+        </div>
+        <span className="pill numeric">{wallets.length} dompet</span>
+      </div>
       <div className="subnav">
         {sections.map((x) => (
           <Link key={x} className={x === k ? 'active' : ''} to={'/keuangan/' + x}>
@@ -265,20 +279,31 @@ export default function Finance() {
               Belum ada {t[k].toLowerCase()}.
             </Empty>
           )}
-          <Ordered items={[...rows]} className={isTrackSection ? 'finance-tracks' : ''}>
+          <Ordered
+            items={[...rows]}
+            className={isTrackSection ? 'finance-tracks' : k === 'wallet' ? 'wallet-grid' : ''}
+          >
             {(x) =>
-              x.kind === 'wallet' || x.kind === 'category' ? (
+              x.kind === 'wallet' ? (
+                <button className="wallet-card" key={x.id} onClick={() => edit(x)}>
+                  <div className="between wallet-card-head">
+                    <CategoryIcon />
+                    <span className="pill">{x.type}</span>
+                  </div>
+                  <div className="wallet-card-body">
+                    <b>{x.name}</b>
+                    <strong className="numeric wallet-card-amount">
+                      {rp(wallets.find((w) => w.id === x.id)?.amount ?? 0)}
+                    </strong>
+                  </div>
+                </button>
+              ) : x.kind === 'category' ? (
                 <button className="line" key={x.id} onClick={() => edit(x)}>
-                  <CategoryIcon category={x.kind === 'category' ? x : undefined} />
+                  <CategoryIcon category={x} />
                   <span className="grow left finance-row-title">
                     <b>{x.name}</b>
-                    {x.kind === 'wallet' && <span className="pill">{x.type}</span>}
                   </span>
-                  {x.kind === 'wallet' ? (
-                    <span className="numeric finance-amount">
-                      {rp(wallets.find((w) => w.id === x.id)?.amount ?? 0)}
-                    </span>
-                  ) : x.archived ? (
+                  {x.archived ? (
                     <span className="pill">Diarsipkan</span>
                   ) : (
                     <small>

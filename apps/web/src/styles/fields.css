@@ -24,16 +24,28 @@
 input:not([type='checkbox']),
 textarea,
 select {
-  border: 1px solid var(--edge);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-input);
   min-height: 40px;
   min-width: 0;
   width: 100%;
   font-size: 14px;
   padding: 8px 12px;
-  background: var(--card);
-  color: var(--ink);
+  background: var(--bg-surface);
+  color: var(--text-primary);
   font-weight: 400;
+}
+input:not([type='checkbox']):hover:not(:disabled),
+textarea:hover:not(:disabled),
+select:hover:not(:disabled) {
+  border-color: var(--border-hover);
+}
+input:not([type='checkbox']):focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  border-color: var(--focus-ring);
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
 }
 input[type='color'] {
   padding: 4px;
@@ -79,6 +91,8 @@ input[type='checkbox'] {
   overflow: auto;
 }
 .receipt {
+  width: auto;
+  height: auto;
   max-height: 200px;
 }
 .form-grid footer {
@@ -98,31 +112,35 @@ fieldset legend {
   width: max-content;
   max-width: 100%;
   overflow: auto;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-input);
   padding: 3px;
-  background: var(--card);
+  background: var(--bg-subtle);
 }
 .tabs button,
 .subnav a {
   white-space: nowrap;
   padding: 6px 12px;
   border-radius: var(--radius-sm);
-  font-weight: 500;
-  color: var(--muted);
-  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
 }
+.tabs button[aria-pressed='true'],
 .subnav a.active {
   background: var(--btn-primary-bg);
   color: var(--btn-primary-ink);
+  font-weight: 700;
+  box-shadow: 0 1px 2px rgba(16, 28, 53, 0.14);
 }
 .subnav {
   margin-bottom: 16px;
 }
 .tabs button:not([aria-pressed='true']):hover,
 .subnav a:not(.active):hover {
-  color: var(--ink);
-  background: var(--tint);
+  color: var(--text-primary);
+  background: var(--bg-surface);
 }
 table {
   border-collapse: collapse;
@@ -138,13 +156,17 @@ th {
 .money-input {
   display: flex;
   align-items: center;
-  border: 1px solid var(--edge);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-input);
   background: var(--bg-surface);
   min-height: 40px;
   padding-left: 12px;
+  transition:
+    border-color var(--fade),
+    box-shadow var(--fade);
 }
 .money-input:focus-within {
+  border-color: var(--focus-ring);
   outline: 2px solid var(--focus-ring);
   outline-offset: 1px;
 }
@@ -155,10 +177,12 @@ th {
   user-select: none;
   flex: none;
 }
-.money-input input {
+.money-input input,
+.money-input input:focus-visible {
   border: 0 !important;
   background: transparent !important;
   outline: none !important;
+  box-shadow: none !important;
   min-height: 38px;
   padding-left: 8px;
   font-variant-numeric: tabular-nums;
@@ -168,45 +192,102 @@ th {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  min-height: 0;
-  padding: 8px 0;
-  color: var(--muted);
+  gap: 12px;
+  min-height: 56px;
+  padding: 14px 16px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-input);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
   font-size: 14px;
   text-align: left;
 }
+.empty-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.empty-text b {
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 14px;
+}
 dialog {
-  border: none;
-  background: var(--surface-solid-fallback);
-  color: var(--ink);
-  width: min(94vw, 490px);
-  margin: auto;
-  max-height: 90dvh;
-  border-radius: var(--radius-lg);
   border: 1px solid var(--surface-glass-border);
+  background: transparent;
+  color: var(--ink);
+  width: min(calc(100vw - 32px), 490px);
+  margin: auto;
+  padding: 0;
+  max-height: 90dvh;
+  border-radius: var(--radius-modal);
   box-shadow: var(--shadow-dialog);
   overscroll-behavior: contain;
+  overflow: visible;
+}
+/* Keep backdrop-filter on ::before so <dialog> does not trap position:fixed popovers (.combo-pop, .toast). */
+dialog::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--surface-solid-fallback);
+  pointer-events: none;
 }
 dialog::backdrop {
   background: var(--veil);
 }
-@supports (backdrop-filter: blur(14px)) {
-  dialog {
+@supports (backdrop-filter: blur(18px)) or (-webkit-backdrop-filter: blur(18px)) {
+  dialog:not(.drawer):not(.solid-modal)::before {
     background: var(--surface-glass);
-    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(18px) saturate(var(--glass-saturate, 140%));
+    backdrop-filter: blur(18px) saturate(var(--glass-saturate, 140%));
   }
 }
+@media (max-width: 760px) {
+  @supports (backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px)) {
+    dialog:not(.drawer):not(.solid-modal)::before {
+      -webkit-backdrop-filter: blur(12px) saturate(var(--glass-saturate, 130%));
+      backdrop-filter: blur(12px) saturate(var(--glass-saturate, 130%));
+    }
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  dialog::before {
+    background: var(--surface-solid-fallback) !important;
+    backdrop-filter: none !important;
+  }
+}
+dialog.drawer::before,
+dialog.solid-modal::before {
+  background: var(--surface-solid-fallback);
+  backdrop-filter: none;
+}
 dialog.wide {
-  width: min(94vw, 710px);
+  width: min(calc(100vw - 32px), 710px);
 }
 dialog.drawer {
   width: min(94vw, 420px);
   margin: 0 0 0 auto;
   min-height: 100dvh;
+  max-height: 100dvh;
   border-radius: 0;
+  border-right: 0;
+  border-top: 0;
+  border-bottom: 0;
+  border-left: 1px solid var(--border-card);
 }
 .modal-body {
   padding: 20px;
+  max-height: 90dvh;
+  border-radius: inherit;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+dialog.drawer .modal-body {
+  max-height: 100dvh;
+  min-height: 100dvh;
 }
 .modal-body > header {
   margin-bottom: 20px;
@@ -235,16 +316,17 @@ dialog.drawer {
   border-radius: var(--radius-input);
   background: var(--bg-surface);
 }
-.search-box input {
+.search-box input,
+.search-box input:focus-visible {
   border: 0;
   background: transparent;
   min-height: 36px;
   padding: 0;
-}
-.search-box input:focus {
   outline: none;
+  box-shadow: none;
 }
 .search-box:focus-within {
+  border-color: var(--focus-ring);
   outline: 2px solid var(--focus-ring);
   outline-offset: 1px;
 }
@@ -280,14 +362,14 @@ dialog.drawer {
   align-items: flex-start;
   gap: 6px;
   padding: 16px;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-card);
   border-radius: var(--radius-card);
-  background: var(--bg-subtle);
+  background: color-mix(in srgb, var(--bg-subtle) 82%, transparent);
   text-align: left;
 }
 .quick-tile:hover {
-  border-color: var(--border-strong);
-  background: var(--bg-surface-raised);
+  border-color: var(--border-hover);
+  background: var(--bg-hover);
 }
 .quick-tile b {
   font-size: 14px;
@@ -304,25 +386,8 @@ dialog.drawer {
   display: inline-grid;
   place-items: center;
   margin-bottom: 4px;
-}
-.tile-blue {
-  background: var(--blue);
-  color: #ffffff;
-}
-.tile-sky {
-  background: var(--sky);
-  color: var(--navy);
-}
-.tile-lime {
-  background: var(--lime);
-  color: var(--navy);
-}
-.tile-navy {
-  background: var(--navy);
-  color: #ffffff;
-}
-.dark .tile-navy {
-  border: 1px solid var(--border-subtle);
+  background: var(--brand-soft);
+  color: var(--brand);
 }
 .drawer-list {
   display: flex;
@@ -361,7 +426,8 @@ dialog.drawer {
   text-align: left;
 }
 .alert-card:hover {
-  border-color: var(--border-strong);
+  border-color: var(--border-hover);
+  background: var(--bg-hover);
 }
 .alert-card-danger {
   border-color: var(--danger);
@@ -409,7 +475,18 @@ dialog.drawer {
   background: var(--bg-subtle);
 }
 @media (max-width: 520px) {
-  .quick-grid,
+  .quick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .quick-tile {
+    padding: 12px;
+    gap: 4px;
+  }
+  .quick-tile-icon {
+    width: 32px;
+    height: 32px;
+  }
   .exchange-exports {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -420,11 +497,13 @@ dialog.drawer {
   transform: translateX(-50%);
   bottom: 32px;
   padding: 12px 16px;
-  background: var(--ink-cover);
-  color: var(--paper);
-  box-shadow: none;
-  border-radius: var(--radius);
+  background: var(--toast-bg);
+  color: var(--toast-ink);
+  border: 1px solid var(--toast-border);
+  box-shadow: var(--shadow-dialog);
+  border-radius: var(--radius-input);
   font-size: 14px;
+  font-weight: 500;
   z-index: 20;
   pointer-events: none;
 }
@@ -453,18 +532,44 @@ dialog.drawer {
 .skeleton {
   display: grid;
   gap: 16px;
-  padding: 4%;
+  padding: 24px var(--pad, 24px);
+  max-width: 1710px;
+  margin: auto;
 }
-.skeleton div {
+.skeleton-row {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr 1fr;
+  gap: 16px;
+}
+.skeleton-block {
   height: 128px;
   background: var(--bg-surface);
-  border: 1px solid var(--line);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-card);
-  animation: pulse var(--ease);
+  box-shadow: var(--shadow-card);
+  padding: 20px;
+  display: grid;
+  align-content: start;
+  gap: 10px;
 }
-@keyframes pulse {
-  to {
-    opacity: 0.45;
+.skeleton-line {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--bg-subtle);
+}
+.skeleton-line.short {
+  width: 38%;
+}
+.skeleton-line.mid {
+  width: 68%;
+}
+.skeleton-line.tall {
+  height: 26px;
+  width: 52%;
+}
+@media (max-width: 760px) {
+  .skeleton-row {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 @keyframes appear {

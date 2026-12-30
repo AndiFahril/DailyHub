@@ -4,16 +4,19 @@
   flex-wrap: wrap;
 }
 .panel {
-  border: 1px solid var(--line);
+  border: 1px solid var(--border-card);
   background: var(--bg-surface);
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-card);
   border-radius: var(--radius-card);
   padding: 20px;
   min-width: 0;
+  transition:
+    border-color var(--ease),
+    box-shadow var(--ease);
 }
 .panel-head {
   min-height: 32px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 .panel-head .select select {
   min-height: 32px;
@@ -26,11 +29,16 @@
 .line,
 .track {
   width: 100%;
-  padding: 12px 0;
+  padding: 12px 8px;
   border-bottom: 1px solid var(--line);
+  border-radius: var(--radius-sm);
   font-size: 14px;
   line-height: 1.45;
   gap: 12px;
+}
+.line:hover,
+.track:hover {
+  background: var(--bg-hover);
 }
 .line:last-child,
 .track:last-child {
@@ -64,27 +72,49 @@
   font-size: 12px;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   font-weight: 500;
   border-radius: var(--radius-pill);
-  padding: 2px 10px;
-  background: var(--tint);
+  padding: 3px 10px;
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+.pill.positive {
+  background: var(--bg-subtle);
+  color: var(--income);
+}
+.pill.danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+.pill.lime {
+  background: var(--gold-soft);
+  color: var(--gold-ink);
+  border: 1px solid var(--gold-border);
+  font-weight: 600;
+}
+.pill.sky {
+  background: var(--sky-soft);
+  color: var(--accent-ink);
 }
 .level0 {
   background: var(--navy);
   color: #ffffff;
 }
 .dark .level0 {
-  background: #ffffff;
-  color: var(--navy);
+  background: #f1f5ff;
+  color: #101c35;
 }
 .level1 {
-  background: var(--lime);
-  color: var(--navy);
+  background: var(--gold-soft);
+  color: var(--gold-ink);
+  border: 1px solid var(--gold-border);
 }
 .level2 {
-  background: var(--gray-blue);
-  color: var(--navy);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
 }
 .task-line {
   min-height: 56px;
@@ -121,7 +151,31 @@ progress::-webkit-progress-value {
   background: currentColor;
   border-radius: var(--radius-pill);
 }
-progress.full {
+progress.warn {
+  color: var(--blue);
+}
+progress.goal-bar {
+  color: var(--gold-ink);
+}
+.dark progress,
+.dark progress.warn {
+  color: #6ea0ff;
+}
+.dark progress.goal-bar {
+  color: var(--gold);
+}
+progress.ok,
+.dark progress.ok {
+  color: var(--success);
+}
+progress.caution {
+  color: var(--gold-ink);
+}
+.dark progress.caution {
+  color: var(--gold);
+}
+progress.full,
+.dark progress.full {
   color: var(--error-bar);
 }
 .skip {
@@ -145,6 +199,14 @@ progress.full {
 .compact .side {
   padding-inline: 12px;
 }
+.compact .brand {
+  margin-left: 0;
+  padding: 20px 0 12px;
+}
+.compact .brand img {
+  width: 44px;
+  height: 44px;
+}
 .compact .nav-item,
 .compact .profile,
 .compact .brand {
@@ -152,6 +214,7 @@ progress.full {
   padding-inline: 0;
 }
 .compact .side > nav span,
+.compact .side .nav-group,
 .compact .brand span,
 .compact .profile > span,
 .compact .profile-caret {
@@ -170,4 +233,7 @@ progress.full {
 .badge-icon svg {
   width: 20px;
   height: 20px;
+}
+.dark .badge-icon svg {
+  color: color-mix(in srgb, currentColor 58%, #ffffff);
 }

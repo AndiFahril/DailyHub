@@ -6,34 +6,56 @@
   flex-direction: column;
   gap: 12px;
 }
+.util-section-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 .util-section h2 {
   font-size: 16px;
   font-weight: 600;
   color: var(--text-primary);
 }
-.util-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
-  gap: 12px;
-}
+.util-grid,
 .util-grid-3 {
+  display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+@container workspace-main (max-width: 1079px) {
+  .util-grid,
+  .util-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container workspace-main (max-width: 719px) {
+  .util-grid,
+  .util-grid-3 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
 }
 .util-card {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   padding: 16px;
   border-radius: var(--radius-card);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-card);
   background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
   color: var(--text-primary);
   text-align: left;
   min-width: 0;
+  transition:
+    border-color var(--ease),
+    background-color var(--ease),
+    box-shadow var(--ease);
 }
 .util-card:hover {
-  border-color: var(--border-strong);
-  background: var(--bg-surface-raised);
+  border-color: var(--border-hover);
+  background: var(--bg-hover);
+  box-shadow: var(--shadow-card-hover);
 }
 .util-card-icon {
   width: 40px;
@@ -42,23 +64,8 @@
   display: inline-grid;
   place-items: center;
   flex: none;
-  background: var(--bg-subtle);
-  color: var(--income);
-}
-.util-card-icon.tone-sky {
-  background: var(--sky);
-  color: var(--navy);
-}
-.util-card-icon.tone-lime {
-  background: var(--lime);
-  color: var(--navy);
-}
-.util-card-icon.tone-navy {
-  background: var(--navy);
-  color: #ffffff;
-}
-.dark .util-card-icon.tone-navy {
-  border: 1px solid var(--border-subtle);
+  background: var(--brand-soft);
+  color: var(--brand);
 }
 .util-card-body {
   display: flex;
@@ -97,12 +104,15 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: 36px 20px;
+  padding: 38px 24px;
   border: 1.5px dashed var(--border-strong);
   border-radius: var(--radius-card);
-  background: var(--bg-surface);
+  background: var(--bg-subtle);
   text-align: center;
   cursor: pointer;
+  transition:
+    border-color var(--ease),
+    background-color var(--ease);
 }
 .util-drop:hover,
 .util-drop.dragging {
@@ -110,12 +120,14 @@
   background: var(--brand-soft);
 }
 .util-drop-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-input);
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-card);
   display: inline-grid;
   place-items: center;
-  background: var(--bg-subtle);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-control);
   color: var(--income);
 }
 .util-drop b {
@@ -249,7 +261,9 @@
 .pw-output code {
   flex: 1;
   min-width: 0;
-  font-family: var(--mono);
+  font-family: var(--ui);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
   font-size: clamp(16px, 2vw, 22px);
   font-weight: 600;
   color: var(--text-primary);

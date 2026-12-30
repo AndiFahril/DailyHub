@@ -57,20 +57,44 @@ export function PageTitle({
 }
 export function Loading() {
   return (
-    <div className="skeleton" role="status" aria-label="Memuat">
-      <div />
-      <div />
-      <div />
+    <div className="skeleton" role="status" aria-label="Memuat halaman">
+      <div className="skeleton-row">
+        <div className="skeleton-block">
+          <span className="skeleton-line short" />
+          <span className="skeleton-line tall" />
+          <span className="skeleton-line mid" />
+        </div>
+        <div className="skeleton-block">
+          <span className="skeleton-line short" />
+          <span className="skeleton-line tall" />
+        </div>
+        <div className="skeleton-block">
+          <span className="skeleton-line short" />
+          <span className="skeleton-line tall" />
+        </div>
+      </div>
+      <div className="skeleton-block">
+        <span className="skeleton-line short" />
+        <span className="skeleton-line mid" />
+      </div>
     </div>
   )
 }
-export function Progress({ value, label }: { value: number; label: string }) {
+export function Progress({
+  value,
+  label,
+  goal = false,
+}: {
+  value: number
+  label: string
+  goal?: boolean
+}) {
   return (
     <progress
       max="100"
       value={Math.min(100, Math.max(0, value))}
       aria-label={label}
-      className={value >= 100 ? 'full' : value >= 80 ? 'warn' : ''}
+      className={goal ? 'goal-bar' : value >= 100 ? 'full' : value >= 80 ? 'warn' : ''}
     />
   )
 }

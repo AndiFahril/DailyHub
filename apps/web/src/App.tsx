@@ -6,14 +6,17 @@ import {
   Bell,
   Plus,
   CalendarDays,
+  HeartPulse,
   LayoutDashboard,
   LockKeyhole,
+  Menu,
   NotebookPen,
   PanelLeft,
   Search,
   Settings as SettingsIcon,
   Wallet,
   Wrench,
+  X,
 } from 'lucide-react'
 import { LedgerContext, db, useUI, open, historyStep, useLedger } from './data/store'
 import { useNotifications } from './data/runtime'
@@ -31,6 +34,7 @@ const Dashboard = lazy(() => import('./features/dashboard')),
   Calendar = lazy(() => import('./features/calendar')),
   Finance = lazy(() => import('./features/finance')),
   Notes = lazy(() => import('./features/notes')),
+  Health = lazy(() => import('./features/health')),
   Utilities = lazy(() => import('./features/utilities')),
   Settings = lazy(() => import('./features/settings'))
 const main = [
@@ -38,37 +42,68 @@ const main = [
   ['/keuangan', Wallet, t.finance],
   ['/kalender', CalendarDays, t.calendar],
   ['/catatan', NotebookPen, t.notes],
-  ['/utilities', Wrench, 'Quick Utilities'],
+  ['/kesehatan', HeartPulse, t.health],
 ] as const
-function Sidebar() {
+const tools = [['/utilities', Wrench, 'Quick Utilities']] as const
+function Sidebar({ mobileOpen, onCloseMobile }: { mobileOpen: boolean; onCloseMobile: () => void }) {
   const link = ([url, I, label]: readonly [string, typeof Wallet, string]) => (
     <NavLink
       key={url}
       to={url}
       end={url === '/'}
       title={label}
+      data-tooltip={label}
+      aria-label={label}
+      onClick={onCloseMobile}
       className={({ isActive }) => 'nav-item ' + (isActive ? 'active' : '')}
     >
-      <I />
+      <I aria-hidden="true" />
       <span>{label}</span>
     </NavLink>
   )
   return (
-    <aside className="side">
-      <Link className="brand" to="/">
-        <img src="/mark.svg" alt="" />
-        <span>DailyHub</span>
-      </Link>
-      <nav aria-label="Menu utama">{main.map(link)}</nav>
-      <div className="grow" />
-      <nav className="side-foot" aria-label="Menu lainnya">
-        {link(['/pengaturan', SettingsIcon, t.settings])}
-      </nav>
-      <AccountMenu placement="up" />
-    </aside>
+    <>
+      {mobileOpen && <div className="side-backdrop" aria-hidden="true" onClick={onCloseMobile} />}
+      <aside className={'side' + (mobileOpen ? ' mobile-open' : '')} aria-label="Navigasi samping">
+        <div className="side-head">
+          <Link className="brand" to="/" aria-label="DailyHub" onClick={onCloseMobile}>
+            <img src="/mark.svg" alt="" width={48} height={48} />
+            <span>DailyHub</span>
+          </Link>
+          <IconButton className="icon side-close" label="Tutup menu navigasi" onClick={onCloseMobile}>
+            <X />
+          </IconButton>
+        </div>
+        <nav aria-label="Menu utama">
+          <span className="nav-group" aria-hidden="true">
+            Utama
+          </span>
+          {main.map(link)}
+          <span className="nav-group" aria-hidden="true">
+            Alat
+          </span>
+          {tools.map(link)}
+        </nav>
+        <div className="grow" />
+        <nav className="side-foot" aria-label="Menu lainnya">
+          {link(['/pengaturan', SettingsIcon, t.settings])}
+        </nav>
+        <AccountMenu placement="up" />
+      </aside>
+    </>
   )
 }
-function Top({ toggle }: { toggle: () => void }) {
+function Top({
+  toggle,
+  collapsed,
+  mobileOpen,
+  openMobile,
+}: {
+  toggle: () => void
+  collapsed: boolean
+  mobileOpen: boolean
+  openMobile: () => void
+}) {
   const { data } = useLedger()
   const pinEnabled = useUI((s) => s.pinEnabled)
   const hasAlerts = useMemo(() => {
@@ -82,33 +117,47 @@ function Top({ toggle }: { toggle: () => void }) {
   return (
     <header className="top between">
       <div className="row">
-        <IconButton className="icon side-toggle" label="Alihkan sidebar" onClick={toggle}>
+        <IconButton
+          className="icon side-toggle"
+          label={collapsed ? 'Perluas sidebar' : 'Ciutkan sidebar'}
+          aria-expanded={!collapsed}
+          onClick={toggle}
+        >
           <PanelLeft />
         </IconButton>
+        <IconButton
+          className="icon mobile-menu-btn"
+          label="Buka menu navigasi"
+          aria-expanded={mobileOpen}
+          onClick={openMobile}
+        >
+          <Menu />
+        </IconButton>
         <span className="top-date">
-          <CalendarDays />
+          <CalendarDays aria-hidden="true" />
           {fmt(new Date(), 'EEEE, d MMMM yyyy')}
         </span>
         <Link className="brand mobile-brand" to="/">
-          <img src="/mark.svg" alt="" />
-          DailyHub
+          <img src="/mark.svg" alt="" width={28} height={28} />
+          <span className="brand-text">DailyHub</span>
         </Link>
       </div>
       <div className="row actions">
         <button
+          type="button"
           className="search"
           aria-label={t.search}
           aria-keyshortcuts="Control+K Meta+K"
           onClick={() => open('search')}
         >
-          <Search />
+          <Search aria-hidden="true" />
           <span className="grow">Cari apa saja...</span>
           <kbd>Ctrl K</kbd>
         </button>
         <Theme quick />
         <IconButton className="icon alerts" label="Pengingat" onClick={() => open('alerts')}>
           <Bell />
-          {hasAlerts && <i />}
+          {hasAlerts && <i aria-hidden="true" />}
         </IconButton>
         {pinEnabled && (
           <IconButton label="Kunci" onClick={() => useUI.setState({ locked: true })}>
@@ -116,7 +165,7 @@ function Top({ toggle }: { toggle: () => void }) {
           </IconButton>
         )}
         <Button className="primary create" aria-label="Tambah" onClick={() => open('quick')}>
-          <Plus />
+          <Plus aria-hidden="true" />
           <span>Tambah</span>
         </Button>
         <AccountMenu placement="down" mobile />
@@ -135,13 +184,31 @@ function Shell() {
       window.removeEventListener('online', status)
     }
   }, [])
-  const [collapse, toggle] = useState(false),
-    { pathname } = useLocation()
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
+  const [collapse, setCollapse] = useState(() => {
+    try {
+      return localStorage.getItem('dailyhub-side-collapsed') === '1'
+    } catch {
+      return false
+    }
+  })
+  const toggle = () =>
+    setCollapse((prev) => {
+      const next = !prev
+      try {
+        localStorage.setItem('dailyhub-side-collapsed', next ? '1' : '0')
+      } catch {
+        /* Penyimpanan lokal opsional */
+      }
+      return next
+    })
+  const { pathname } = useLocation()
   const { prefs } = useLedger()
   useEffect(() => {
     if (prefs.welcome && navigator.onLine) open('tour')
   }, [prefs.welcome])
   useEffect(() => {
+    setMobileNavOpen(false)
     if (!prefs.welcome) open()
     window.scrollTo(0, 0)
     const titles: Record<string, string> = {
@@ -149,12 +216,21 @@ function Shell() {
       '/keuangan': t.finance,
       '/kalender': t.calendar,
       '/catatan': t.notes,
+      '/kesehatan': t.health,
       '/utilities': 'Quick Utilities',
       '/pengaturan': t.settings,
     }
     const base = '/' + pathname.split('/')[1]
     document.title = (titles[base] ?? t.home) + ' · DailyHub'
   }, [pathname, prefs.welcome])
+  useEffect(() => {
+    if (!mobileNavOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileNavOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [mobileNavOpen])
   useEffect(() => {
     function keys(e: KeyboardEvent) {
       if (!(e.metaKey || e.ctrlKey) || useUI.getState().view) return
@@ -183,9 +259,14 @@ function Shell() {
       >
         Ke konten
       </a>
-      <Sidebar />
+      <Sidebar mobileOpen={mobileNavOpen} onCloseMobile={() => setMobileNavOpen(false)} />
       <div className="workspace">
-        <Top toggle={() => toggle(!collapse)} />
+        <Top
+          toggle={toggle}
+          collapsed={collapse}
+          mobileOpen={mobileNavOpen}
+          openMobile={() => setMobileNavOpen(true)}
+        />
         <main id="main" tabIndex={-1}>
           {!online && (
             <p className="warning" role="status">
@@ -199,6 +280,7 @@ function Shell() {
               <Route path="/keuangan/:part?" element={<Finance />} />
               <Route path="/kalender" element={<Calendar />} />
               <Route path="/catatan" element={<Notes />} />
+              <Route path="/kesehatan" element={<Health />} />
               <Route path="/utilities/:tool?" element={<Utilities />} />
               <Route path="/pengaturan" element={<Settings />} />
               <Route path="*" element={<Navigate to="/" />} />
@@ -206,14 +288,6 @@ function Shell() {
           </Suspense>
         </main>
       </div>
-      <nav className="bottom" aria-label="Navigasi seluler">
-        {main.map(([url, I, label]) => (
-          <NavLink key={url} to={url}>
-            <I />
-            {url === '/catatan' ? 'Catatan' : url === '/utilities' ? 'Utilitas' : label}
-          </NavLink>
-        ))}
-      </nav>
       <Suspense fallback={<Loading />}>
         <Dialogs />
       </Suspense>

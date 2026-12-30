@@ -1,0 +1,301 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kompres Gambar — Quick Utilities · DailyHub</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-blue': '#3A4EFB',
+        'on-primary-blue': '#FFFFFF',
+        'sky-blue': '#33A4FA',
+        'on-sky-blue': '#252943',
+        'neon-lime': '#E3FF3B',
+        'on-neon-lime': '#252943',
+        'midnight-navy': '#252943',
+        'on-midnight-navy': '#FFFFFF',
+        'gray-blue': '#DEE0ED',
+        'on-gray-blue': '#252943',
+        'light-background': '#DEE0ED',
+        'light-on-background': '#252943',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#252943',
+        'light-surface-subtle': '#F4F5FA',
+        'light-on-surface-subtle': '#4E5475',
+        'light-border': '#DEE0ED',
+        'light-primary': '#3A4EFB',
+        'light-on-primary': '#FFFFFF',
+        'light-income': '#3A4EFB',
+        'light-expense': '#252943',
+        'light-danger': '#C9363B',
+        'light-on-danger': '#FFFFFF',
+        'dark-background': '#252943',
+        'dark-on-background': '#DEE0ED',
+        'dark-surface': '#2F3454',
+        'dark-on-surface': '#DEE0ED',
+        'dark-surface-subtle': '#373D61',
+        'dark-on-surface-subtle': '#B8BDD6',
+        'dark-border': '#434A70',
+        'dark-primary': '#3A4EFB',
+        'dark-on-primary': '#FFFFFF',
+        'dark-income': '#33A4FA',
+        'dark-expense': '#DEE0ED',
+        'dark-danger': '#FF8A8F',
+        'dark-on-danger': '#252943',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'card-padding': '20px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"IBM Plex Sans"', 'sans-serif'],
+        'headline': ['"IBM Plex Sans"', 'sans-serif'],
+        'title': ['"IBM Plex Sans"', 'sans-serif'],
+        'label': ['"IBM Plex Sans"', 'sans-serif'],
+        'item': ['"IBM Plex Sans"', 'sans-serif'],
+        'body': ['"IBM Plex Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '40px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', fontWeight: '600' }],
+        'display-md': ['24px', { lineHeight: '30px', fontWeight: '600' }],
+        'headline-lg': ['26px', { lineHeight: '31px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'item-md': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
+
+  <div class="min-h-[1024px] flex bg-light-background dark:bg-dark-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="w-64 shrink-0 min-h-[1024px] bg-light-surface dark:bg-dark-surface border-r border-light-border dark:border-dark-border flex flex-col justify-between p-gutter-md transition-colors duration-state-change ease-state-change" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <a href="../dashboard/Dashboard.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-blue">
+          <span class="w-8 h-8 rounded bg-primary-blue text-on-primary-blue flex items-center justify-center shrink-0">
+            <i data-lucide="layers" class="w-4 h-4" aria-hidden="true"></i>
+          </span>
+          <span class="sidebar-label font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">DailyHub</span>
+        </a>
+
+        <nav aria-label="Navigasi utama" class="flex flex-col gap-gutter-xs">
+          <a href="../dashboard/Dashboard.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded border-l-4 border-transparent text-light-on-surface-subtle dark:text-dark-on-surface-subtle hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle hover:text-light-on-surface dark:hover:text-dark-on-surface font-title text-title-md transition-colors duration-state-change ease-state-change">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="sidebar-label" data-design-text-token="title-md">Dashboard</span>
+          </a>
+          <a href="../keuangan/HalamanTransaksi.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded border-l-4 border-transparent text-light-on-surface-subtle dark:text-dark-on-surface-subtle hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle hover:text-light-on-surface dark:hover:text-dark-on-surface font-title text-title-md transition-colors duration-state-change ease-state-change">
+            <i data-lucide="wallet" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="sidebar-label" data-design-text-token="title-md">Keuangan</span>
+          </a>
+          <a href="../kalender/Bulan.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded border-l-4 border-transparent text-light-on-surface-subtle dark:text-dark-on-surface-subtle hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle hover:text-light-on-surface dark:hover:text-dark-on-surface font-title text-title-md transition-colors duration-state-change ease-state-change">
+            <i data-lucide="calendar" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="sidebar-label" data-design-text-token="title-md">Kalender</span>
+          </a>
+          <a href="../catatan/Daftar.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded border-l-4 border-transparent text-light-on-surface-subtle dark:text-dark-on-surface-subtle hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle hover:text-light-on-surface dark:hover:text-dark-on-surface font-title text-title-md transition-colors duration-state-change ease-state-change">
+            <i data-lucide="check-square" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="sidebar-label" data-design-text-token="title-md">Catatan &amp; Tugas</span>
+          </a>
+          <a href="./Utama.html" aria-current="page" class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-sm rounded border-l-4 border-light-primary dark:border-neon-lime bg-light-surface-subtle dark:bg-dark-surface-subtle text-light-primary dark:text-dark-on-surface font-title text-title-md transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <i data-lucide="wrench" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+              <span class="sidebar-label" data-design-text-token="title-md">Quick Utilities</span>
+            </span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-border dark:border-dark-border">
+        <a href="#pengaturan" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-subtle dark:text-dark-on-surface-subtle hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle hover:text-light-on-surface dark:hover:text-dark-on-surface font-title text-title-md transition-colors duration-state-change ease-state-change">
+          <i data-lucide="settings" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span class="sidebar-label" data-design-text-token="title-md">Pengaturan</span>
+        </a>
+
+        <button type="button" class="w-full flex items-center justify-between gap-gutter-sm p-gutter-sm rounded bg-light-surface-subtle dark:bg-dark-surface-subtle text-light-on-surface dark:text-dark-on-surface hover:opacity-90 transition-opacity duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-blue">
+          <span class="flex items-center gap-gutter-sm">
+            <span class="w-8 h-8 rounded-full bg-primary-blue text-on-primary-blue flex items-center justify-center font-label text-label-md shrink-0" data-design-text-token="label-md">NP</span>
+            <span class="sidebar-label flex flex-col items-start">
+              <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Nadia Putri</span>
+              <span class="font-label text-label-sm text-light-on-surface-subtle dark:text-dark-on-surface-subtle" data-design-text-token="label-sm">Akun pribadi</span>
+            </span>
+          </span>
+          <i data-lucide="chevrons-up-down" class="sidebar-label w-4 h-4 text-light-on-surface-subtle dark:text-dark-on-surface-subtle shrink-0" aria-hidden="true"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Topbar -->
+      <header class="bg-light-surface dark:bg-dark-surface border-b border-light-border dark:border-dark-border px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <button id="toggle-sidebar" type="button" aria-label="Alihkan sidebar" class="inline-flex items-center justify-center w-9 h-9 bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface border border-light-border dark:border-dark-border rounded hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-blue">
+            <i data-lucide="panel-left" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+          <span class="font-body text-body-md text-light-on-surface-subtle dark:text-dark-on-surface-subtle tabular-nums" data-design-text-token="body-md">Sabtu, 26 Desember 2026</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" class="inline-flex items-center gap-gutter-md px-gutter-sm py-gutter-xs h-9 bg-light-surface-subtle dark:bg-dark-surface-subtle text-light-on-surface-subtle dark:text-dark-on-surface-subtle border border-light-border dark:border-dark-border rounded hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-blue">
+            <span class="flex items-center gap-gutter-xs">
+              <i data-lucide="search" class="w-4 h-4" aria-hidden="true"></i>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Cari apa saja...</span>
+            </span>
+            <kbd class="px-gutter-xs py-0.5 rounded-sm bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border font-label text-label-sm text-light-on-surface-subtle dark:text-dark-on-surface-subtle" data-design-text-token="label-sm">Ctrl K</kbd>
+          </button>
+
+          <button id="theme-toggle" type="button" aria-label="Ganti tema tampilan" class="inline-flex items-center justify-center w-9 h-9 bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface border border-light-border dark:border-dark-border rounded hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-blue">
+            <i data-lucide="sun" class="w-4 h-4 dark:hidden" aria-hidden="true"></i>
+            <i data-lucide="moon" class="w-4 h-4 hidden dark:block" aria-hidden="true"></i>
+          </button>
+
+          <button type="button" aria-label="Pengingat" class="relative inline-flex items-center justify-center w-9 h-9 bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface border border-light-border dark:border-dark-border rounded hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-blue">
+            <i data-lucide="bell" class="w-4 h-4" aria-hidden="true"></i>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-light-danger dark:bg-dark-danger"></span>
+          </button>
+
+          <button type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md h-9 bg-light-primary text-light-on-primary rounded font-label text-label-md transition-opacity duration-state-change ease-state-change hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-blue">
+            <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="label-md">Tambah</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main id="main" class="p-gutter-lg flex flex-col gap-gutter-md max-w-5xl w-full mx-auto">
+
+        <!-- Breadcrumb + Header -->
+        <div class="flex flex-col gap-gutter-xs">
+          <a href="./Utama.html" class="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-on-surface-subtle hover:text-light-on-background dark:text-dark-on-surface-subtle dark:hover:text-dark-on-background hover:underline w-fit" data-design-text-token="label-md">
+            <i data-lucide="arrow-left" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Quick Utilities</span>
+          </a>
+          <h1 class="font-headline text-headline-lg text-light-on-background dark:text-dark-on-background" data-design-text-token="headline-lg">Kompres Gambar</h1>
+          <p class="font-body text-body-md text-light-on-surface-subtle dark:text-dark-on-surface-subtle" data-design-text-token="body-md">Perkecil ukuran gambar JPG, PNG, atau WebP dengan tetap menjaga ketajaman</p>
+        </div>
+
+        <!-- Upload Area -->
+        <section aria-label="Unggah gambar" class="bg-light-surface dark:bg-dark-surface border-2 border-dashed border-light-border dark:border-dark-border rounded-md p-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <span class="w-12 h-12 rounded bg-sky-blue text-on-sky-blue flex items-center justify-center shrink-0">
+              <i data-lucide="image" class="w-6 h-6" aria-hidden="true"></i>
+            </span>
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-item text-item-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="item-md">Foto_Produk_Utama.png</span>
+              <span class="font-label text-label-sm text-light-on-surface-subtle dark:text-dark-on-surface-subtle tabular-nums" data-design-text-token="label-sm">1920 × 1080 px · PNG</span>
+            </div>
+          </div>
+
+          <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md h-9 bg-light-surface-subtle dark:bg-dark-surface-subtle border border-light-border dark:border-dark-border rounded font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-border/40" data-design-text-token="label-md">
+            <i data-lucide="upload" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Ganti gambar</span>
+          </button>
+        </section>
+
+        <!-- Quality Slider Card -->
+        <section aria-label="Pengaturan kualitas" class="bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-card-padding flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <label for="quality-slider" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Kualitas kompresi</label>
+            <span class="px-gutter-sm py-0.5 rounded-full bg-light-primary/10 text-light-primary dark:bg-sky-blue/20 dark:text-sky-blue font-label text-label-md tabular-nums" data-design-text-token="label-md">75%</span>
+          </div>
+
+          <input id="quality-slider" type="range" min="10" max="100" value="75" class="w-full accent-primary-blue cursor-pointer">
+
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <span class="font-label text-label-sm text-light-on-surface-subtle dark:text-dark-on-surface-subtle" data-design-text-token="label-sm">Ukuran lebih kecil</span>
+            <div class="flex items-center gap-gutter-xs">
+              <button type="button" class="px-gutter-sm h-7 rounded bg-light-surface-subtle dark:bg-dark-surface-subtle border border-light-border dark:border-dark-border font-label text-label-sm text-light-on-surface-subtle dark:text-dark-on-surface-subtle">Rendah (50%)</button>
+              <button type="button" class="px-gutter-sm h-7 rounded bg-light-primary/10 text-light-primary dark:bg-sky-blue/20 dark:text-sky-blue font-label text-label-sm">Seimbang (75%)</button>
+              <button type="button" class="px-gutter-sm h-7 rounded bg-light-surface-subtle dark:bg-dark-surface-subtle border border-light-border dark:border-dark-border font-label text-label-sm text-light-on-surface-subtle dark:text-dark-on-surface-subtle">Tinggi (90%)</button>
+            </div>
+            <span class="font-label text-label-sm text-light-on-surface-subtle dark:text-dark-on-surface-subtle" data-design-text-token="label-sm">Detail maksimal</span>
+          </div>
+        </section>
+
+        <!-- Before & After Size Comparison + Download -->
+        <section aria-label="Perbandingan ukuran" class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <div class="bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-card-padding flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-subtle dark:text-dark-on-surface-subtle" data-design-text-token="label-sm">Ukuran sebelum</span>
+            <span class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="headline-lg">2,48 MB</span>
+            <span class="font-label text-label-sm text-light-on-surface-subtle dark:text-dark-on-surface-subtle" data-design-text-token="label-sm">File asli belum dikompres</span>
+          </div>
+
+          <div class="bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-card-padding flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-sm text-light-on-surface-subtle dark:text-dark-on-surface-subtle" data-design-text-token="label-sm">Ukuran sesudah</span>
+              <span class="px-gutter-sm py-0.5 rounded-full bg-neon-lime text-on-neon-lime font-label text-label-sm tabular-nums" data-design-text-token="label-sm">Hemat 75%</span>
+            </div>
+            <span class="font-headline text-headline-lg text-light-primary dark:text-sky-blue tabular-nums" data-design-text-token="headline-lg">610 KB</span>
+            <span class="font-label text-label-sm text-light-on-surface-subtle dark:text-dark-on-surface-subtle" data-design-text-token="label-sm">Siap diunduh</span>
+          </div>
+        </section>
+
+        <div class="flex justify-end">
+          <button type="button" class="inline-flex items-center gap-gutter-sm px-gutter-lg h-10 bg-light-primary text-light-on-primary rounded font-label text-label-md hover:opacity-90" data-design-text-token="label-md">
+            <i data-lucide="download" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Unduh hasil</span>
+          </button>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+
+      document.getElementById('theme-toggle')?.addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+      });
+
+      const sidebar = document.getElementById('sidebar');
+      document.getElementById('toggle-sidebar')?.addEventListener('click', () => {
+        sidebar.classList.toggle('w-64');
+        sidebar.classList.toggle('w-20');
+        sidebar.querySelectorAll('.sidebar-label').forEach((el) => el.classList.toggle('hidden'));
+      });
+    });
+  </script>
+
+
+</body></html>

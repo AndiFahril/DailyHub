@@ -52,7 +52,7 @@ export function TrackPreview({ r }: { r: Item<'budget' | 'goal'> }) {
           {Math.floor(amount.percent)}% · {rpCompact(amount.paid)}
         </span>
       </div>
-      <Progress label={title} value={amount.percent} />
+      <Progress label={title} value={amount.percent} goal />
     </button>
   )
 }

@@ -257,6 +257,7 @@ export default function Calendar() {
                       key={t.id}
                       type="button"
                       className="task-block-btn"
+                      aria-label={t.name}
                       draggable
                       onDragStart={(e) => e.dataTransfer.setData('text/plain', t.id)}
                       onClick={() => blockTask(t, day(cursor), 540)}

@@ -14,7 +14,8 @@
     html.style.colorScheme = dark ? 'dark' : 'light'
     const bg =
       getComputedStyle(html).getPropertyValue('--bg-app').trim() ||
-      getComputedStyle(html).getPropertyValue('--bg').trim()
+      getComputedStyle(html).getPropertyValue('--bg').trim() ||
+      (dark ? '#080f1e' : '#f5f7fc')
     if (bg) document.querySelector('meta[name="theme-color"]').content = bg
     document.querySelector('link[rel="icon"]').href = dark ? '/mark-dark.svg' : '/mark.svg'
   }
@@ -23,8 +24,11 @@
       apply()
       return
     }
-    if (document.startViewTransition) document.startViewTransition(apply)
-    else {
+    if (document.startViewTransition) {
+      html.classList.add('vt-switching')
+      const vt = document.startViewTransition(apply)
+      vt.finished.finally(() => html.classList.remove('vt-switching'))
+    } else {
       html.classList.add('theme-changing')
       apply()
       setTimeout(() => html.classList.remove('theme-changing'), 180)

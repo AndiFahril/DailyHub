@@ -7,6 +7,7 @@ export const widgets: Record<string, string> = {
   budget: 'Anggaran',
   today: 'Agenda hari ini',
   saving: 'Target tabungan',
+  health: 'Kesehatan hari ini',
   trend: 'Tren 12 bulan',
   heat: 'Aktivitas pengeluaran',
   largest: '5 pengeluaran terbesar',

@@ -144,7 +144,7 @@ export function Track({ r }: { r: Item<'budget' | 'goal' | 'debt'> }) {
           {Math.floor(a.percent)}%
         </span>
       </span>
-      <Progress value={a.percent} label={title || r.name} />
+      <Progress value={a.percent} label={title || r.name} goal={r.kind === 'goal'} />
       <span className="between finance-track-foot">
         <small>
           {rp('used' in a ? a.used : a.paid)} {usedLabel} dari {rp(r.amount)}

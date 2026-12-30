@@ -25,14 +25,16 @@ export const green = 'var(--chart-green)',
   red = 'var(--chart-red)'
 
 const style = {
-  background: 'var(--bg-surface)',
+  background: 'var(--bg-surface-raised)',
   color: 'var(--text-primary)',
   borderRadius: 8,
-  border: '1px solid var(--border-subtle)',
+  border: '1px solid var(--border-hover)',
+  boxShadow: 'var(--overlay)',
   fontFamily: 'var(--ui)',
   fontSize: 12,
+  padding: '8px 10px',
 }
-const tick = { fontFamily: 'var(--ui)', fill: 'var(--text-secondary)', fontSize: 12 }
+const tick = { fontFamily: 'var(--font-ui)', fill: 'var(--text-muted)', fontSize: 12 }
 const amount = (v: unknown) => rp(Number(v))
 const short = (n: number) =>
   n >= 1e9
@@ -138,16 +140,18 @@ export function Flow({ rows, from, to }: { rows: Tx[]; from: string; to: string 
                   name="Pemasukan"
                   dataKey="income"
                   fill={green}
-                  radius={[4, 4, 0, 0]}
-                  maxBarSize={16}
+                  background={{ fill: 'var(--chart-track)', radius: 6 }}
+                  radius={[6, 6, 6, 6]}
+                  maxBarSize={18}
                   isAnimationActive={false}
                 />
                 <Bar
                   name="Pengeluaran"
                   dataKey="expense"
                   fill={red}
-                  radius={[4, 4, 0, 0]}
-                  maxBarSize={16}
+                  background={{ fill: 'var(--chart-track)', radius: 6 }}
+                  radius={[6, 6, 6, 6]}
+                  maxBarSize={18}
                   isAnimationActive={false}
                 />
               </BarChart>
@@ -187,7 +191,7 @@ export function Flow({ rows, from, to }: { rows: Tx[]; from: string; to: string 
                     stroke={i ? red : green}
                     strokeWidth={2}
                     fill={i ? red : green}
-                    fillOpacity={0.12}
+                    fillOpacity={i ? 0.06 : 0.14}
                     dot={points.length === 1}
                     activeDot={{ r: 4, strokeWidth: 2 }}
                     isAnimationActive={false}
@@ -275,17 +279,29 @@ export function Donut({ items }: { items: ReturnType<typeof breakdown> }) {
             </div>
           </div>
           <div className="category-legend">
-            {items.map((x, i) => (
-              <div className="between" key={i} title={rp(x.amount)}>
-                <span>
-                  <i style={{ background: x.fill }} />
-                  {x.name}
-                </span>
-                <b className="numeric">
-                  {detail ? rp(x.amount) : Math.round((100 * x.amount) / total) + '%'}
-                </b>
-              </div>
-            ))}
+            {items.map((x, i) => {
+              const pct = Math.round((100 * x.amount) / total)
+              return (
+                <div className="category-item" key={i} title={rp(x.amount)}>
+                  <div className="between">
+                    <span className="category-name">
+                      <i style={{ background: x.fill }} />
+                      <span>{x.name}</span>
+                    </span>
+                    <span className="category-vals numeric">
+                      <small>{detail ? rp(x.amount) : rpCompact(x.amount)}</small>
+                      <b>{pct}%</b>
+                    </span>
+                  </div>
+                  <div className="category-bar" aria-hidden="true">
+                    <div
+                      className="category-bar-fill"
+                      style={{ width: `${Math.max(4, pct)}%`, background: x.fill }}
+                    />
+                  </div>
+                </div>
+              )
+            })}
           </div>
         </div>
       )}
@@ -314,7 +330,8 @@ export function Trend({ rows, to }: { rows: Tx[]; to: string }) {
             name="Pemasukan"
             dataKey="income"
             fill={green}
-            radius={[4, 4, 0, 0]}
+            background={{ fill: 'var(--chart-track)', radius: 6 }}
+            radius={[6, 6, 6, 6]}
             maxBarSize={16}
             isAnimationActive={false}
           />
@@ -322,7 +339,8 @@ export function Trend({ rows, to }: { rows: Tx[]; to: string }) {
             name="Pengeluaran"
             dataKey="expense"
             fill={red}
-            radius={[4, 4, 0, 0]}
+            background={{ fill: 'var(--chart-track)', radius: 6 }}
+            radius={[6, 6, 6, 6]}
             maxBarSize={16}
             isAnimationActive={false}
           />

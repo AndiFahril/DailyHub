@@ -83,7 +83,7 @@
   .tx-kind .tabs button {
     padding-inline: 2px;
     flex: 1;
-    font-size: clamp(0.69rem, 3vw, 0.83rem);
+    font-size: 12px;
   }
   .tx-stats {
     display: grid;
@@ -95,10 +95,10 @@
     justify-content: space-between;
   }
   .tx-stats strong {
-    font-size: 0.82rem;
+    font-size: 13px;
   }
   .tx-item .amount {
-    font-size: 0.82rem;
+    font-size: 13px;
   }
   .flow-icon {
     width: 26px;

@@ -35,7 +35,7 @@ export function TaskForm({ row: r }: { row?: Task }) {
         priority: get('priority'),
         due: get('due'),
         list,
-        estimate: Number(get('estimate')),
+        estimate: Math.max(0, Math.round(Number(get('estimate')) || 0)),
         seconds: latest?.kind === 'task' ? latest.seconds : 0,
         related: get('related'),
         details: get('details'),

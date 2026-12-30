@@ -1,14 +1,33 @@
 @import './figures.css';
 
 .dashboard {
+  --grid-columns: 12;
   display: grid;
-  grid-template-columns: minmax(0, 64fr) minmax(0, 36fr);
-  gap: var(--gap);
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  gap: 16px;
   align-items: stretch;
 }
 .widget {
   position: relative;
   min-width: 0;
+  grid-column: span 4;
+}
+.w-flow,
+.w-tasks,
+.w-today,
+.w-trend,
+.w-heat {
+  grid-column: span 8;
+}
+.w-categories,
+.w-budget,
+.w-saving,
+.w-largest,
+.w-next,
+.w-bills,
+.w-insight,
+.w-health {
+  grid-column: span 4;
 }
 .widget > .panel {
   height: 100%;
@@ -19,27 +38,45 @@
 .w-full {
   grid-column: 1 / -1;
 }
+.widget:last-child:nth-child(2n + 2):not(.w-summary) {
+  grid-column: 1 / -1;
+}
 .grip {
   position: absolute;
-  top: -8px;
-  left: 14px;
+  top: 4px;
+  left: 4px;
   z-index: 3;
-  background: var(--bg-surface);
-  color: var(--text-secondary);
-  border: 1px solid var(--border-subtle);
-  border-radius: 6px;
-  padding: 3px 6px;
-  opacity: 0;
-  transition: opacity var(--fade);
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid transparent;
+  border-radius: var(--radius-input);
+  opacity: 0.45;
+  transition:
+    opacity var(--fade),
+    color var(--fade),
+    background-color var(--fade);
   cursor: grab;
   touch-action: none;
+}
+.grip svg {
+  width: 16px;
+  height: 16px;
 }
 .widget:hover > .grip,
 .grip:focus-visible {
   opacity: 1;
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+.widget > .panel > .panel-head {
+  padding-left: 32px;
 }
 .dashboard .panel {
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-card);
   border-radius: var(--radius-card);
   background: var(--bg-surface);
 }
@@ -47,7 +84,62 @@
   gap: 12px;
 }
 .dashboard .panel-head h2 {
-  font: 600 16px / 1.3 var(--ui);
+  font: 700 1.125rem / 1.5rem var(--font-ui);
+  letter-spacing: -0.01em;
+}
+@container workspace-main (max-width: 1079px) {
+  .dashboard {
+    --grid-columns: 8;
+    gap: 16px;
+  }
+  .dashboard .panel {
+    padding: 16px;
+  }
+  .widget,
+  .w-flow,
+  .w-tasks,
+  .w-today,
+  .w-trend,
+  .w-heat,
+  .w-categories,
+  .w-budget,
+  .w-saving,
+  .w-largest,
+  .w-next,
+  .w-bills,
+  .w-insight,
+  .w-health {
+    grid-column: span 4;
+  }
+  .w-summary,
+  .w-full {
+    grid-column: 1 / -1;
+  }
+}
+@container workspace-main (max-width: 719px) {
+  .dashboard {
+    --grid-columns: 4;
+    gap: 12px;
+  }
+  .dashboard .panel {
+    padding: 16px;
+  }
+  .widget,
+  .w-flow,
+  .w-tasks,
+  .w-today,
+  .w-trend,
+  .w-heat,
+  .w-categories,
+  .w-budget,
+  .w-saving,
+  .w-largest,
+  .w-next,
+  .w-bills,
+  .w-insight,
+  .w-health {
+    grid-column: 1 / -1;
+  }
 }
 
 /* Arus kas interval tabs */
@@ -109,13 +201,12 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
   flex: 1;
-  justify-content: space-between;
 }
 .donut {
   width: 100%;
-  max-width: 196px;
+  max-width: 184px;
   position: relative;
 }
 .donut-center {
@@ -136,7 +227,8 @@
 .donut-center b {
   font-family: var(--ui);
   font-weight: 600;
-  font-size: 14px;
+  font-size: 15px;
+  letter-spacing: -0.01em;
   color: var(--text-primary);
   white-space: nowrap;
   text-align: center;
@@ -145,23 +237,56 @@
   display: grid;
   gap: 10px;
   width: 100%;
-  max-height: 200px;
+  max-height: 220px;
   overflow: auto;
 }
-.category-legend span {
-  font-size: 14px;
-  color: var(--text-primary);
+.category-item {
+  display: grid;
+  gap: 5px;
 }
-.category-legend b {
-  font-family: var(--ui);
-  font-weight: 500;
-  font-size: 14px;
-  color: var(--text-primary);
-  white-space: nowrap;
-  text-align: right;
-}
-.category-legend .between {
+.category-name {
+  display: flex;
+  align-items: center;
   gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+.category-name > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.category-vals {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  flex: none;
+}
+.category-vals small {
+  font-size: 12px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.category-vals b {
+  font-family: var(--ui);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text-primary);
+  min-width: 34px;
+  text-align: right;
+  white-space: nowrap;
+}
+.category-bar {
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+.category-bar-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
 }
 
 /* Preview rows */
@@ -240,11 +365,19 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
+.health-dash-grid {
+  display: grid;
+  gap: 10px;
+}
+.health-dash-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
 
-@media (max-width: 960px) {
-  .dashboard {
-    grid-template-columns: minmax(0, 1fr);
-  }
+@container workspace-main (max-width: 960px) {
   .donut-layout {
     flex-direction: row;
     align-items: center;
@@ -256,7 +389,7 @@
   }
 }
 
-@media (max-width: 680px) {
+@container workspace-main (max-width: 680px) {
   .two-col-empty {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;

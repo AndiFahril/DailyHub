@@ -23,8 +23,8 @@ export class Ledger {
     return this.repo.commit(viewer, { ...patch, rows }, type, (combined) => {
       try {
         checkLinks(combined)
-      } catch {
-        throw bad('Dompet, kategori atau anggaran tidak konsisten.')
+      } catch (e) {
+        throw bad(e instanceof Error ? e.message : 'Dompet, kategori atau anggaran tidak konsisten.')
       }
     })
   }
