@@ -40,8 +40,11 @@ async function hydrate(account: Viewer, offline = false) {
   selectCache(account.id)
   if (!offline) {
     bind(account, -1)
-    await api('finance/posting', version, {})
-    const result = await api('snapshot', snapshot)
+    let result = await api('snapshot', snapshot)
+    if (result.rows.some((r) => r.kind === 'tx' && r.freq !== 'Tidak')) {
+      const posted = await api('finance/posting', version, {})
+      if (posted.revision > result.revision) result = await api('snapshot', snapshot)
+    }
     await db.transaction('rw', db.rows, db.prefs, async () => {
       await db.rows.clear()
       await db.rows.bulkPut(result.rows)
