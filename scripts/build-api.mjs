@@ -1,6 +1,11 @@
 import { build } from 'esbuild'
 await build({
-  entryPoints: ['apps/api/src/main.ts', 'apps/api/src/db/migrate.ts', 'apps/api/src/demo.ts'],
+  entryPoints: [
+    'apps/api/src/main.ts',
+    'apps/api/src/vercel.ts',
+    'apps/api/src/db/migrate.ts',
+    'apps/api/src/demo.ts',
+  ],
   bundle: true,
   packages: 'external',
   alias: { '@dailyhub/shared': process.cwd() + '/packages/shared/src' },

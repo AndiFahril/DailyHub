@@ -61,8 +61,11 @@ export function loadConfig(input: unknown = process.env) {
   const local = raw?.NODE_ENV === 'development'
   const result = environment.safeParse({
     ...raw,
-    API_PORT: raw?.API_PORT ?? raw?.PORT,
+    HOST: raw?.HOST ?? (raw?.VERCEL ? '0.0.0.0' : undefined),
+    API_PORT: raw?.API_PORT ?? raw?.PORT ?? (raw?.VERCEL ? 3100 : undefined),
     WEB_PORT: raw?.WEB_PORT ?? (local ? undefined : 5173),
+    TRUST_PROXY: raw?.TRUST_PROXY ?? (raw?.VERCEL ? 'true' : undefined),
+    LOG_LEVEL: raw?.LOG_LEVEL ?? (raw?.VERCEL ? 'info' : undefined),
   })
   if (!result.success)
     throw Error(
