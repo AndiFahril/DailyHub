@@ -1,0 +1,48 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17-bookworm
+        env:
+          POSTGRES_PASSWORD: ci_test_only
+          POSTGRES_USER: ledger
+          POSTGRES_DB: ledger_test
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U ledger -d ledger_test" --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm init:local && pnpm generate && pnpm db:migrate
+      - run: pnpm audit:deps
+      - run: pnpm format:check && pnpm lint && pnpm typecheck
+      - run: pnpm coverage
+      - run: pnpm test apps/api/test --maxWorkers=1
+        env:
+          PG_TEST_URL: postgresql://ledger:ci_test_only@127.0.0.1:5432/ledger_test
+      - run: pnpm build
+      - run: pnpm --filter @dailyhub/web exec playwright install --with-deps chromium
+      - run: pnpm e2e
+      - name: Verifikasi stack container
+        run: |
+          rm .env
+          sh deploy/init.sh ledger.example.org admin@example.org
+          docker compose -f deploy/docker-compose.prod.yml config -q
+          docker compose -f deploy/docker-compose.prod.yml up -d --build --wait --wait-timeout 240
+          docker compose -f deploy/docker-compose.prod.yml exec -T backup sh /opt/ledger/backup.sh
+      - if: always()
+        run: |
+          if test -f deploy/.env; then docker compose -f deploy/docker-compose.prod.yml down; fi
+

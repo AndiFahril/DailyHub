@@ -1,4 +1,4 @@
-import { Eye, EyeOff, ArrowDownLeft, ArrowUpRight, CheckCircle2, Circle } from 'lucide-react'
+import { Eye, EyeOff, ArrowDownLeft, ArrowUpRight, CheckCircle2, Circle, Wallet } from 'lucide-react'
 import { type Tx, type Item } from '@dailyhub/shared/domain/schema'
 import { balances, sum, totals } from '@dailyhub/shared/domain/finance'
 import { change } from '@dailyhub/shared/domain/period'
@@ -121,7 +121,10 @@ export function Metrics({
       <div className="figures-grid">
         <article className="metric-card metric-balance">
           <div className="between metric-head">
-            <Link to="/keuangan/wallet">Saldo seluruh dompet</Link>
+            <Link to="/keuangan/wallet" className="row balance-link">
+              <Wallet size={15} className="balance-gold-icon" aria-hidden="true" />
+              <span>Saldo seluruh dompet</span>
+            </Link>
             <IconButton
               label={prefs.private ? 'Tampilkan saldo' : 'Sembunyikan saldo'}
               onClick={() => configure({ private: !prefs.private })}
@@ -161,9 +164,7 @@ export function Metrics({
             {incomeDelta && <span className="metric-delta-badge positive">{incomeDelta}</span>}
           </div>
           <div className="metric-foot">
-            <span>
-              {incomeCount > 0 ? `${incomeCount} transaksi masuk` : 'Belum ada pemasukan'}
-            </span>
+            <span>{incomeCount > 0 ? `${incomeCount} transaksi masuk` : 'Belum ada pemasukan'}</span>
           </div>
         </article>
 

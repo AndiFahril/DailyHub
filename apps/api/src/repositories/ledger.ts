@@ -133,10 +133,21 @@ export class LedgerRepo {
           const checkAll =
             patch.remove.length > 0 ||
             patch.rows.length > 250 ||
-            patch.rows.some((r) => r.kind === 'category' || r.kind === 'wallet')
-          const related = patch.rows.some((r) => r.kind === 'tx' || r.kind === 'budget')
-            ? ['wallet', 'category', 'budget']
-            : []
+            patch.rows.some((r) => r.kind === 'category' || r.kind === 'wallet' || r.kind === 'foods')
+          const related = [
+            ...(patch.rows.some((r) => r.kind === 'tx' || r.kind === 'budget')
+              ? ['wallet', 'category', 'budget']
+              : []),
+            ...(patch.rows.some(
+              (r) =>
+                r.kind === 'foods' ||
+                r.kind === 'food_logs' ||
+                r.kind === 'daily_habits' ||
+                r.kind === 'user_health_profile',
+            )
+              ? ['foods', 'daily_habits', 'user_health_profile']
+              : []),
+          ]
           const OR = checkAll
             ? undefined
             : [{ id: { in: patch.rows.map((r) => r.id) } }, { kind: { in: related } }]
@@ -161,7 +172,18 @@ export class LedgerRepo {
           }
           check([
             ...Array.from(merged.values())
-              .filter((r) => ['wallet', 'category', 'tx', 'budget'].includes(r.kind))
+              .filter((r) =>
+                [
+                  'wallet',
+                  'category',
+                  'tx',
+                  'budget',
+                  'foods',
+                  'food_logs',
+                  'daily_habits',
+                  'user_health_profile',
+                ].includes(r.kind),
+              )
               .map((r) => decode(r.payload)),
             ...patch.rows,
           ])

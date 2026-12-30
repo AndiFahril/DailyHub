@@ -107,7 +107,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: 16px;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-card);
   border-radius: var(--radius-card);
   background: var(--bg-subtle);
   text-align: left;
@@ -117,8 +117,8 @@
     box-shadow var(--ease);
 }
 .wallet-card:hover {
-  border-color: var(--border-strong);
-  background: var(--bg-surface);
+  border-color: var(--border-hover);
+  background: var(--bg-hover);
   box-shadow: var(--shadow-card-hover);
 }
 .wallet-card-head {
@@ -170,7 +170,7 @@
 .finance-track {
   width: 100%;
   margin-inline: 0;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-card);
   border-radius: var(--radius-card);
   background: var(--bg-subtle);
   padding: 16px;
@@ -181,11 +181,11 @@
     box-shadow var(--ease);
 }
 .finance-track:last-child {
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-card);
 }
 .finance-track:hover {
-  border-color: var(--border-strong);
-  background: var(--bg-surface);
+  border-color: var(--border-hover);
+  background: var(--bg-hover);
   box-shadow: var(--shadow-card-hover);
 }
 .finance-track progress {
@@ -226,8 +226,9 @@
   color: var(--navy);
 }
 .pill-warn {
-  background: var(--lime);
-  color: var(--navy);
+  background: var(--gold-soft);
+  color: var(--gold-ink);
+  border: 1px solid var(--gold-border);
 }
 .pill-navy {
   background: var(--navy);
@@ -235,12 +236,12 @@
 }
 .dark .pill-navy {
   background: var(--bg-surface-raised);
-  color: var(--gray-blue);
+  color: var(--text-primary);
   border: 1px solid var(--border-subtle);
 }
 .pill-sky {
-  background: var(--sky);
-  color: var(--navy);
+  background: var(--sky-soft);
+  color: var(--accent-ink);
 }
 
 /* Finance modal tabs full width */

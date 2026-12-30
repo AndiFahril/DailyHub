@@ -1,0 +1,36 @@
+name: Rilis VPS
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Terapkan revisi terpilih di VPS
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.KNOWN_HOSTS }}
+          TARGET: ${{ secrets.DEPLOY_TARGET }}
+        run: |
+          set -eu
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$TARGET" "sh -s -- $GITHUB_SHA" <<'REMOTE'
+          set -eu
+          cd /opt/dailyhub
+          test -z "$(git status --porcelain --untracked-files=no)"
+          docker compose -f deploy/docker-compose.prod.yml exec -T backup sh /opt/ledger/backup.sh
+          git fetch origin main
+          git merge-base --is-ancestor "$1" origin/main
+          git merge --ff-only "$1"
+          test "$(git rev-parse HEAD)" = "$1"
+          docker compose -f deploy/docker-compose.prod.yml up -d --build --wait
+          REMOTE

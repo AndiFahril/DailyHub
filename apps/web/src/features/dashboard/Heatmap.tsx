@@ -33,7 +33,7 @@ export function Heatmap({ rows, to }: { rows: Tx[]; to: string }) {
               key={d}
               style={{
                 background: n
-                  ? 'color-mix(in srgb, var(--chart-green) ' + (25 + (n / max) * 75) + '%, var(--soft))'
+                  ? 'color-mix(in srgb, var(--chart-heat) ' + (25 + (n / max) * 75) + '%, var(--soft))'
                   : 'var(--tint)',
               }}
             />

@@ -34,7 +34,15 @@ import { read, useSubmit } from '../../components/ui/submit'
 import { dueRows } from '@dailyhub/shared/domain/finance'
 import { icons } from './shared'
 type Financial = Item<'tx' | 'category' | 'wallet' | 'debt' | 'goal' | 'budget'>
-export default function FinanceForm({ kind, row }: { kind: Financial['kind']; row?: Financial }) {
+export default function FinanceForm({
+  kind,
+  row,
+  prefill,
+}: {
+  kind: Financial['kind']
+  row?: Financial
+  prefill?: { name?: string; amount?: number; memo?: string }
+}) {
   const [time] = useState(() => wall(new Date(), current()?.zone ?? todayZone))
   const { data } = useLedger(),
     tx = row?.kind === 'tx' ? row : undefined,
@@ -172,7 +180,7 @@ export default function FinanceForm({ kind, row }: { kind: Financial['kind']; ro
           <Input label="Nama" name="name" required maxLength={200} defaultValue={row?.name} />
         )}
         {kind !== 'category' && kind !== 'wallet' && (
-          <Money initial={row && 'amount' in row ? row.amount : undefined} />
+          <Money initial={row && 'amount' in row ? row.amount : prefill?.amount} />
         )}
         {kind === 'tx' && (
           <>
@@ -180,7 +188,7 @@ export default function FinanceForm({ kind, row }: { kind: Financial['kind']; ro
               label="Judul transaksi"
               name="name"
               maxLength={200}
-              defaultValue={tx?.name}
+              defaultValue={tx?.name ?? prefill?.name}
               placeholder="Opsional, mengikuti kategori"
             />
             {type === 'Transfer' ? (

@@ -154,14 +154,10 @@ function Transactions() {
             {txTypes.map((x, i) => {
               if (type && x !== type) return null
               const total = sum(rows.filter((r) => r.type === x))
-              const prefix = total === 0 ? '' : i === 0 ? '−' : i === 1 ? '+' : ''
               return (
                 <div key={x}>
                   <small>{['Total keluar', 'Total masuk', 'Total transfer'][i]}</small>
-                  <strong className={['tx-out', 'tx-in', 'tx-transfer'][i]}>
-                    {prefix}
-                    {rp(total)}
-                  </strong>
+                  <strong className={['tx-out', 'tx-in', 'tx-transfer'][i]}>{rp(total)}</strong>
                 </div>
               )
             })}
@@ -267,9 +263,7 @@ export default function Finance() {
           )}
           <Ordered
             items={[...rows]}
-            className={
-              isTrackSection ? 'finance-tracks' : k === 'wallet' ? 'wallet-grid' : ''
-            }
+            className={isTrackSection ? 'finance-tracks' : k === 'wallet' ? 'wallet-grid' : ''}
           >
             {(x) =>
               x.kind === 'wallet' ? (

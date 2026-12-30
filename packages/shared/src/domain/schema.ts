@@ -10,7 +10,15 @@ export const kinds = [
   'event',
   'task',
   'note',
+  'user_health_profile',
+  'foods',
+  'food_logs',
+  'daily_habits',
+  'weight_logs',
 ] as const
+export const mealTypes = ['Pagi', 'Siang', 'Malam', 'Camilan/Begadang'] as const
+export const activityLevels = ['sedentary', 'light', 'moderate'] as const
+export const genders = ['male', 'female'] as const
 export const frequencies = ['Tidak', 'Harian', 'Mingguan', 'Bulanan', 'Tahunan'] as const
 export const walletTypes = ['Tunai', 'Bank', 'E-wallet', 'Kartu kredit', 'Tabungan'] as const
 export const statuses = ['Todo', 'Doing', 'Done'] as const
@@ -166,6 +174,84 @@ export const schema = z
       details: z.string(),
     }),
     z.object({ ...base, ...organized, kind: z.literal('note'), html: z.string().max(1000000) }),
+    z.object({
+      ...base,
+      kind: z.literal('user_health_profile'),
+      age: z.int().min(10).max(120),
+      gender: z.enum(genders),
+      height_cm: z.number().min(80).max(250),
+      current_weight_kg: z.number().min(20).max(350),
+      target_weight_kg: z.number().min(20).max(350),
+      activity_level: z.enum(activityLevels),
+      daily_calorie_target: z.number().min(500).max(10000),
+      daily_protein_target_g: z.number().min(10).max(500),
+      water_target_ml: z.int().min(500).max(10000).default(2500),
+      glass_size_ml: z.int().min(100).max(1000).default(250),
+      updated_at: z.string(),
+    }),
+    z.object({
+      ...base,
+      kind: z.literal('foods'),
+      serving_unit: title.max(40),
+      serving_size: z.number().positive().max(10000),
+      calories: z.number().min(0).max(10000),
+      protein_g: z.number().min(0).max(500),
+      carbs_g: z.number().min(0).max(1000),
+      fat_g: z.number().min(0).max(500),
+      fiber_g: z.number().min(0).max(500).optional(),
+      estimated_price_idr: z.number().min(0).max(10_000_000).default(0),
+      category: z.string().max(80).default('Umum'),
+      source: z.string().max(120).default('Input pengguna'),
+      tags,
+      is_custom: z.boolean().default(false),
+      is_combo: z.boolean().default(false),
+      components: z
+        .array(z.object({ food_id: title.max(160), portion_multiplier: z.number().positive().max(50) }))
+        .default([]),
+    }),
+    z.object({
+      ...base,
+      kind: z.literal('food_logs'),
+      date,
+      meal_type: z.enum(mealTypes),
+      food_id: z.string().max(160).default(''),
+      portion_multiplier: z.number().positive().max(50),
+      calculated_calories: z.number().min(0).max(20000),
+      calculated_protein_g: z.number().min(0).max(1000),
+      calculated_carbs_g: z.number().min(0).max(2000).nullable().default(null),
+      calculated_fat_g: z.number().min(0).max(1000).nullable().default(null),
+      notes: z.string().max(500).default(''),
+      created_at: z.string(),
+    }),
+    z.object({
+      ...base,
+      kind: z.literal('daily_habits'),
+      date,
+      water_ml: z.int().min(0).max(20000).default(0),
+      sleep_time: z
+        .string()
+        .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+        .or(z.literal(''))
+        .default(''),
+      wake_time: z
+        .string()
+        .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+        .or(z.literal(''))
+        .default(''),
+      sleep_duration_hours: z.number().min(0).max(24).nullable().default(null),
+      caffeine_before_15: z.boolean().default(true),
+      workout_done: z.boolean().default(false),
+      workout_note: z.string().max(200).default(''),
+      steps_count: z.int().min(0).max(200000).default(0),
+    }),
+    z.object({
+      ...base,
+      kind: z.literal('weight_logs'),
+      date,
+      weight_kg: z.number().min(20).max(350),
+      waist_cm: z.number().min(30).max(250).nullable().default(null),
+      notes: z.string().max(500).default(''),
+    }),
   ])
   .superRefine((r, ctx) => {
     function fail(message: string) {
@@ -198,6 +284,11 @@ export type Item<K extends Kind> = Extract<Row, { kind: K }>
 export type Tx = Item<'tx'>
 export type Appointment = Item<'event'>
 export type Task = Item<'task'>
+export type HealthProfile = Item<'user_health_profile'>
+export type Food = Item<'foods'>
+export type FoodLog = Item<'food_logs'>
+export type DailyHabit = Item<'daily_habits'>
+export type WeightLog = Item<'weight_logs'>
 export type Data = { [K in Kind]: Item<K>[] }
 export function group(rows: Row[]): Data {
   return Object.fromEntries(

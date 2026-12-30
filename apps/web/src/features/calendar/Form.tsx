@@ -115,7 +115,7 @@ export default function EventForm({
       end: all ? b.slice(0, 10) + 'T00:00' : b,
       days: fd.getAll('days').map(Number),
       freq: single ? 'Tidak' : freq,
-      interval: Number(get('interval') || 1),
+      interval: Math.max(1, Math.round(Number(get('interval')) || 1)),
       until: get('until'),
       except: csvList(get('except')),
       alerts: fd.getAll('alerts').map(Number),

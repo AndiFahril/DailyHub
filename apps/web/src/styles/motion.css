@@ -1,3 +1,21 @@
+@keyframes lift {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes reveal-mobile {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
 @keyframes enter-drawer {
   from {
     translate: 12px 0;
@@ -42,23 +60,26 @@
   color: var(--btn-primary-ink);
   background: var(--btn-primary-bg);
 }
-:root:not([data-ready]) * {
+:root:not([data-ready]) *,
+.vt-switching *,
+.vt-switching *::before,
+.vt-switching *::after {
   transition: none !important;
 }
 ::view-transition-old(root) {
-  animation: shade-out 200ms var(--curve) both;
+  animation: shade-out 280ms var(--curve-move) both;
 }
 ::view-transition-new(root) {
-  animation: shade-in 200ms var(--curve) both;
+  animation: shade-in 280ms var(--curve-move) both;
 }
 .theme-changing,
 .theme-changing * {
   transition:
-    background-color 200ms var(--curve),
-    color 200ms var(--curve),
-    fill 200ms var(--curve),
-    stroke 200ms var(--curve),
-    border-color 200ms var(--curve) !important;
+    background-color 280ms var(--curve-move),
+    color 280ms var(--curve-move),
+    fill 280ms var(--curve-move),
+    stroke 280ms var(--curve-move),
+    border-color 280ms var(--curve-move) !important;
 }
 :where(input, select, button, textarea) {
   accent-color: var(--accent);
@@ -116,7 +137,8 @@ textarea,
 }
 button:active:not(:disabled, .handle),
 .btn:active:not(:disabled) {
-  scale: 0.985;
+  scale: 0.97;
+  transition-duration: 120ms;
 }
 input[type='checkbox'] {
   accent-color: var(--accent);
@@ -134,33 +156,47 @@ button[disabled] {
   cursor: not-allowed;
 }
 .theme-options .tabs button {
-  font-size: 0.82rem;
+  font-size: 12px;
   padding-inline: 10px;
 }
 main > .page-title,
-.sort-item,
 .panel,
 .toast {
-  animation: reveal var(--fade);
+  animation: reveal 280ms var(--curve-enter);
+}
+.dashboard > .widget:nth-child(1) {
+  animation: reveal 220ms var(--curve-enter) both;
+}
+.dashboard > .widget:nth-child(2) {
+  animation: reveal 220ms var(--curve-enter) 50ms both;
+}
+.dashboard > .widget:nth-child(3) {
+  animation: reveal 220ms var(--curve-enter) 100ms both;
+}
+@media (max-width: 760px) {
+  main > .page-title,
+  .panel {
+    animation: reveal-mobile 280ms var(--curve-enter);
+  }
 }
 .toast {
-  animation: reveal var(--fade);
+  animation: reveal 160ms var(--curve-enter);
 }
 dialog[open] {
-  animation: lift var(--ease);
+  animation: lift 220ms var(--curve-enter);
 }
 dialog[open]::backdrop {
-  animation: reveal var(--ease);
+  animation: shade-in 220ms var(--curve-enter);
 }
 dialog.drawer[open] {
-  animation: enter-drawer var(--ease);
+  animation: enter-drawer 220ms var(--curve-enter);
 }
 dialog[data-closing][open] {
-  animation: shrink var(--fade) forwards;
+  animation: shrink 160ms var(--curve-exit) forwards;
   pointer-events: none;
 }
 dialog.drawer[data-closing][open] {
-  animation: leave-drawer var(--fade) forwards;
+  animation: leave-drawer 160ms var(--curve-exit) forwards;
 }
 progress::-webkit-progress-value {
   transform-origin: left;
@@ -190,7 +226,7 @@ progress::-moz-progress-bar {
 }
 @media (max-width: 550px) {
   .theme-options .tabs button {
-    font-size: 0.76rem;
+    font-size: 12px;
     gap: 4px;
     padding-inline: 6px;
   }
@@ -260,10 +296,10 @@ progress::-moz-progress-bar {
     box-shadow var(--ease),
     translate var(--ease);
 }
-/* Clickable cards lift 1px on hover; static cards stay flat. */
+/* Clickable cards lift 2px on hover; static cards stay flat (DESIGN.md 7.2). */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   :is(.quick-tile, .alert-card, .wallet-card, .util-card, .note-card, .finance-track, .task-card):hover {
-    translate: 0 -1px;
+    translate: 0 -2px;
     box-shadow: var(--shadow-card-hover);
   }
 }

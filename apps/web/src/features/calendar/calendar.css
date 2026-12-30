@@ -171,18 +171,19 @@
   color: var(--text-secondary);
 }
 .date-num.today {
-  background: var(--blue);
+  background: var(--btn-primary-bg);
   color: #ffffff;
   font-weight: 600;
-  box-shadow: 0 2px 6px rgba(58, 78, 251, 0.3);
+  box-shadow: 0 2px 6px rgba(54, 112, 255, 0.3);
 }
 .date-today-tag {
   font-size: 12px;
   font-weight: 600;
   padding: 1px 6px;
   border-radius: var(--radius-pill);
-  background: var(--marker);
-  color: var(--marker-ink);
+  background: var(--gold-soft);
+  color: var(--gold-ink);
+  border: 1px solid var(--gold-border);
   white-space: nowrap;
 }
 .chip {
@@ -349,7 +350,7 @@
   pointer-events: none;
   background: var(--brand-soft);
   border: 1px dashed var(--brand);
-  color: var(--income);
+  color: var(--accent-ink);
   font-size: 12px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;

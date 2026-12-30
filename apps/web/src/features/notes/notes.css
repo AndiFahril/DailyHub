@@ -44,12 +44,13 @@
   white-space: nowrap;
 }
 .task-status-doing {
-  background: var(--sky);
-  color: var(--navy);
+  background: var(--sky-soft);
+  color: var(--accent-ink);
 }
 .task-status-done {
-  background: var(--lime);
-  color: var(--navy);
+  background: var(--gold-soft);
+  color: var(--gold-ink);
+  border: 1px solid var(--gold-border);
 }
 
 /* Kanban & Eisenhower */
@@ -64,7 +65,18 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .note-grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@container workspace-main (max-width: 1079px) {
+  .note-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container workspace-main (max-width: 719px) {
+  .note-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
 }
 .lane {
   padding: 14px;
@@ -101,7 +113,7 @@
 .task-card {
   background: var(--bg-surface);
   padding: 13px 14px;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-card);
   border-radius: var(--radius-input);
   box-shadow: var(--shadow-card);
   margin-top: 8px;
@@ -111,7 +123,7 @@
     box-shadow var(--ease);
 }
 .task-card:hover {
-  border-color: var(--border-strong);
+  border-color: var(--border-hover);
   box-shadow: var(--shadow-card-hover);
 }
 .task-card-top {
@@ -137,7 +149,7 @@
   height: 100%;
   padding: 18px 20px;
   background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-card);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
   transition:
@@ -145,14 +157,17 @@
     box-shadow var(--ease);
 }
 .note-card:hover {
-  border-color: var(--border-strong);
+  border-color: var(--border-hover);
   box-shadow: var(--shadow-card-hover);
 }
 .note-card.is-pinned {
-  border-color: color-mix(in srgb, var(--brand) 38%, var(--border-subtle));
+  border-color: var(--gold-border);
 }
 .note-card.is-pinned h3 svg {
-  color: var(--brand);
+  color: var(--gold-ink);
+}
+.dark .note-card.is-pinned h3 svg {
+  color: var(--gold);
 }
 .note-card-meta {
   display: flex;
@@ -317,6 +332,10 @@
 .focus-display progress {
   max-width: 280px;
   height: 8px;
+  color: var(--gold-ink);
+}
+.dark .focus-display progress {
+  color: var(--gold);
 }
 .focus-presets {
   display: flex;

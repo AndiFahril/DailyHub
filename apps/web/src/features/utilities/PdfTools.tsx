@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { PDFDocument } from 'pdf-lib'
 import * as pdfjs from 'pdfjs-dist'
 import workerSrc from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
@@ -372,6 +372,13 @@ export function ImageToPdfTool() {
   const [images, setImages] = useState<{ id: string; file: File; url: string }[]>([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const urlsRef = useRef<string[]>([])
+  urlsRef.current = images.map((item) => item.url)
+  useEffect(() => {
+    return () => {
+      for (const url of urlsRef.current) URL.revokeObjectURL(url)
+    }
+  }, [])
 
   function add(list: FileList | null) {
     if (!list?.length) return
@@ -454,7 +461,7 @@ export function ImageToPdfTool() {
           <div className="img-preview-grid">
             {images.map((item, i) => (
               <div className="img-preview-card" key={item.id}>
-                <img src={item.url} alt={item.file.name} />
+                <img src={item.url} alt={item.file.name} width={180} height={150} />
                 <div className="between">
                   <small>
                     {i + 1}. {item.file.name}
@@ -558,7 +565,7 @@ export function PdfToImageTool() {
           <div className="img-preview-grid">
             {pages.map((p) => (
               <div className="img-preview-card" key={p.page}>
-                <img src={p.url} alt={`Halaman ${p.page}`} />
+                <img src={p.url} alt={`Halaman ${p.page}`} width={180} height={150} />
                 <div className="between">
                   <small>Halaman {p.page}</small>
                   <Button onClick={() => downloadDataUrl(p.url, `${fileName}_hal${p.page}.${ext}`)}>

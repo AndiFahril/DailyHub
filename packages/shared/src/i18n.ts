@@ -9,6 +9,7 @@ export const messages = {
     finance: 'Keuangan',
     calendar: 'Kalender',
     notes: 'Catatan & Tugas',
+    health: 'Kesehatan',
     settings: 'Pengaturan',
     add: 'Tambah',
     save: 'Simpan',
@@ -25,6 +26,11 @@ export const messages = {
     event: 'Kegiatan',
     task: 'Tugas',
     note: 'Catatan',
+    user_health_profile: 'Profil Kesehatan',
+    foods: 'Katalog Makanan',
+    food_logs: 'Catatan Makan',
+    daily_habits: 'Kebiasaan Harian',
+    weight_logs: 'Berat Badan',
   },
 }
 export const t = messages.id

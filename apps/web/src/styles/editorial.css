@@ -33,14 +33,9 @@
   line-height: 1.12;
 }
 .cover p {
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(255, 255, 255, 0.82);
   margin-top: 12px;
   font-size: 16px;
-}
-.etch {
-  width: min(100%, 42vh);
-  align-self: center;
-  color: var(--paper);
 }
 .entry form {
   width: min(410px, 90%);
@@ -55,29 +50,20 @@
 .entry h2 {
   font: 600 24px / 1.2 var(--ui);
   letter-spacing: -0.02em;
-  margin: 2px 0 6px;
+  margin: 0 0 4px;
 }
 .entry input,
 .entry .btn {
   min-height: 44px;
 }
-.eyebrow {
-  font: 500 12px var(--ui);
-  color: var(--accent);
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
 .entry .text-link,
 .undo {
-  color: var(--accent);
+  color: var(--accent-ink);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 .toast {
   pointer-events: auto;
-  background: var(--ink-cover);
-  color: var(--paper);
   max-width: min(90vw, 520px);
   width: max-content;
 }
@@ -139,9 +125,6 @@ details > summary {
   }
   .entry .cover div:last-child {
     display: none;
-  }
-  .etch {
-    width: 72px;
   }
   .entry form {
     margin-block: 24px;
@@ -205,9 +188,6 @@ summary:focus-visible {
   }
   .entry .cover {
     padding: 20px;
-  }
-  .entry .etch {
-    width: 54px;
   }
   .balance strong {
     font-size: clamp(26px, 9vw, 36px);

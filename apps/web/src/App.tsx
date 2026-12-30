@@ -6,6 +6,7 @@ import {
   Bell,
   Plus,
   CalendarDays,
+  HeartPulse,
   LayoutDashboard,
   LockKeyhole,
   NotebookPen,
@@ -31,6 +32,7 @@ const Dashboard = lazy(() => import('./features/dashboard')),
   Calendar = lazy(() => import('./features/calendar')),
   Finance = lazy(() => import('./features/finance')),
   Notes = lazy(() => import('./features/notes')),
+  Health = lazy(() => import('./features/health')),
   Utilities = lazy(() => import('./features/utilities')),
   Settings = lazy(() => import('./features/settings'))
 const main = [
@@ -38,9 +40,9 @@ const main = [
   ['/keuangan', Wallet, t.finance],
   ['/kalender', CalendarDays, t.calendar],
   ['/catatan', NotebookPen, t.notes],
+  ['/kesehatan', HeartPulse, t.health],
 ] as const
 const tools = [['/utilities', Wrench, 'Quick Utilities']] as const
-const allNav = [...main, ...tools] as const
 function Sidebar() {
   const link = ([url, I, label]: readonly [string, typeof Wallet, string]) => (
     <NavLink
@@ -48,6 +50,7 @@ function Sidebar() {
       to={url}
       end={url === '/'}
       title={label}
+      data-tooltip={label}
       aria-label={label}
       className={({ isActive }) => 'nav-item ' + (isActive ? 'active' : '')}
     >
@@ -57,8 +60,8 @@ function Sidebar() {
   )
   return (
     <aside className="side">
-      <Link className="brand" to="/">
-        <img src="/mark.svg" alt="" width={30} height={30} />
+      <Link className="brand" to="/" aria-label="DailyHub">
+        <img src="/mark.svg" alt="" width={48} height={48} />
         <span>DailyHub</span>
       </Link>
       <nav aria-label="Menu utama">
@@ -152,8 +155,24 @@ function Shell() {
       window.removeEventListener('online', status)
     }
   }, [])
-  const [collapse, toggle] = useState(false),
-    { pathname } = useLocation()
+  const [collapse, setCollapse] = useState(() => {
+    try {
+      return localStorage.getItem('dailyhub-side-collapsed') === '1'
+    } catch {
+      return false
+    }
+  })
+  const toggle = () =>
+    setCollapse((prev) => {
+      const next = !prev
+      try {
+        localStorage.setItem('dailyhub-side-collapsed', next ? '1' : '0')
+      } catch {
+        /* Penyimpanan lokal opsional */
+      }
+      return next
+    })
+  const { pathname } = useLocation()
   const { prefs } = useLedger()
   useEffect(() => {
     if (prefs.welcome && navigator.onLine) open('tour')
@@ -166,6 +185,7 @@ function Shell() {
       '/keuangan': t.finance,
       '/kalender': t.calendar,
       '/catatan': t.notes,
+      '/kesehatan': t.health,
       '/utilities': 'Quick Utilities',
       '/pengaturan': t.settings,
     }
@@ -202,7 +222,7 @@ function Shell() {
       </a>
       <Sidebar />
       <div className="workspace">
-        <Top toggle={() => toggle(!collapse)} collapsed={collapse} />
+        <Top toggle={toggle} collapsed={collapse} />
         <main id="main" tabIndex={-1}>
           {!online && (
             <p className="warning" role="status">
@@ -216,6 +236,7 @@ function Shell() {
               <Route path="/keuangan/:part?" element={<Finance />} />
               <Route path="/kalender" element={<Calendar />} />
               <Route path="/catatan" element={<Notes />} />
+              <Route path="/kesehatan" element={<Health />} />
               <Route path="/utilities/:tool?" element={<Utilities />} />
               <Route path="/pengaturan" element={<Settings />} />
               <Route path="*" element={<Navigate to="/" />} />
@@ -224,10 +245,10 @@ function Shell() {
         </main>
       </div>
       <nav className="bottom" aria-label="Navigasi seluler">
-        {allNav.map(([url, I, label]) => (
+        {main.map(([url, I, label]) => (
           <NavLink key={url} to={url} end={url === '/'}>
             <I aria-hidden="true" />
-            <span>{url === '/catatan' ? 'Catatan' : url === '/utilities' ? 'Utilitas' : label}</span>
+            <span>{url === '/catatan' ? 'Catatan' : label}</span>
           </NavLink>
         ))}
       </nav>

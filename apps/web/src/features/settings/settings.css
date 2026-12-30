@@ -22,8 +22,8 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--blue);
-  color: #ffffff;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-ink);
   font-weight: 600;
   font-size: 14px;
   display: inline-grid;
@@ -60,7 +60,7 @@
   transition: border-color var(--ease);
 }
 .settings-details:hover {
-  border-color: var(--border-strong);
+  border-color: var(--border-hover);
 }
 .settings-details > summary {
   font-size: 14px;
@@ -74,8 +74,9 @@
   border-bottom: 1px solid var(--border-subtle);
 }
 .settings-status-active {
-  background: var(--lime);
-  color: var(--navy);
+  background: var(--gold-soft);
+  color: var(--gold-ink);
+  border: 1px solid var(--gold-border);
   font-weight: 600;
 }
 .settings-actions {

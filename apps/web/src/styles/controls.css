@@ -23,8 +23,8 @@
 }
 .combo-box:focus-within {
   border-color: var(--focus-ring);
-  box-shadow: 0 0 0 3px var(--brand-soft);
-  outline: none;
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
 }
 .combo-box > svg,
 .combo-option > svg {
@@ -44,10 +44,10 @@
 }
 .combo-box > button:hover {
   background: var(--soft);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 .combo-box:hover {
-  border-color: color-mix(in srgb, var(--brand) 45%, var(--border-strong));
+  border-color: var(--border-hover);
 }
 .combo-box input:not([type='checkbox']),
 .combo-box input:not([type='checkbox']):focus-visible {
@@ -80,7 +80,7 @@
   overflow: hidden;
 }
 .choice-chip {
-  color: var(--accent);
+  color: var(--accent-ink);
   font-weight: 600;
   font-size: 0.875rem;
 }
@@ -94,9 +94,9 @@
   z-index: 180;
   overscroll-behavior: contain;
   overflow-y: auto;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border-hover);
   border-radius: var(--radius-input);
-  background: var(--bg-surface);
+  background: var(--bg-surface-raised);
   box-shadow: var(--shadow-dialog);
   padding: 4px;
   animation: reveal var(--fade);
@@ -119,8 +119,8 @@
 }
 .combo-option[data-active='true'] {
   background: var(--soft);
-  color: var(--accent);
-  box-shadow: inset 3px 0 var(--accent);
+  color: var(--accent-ink);
+  box-shadow: inset 3px 0 var(--accent-ink);
 }
 .combo-option:hover {
   background: var(--tint);
@@ -132,7 +132,7 @@
 }
 @container (max-width:330px) {
   .combo-option small {
-    font-size: 0.65rem;
+    font-size: 12px;
   }
 }
 .extras-bar {
@@ -158,13 +158,13 @@
 .extras-bar button:hover,
 .extras-bar button[aria-expanded='true'] {
   background: var(--soft);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 .extras-bar button[data-used]::after {
   content: '';
   width: 6px;
   height: 6px;
-  background: var(--accent);
+  background: var(--accent-ink);
   border-radius: 100%;
   position: absolute;
   right: 3px;
@@ -173,7 +173,7 @@
 .extras-bar .expand-all {
   margin-left: auto;
   font-weight: 500;
-  color: var(--accent);
+  color: var(--accent-ink);
   font-size: 14px;
 }
 .extras-bar svg {
@@ -181,11 +181,12 @@
 }
 .extras-bar button[data-hint]:is(:focus-visible, :hover)::before {
   content: attr(data-hint);
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--toast-bg);
+  color: var(--toast-ink);
+  border: 1px solid var(--toast-border);
   bottom: 110%;
   padding: 5px 9px;
-  font-size: 0.78rem;
+  font-size: 12px;
   border-radius: 4px;
   position: absolute;
   white-space: nowrap;
@@ -298,7 +299,7 @@
     gap: 4px;
   }
   .combo-option small {
-    font-size: 0.67rem;
+    font-size: 12px;
   }
   .extras-bar {
     gap: 1px;

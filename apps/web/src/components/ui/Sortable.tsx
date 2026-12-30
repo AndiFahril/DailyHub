@@ -11,6 +11,7 @@ import {
   useSensors,
   useDroppable,
   type CollisionDetection,
+  type KeyboardCoordinateGetter,
 } from '@dnd-kit/core'
 import {
   useSortable,
@@ -39,11 +40,22 @@ const collision: CollisionDetection = (args) => {
 }
 const help =
   'Tekan spasi untuk mengambil. Gunakan panah untuk memindahkan, spasi untuk meletakkan atau Escape untuk membatalkan.'
+const gridKeyboardCoordinates: KeyboardCoordinateGetter = (event, args) => {
+  const direct = sortableKeyboardCoordinates(event, args)
+  if (direct) return direct
+  const fallback =
+    event.code === 'ArrowDown' ? 'ArrowRight' : event.code === 'ArrowUp' ? 'ArrowLeft' : ''
+  if (!fallback) return undefined
+  return sortableKeyboardCoordinates(
+    new KeyboardEvent(event.type, { code: fallback, key: fallback }),
+    args,
+  )
+}
 export function SortArea({ children, onMove }: { children: ReactNode; onMove: (t: Target) => void }) {
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 7 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+    useSensor(KeyboardSensor, { coordinateGetter: gridKeyboardCoordinates }),
   )
   const [title, set] = useState('')
   return (

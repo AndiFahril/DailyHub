@@ -1,0 +1,311 @@
+<!DOCTYPE html><html lang="id" class><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tambah Transaksi (Transfer) · Keuangan · DailyHub</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-blue': '#3A4EFB',
+        'on-primary-blue': '#FFFFFF',
+        'sky-blue': '#33A4FA',
+        'on-sky-blue': '#252943',
+        'neon-lime': '#E3FF3B',
+        'on-neon-lime': '#252943',
+        'midnight-navy': '#252943',
+        'on-midnight-navy': '#FFFFFF',
+        'gray-blue': '#DEE0ED',
+        'on-gray-blue': '#252943',
+        'light-background': '#DEE0ED',
+        'light-on-background': '#252943',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#252943',
+        'light-surface-subtle': '#F4F5FA',
+        'light-on-surface-subtle': '#4E5475',
+        'light-border': '#DEE0ED',
+        'light-primary': '#3A4EFB',
+        'light-on-primary': '#FFFFFF',
+        'light-income': '#3A4EFB',
+        'light-expense': '#252943',
+        'light-danger': '#C9363B',
+        'light-on-danger': '#FFFFFF',
+        'dark-background': '#252943',
+        'dark-on-background': '#DEE0ED',
+        'dark-surface': '#2F3454',
+        'dark-on-surface': '#DEE0ED',
+        'dark-surface-subtle': '#373D61',
+        'dark-on-surface-subtle': '#B8BDD6',
+        'dark-border': '#434A70',
+        'dark-primary': '#3A4EFB',
+        'dark-on-primary': '#FFFFFF',
+        'dark-income': '#33A4FA',
+        'dark-expense': '#DEE0ED',
+        'dark-danger': '#FF8A8F',
+        'dark-on-danger': '#252943',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'card-padding': '20px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"IBM Plex Sans"', 'sans-serif'],
+        'headline': ['"IBM Plex Sans"', 'sans-serif'],
+        'title': ['"IBM Plex Sans"', 'sans-serif'],
+        'label': ['"IBM Plex Sans"', 'sans-serif'],
+        'item': ['"IBM Plex Sans"', 'sans-serif'],
+        'body': ['"IBM Plex Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '40px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', fontWeight: '600' }],
+        'display-md': ['24px', { lineHeight: '30px', fontWeight: '600' }],
+        'headline-lg': ['26px', { lineHeight: '31px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'item-md': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
+
+  <!-- Background App Shell (Transaksi) -->
+  <div class="min-h-[1024px] flex bg-light-background dark:bg-dark-background" aria-hidden="true" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="w-64 shrink-0 min-h-[1024px] bg-light-surface dark:bg-dark-surface border-r border-light-border dark:border-dark-border flex flex-col justify-between p-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <div class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded">
+          <span class="w-8 h-8 rounded bg-primary-blue text-on-primary-blue flex items-center justify-center shrink-0">
+            <i data-lucide="layers" class="w-4 h-4"></i>
+          </span>
+          <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">DailyHub</span>
+        </div>
+        <nav class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded border-l-4 border-transparent text-light-on-surface-subtle dark:text-dark-on-surface-subtle font-title text-title-md">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+            <span data-design-text-token="title-md">Dashboard</span>
+          </div>
+          <div class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded border-l-4 border-light-primary dark:border-neon-lime bg-light-surface-subtle dark:bg-dark-surface-subtle text-light-primary dark:text-dark-on-surface font-title text-title-md">
+            <i data-lucide="wallet" class="w-4 h-4 shrink-0"></i>
+            <span data-design-text-token="title-md">Keuangan</span>
+          </div>
+          <div class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded border-l-4 border-transparent text-light-on-surface-subtle dark:text-dark-on-surface-subtle font-title text-title-md">
+            <i data-lucide="calendar" class="w-4 h-4 shrink-0"></i>
+            <span data-design-text-token="title-md">Kalender</span>
+          </div>
+          <div class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded border-l-4 border-transparent text-light-on-surface-subtle dark:text-dark-on-surface-subtle font-title text-title-md">
+            <i data-lucide="check-square" class="w-4 h-4 shrink-0"></i>
+            <span data-design-text-token="title-md">Catatan &amp; Tugas</span>
+          </div>
+          <div class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded border-l-4 border-transparent text-light-on-surface-subtle dark:text-dark-on-surface-subtle font-title text-title-md">
+            <i data-lucide="wrench" class="w-4 h-4 shrink-0"></i>
+            <span data-design-text-token="title-md">Quick Utilities</span>
+          </div>
+        </nav>
+      </div>
+      <div class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-border dark:border-dark-border">
+        <div class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-subtle dark:text-dark-on-surface-subtle font-title text-title-md">
+          <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
+          <span data-design-text-token="title-md">Pengaturan</span>
+        </div>
+        <div class="w-full flex items-center justify-between gap-gutter-sm p-gutter-sm rounded bg-light-surface-subtle dark:bg-dark-surface-subtle text-light-on-surface dark:text-dark-on-surface">
+          <span class="flex items-center gap-gutter-sm">
+            <span class="w-8 h-8 rounded-full bg-primary-blue text-on-primary-blue flex items-center justify-center font-label text-label-md shrink-0">NP</span>
+            <span class="flex flex-col items-start">
+              <span class="font-label text-label-md">Nadia Putri</span>
+              <span class="font-label text-label-sm text-light-on-surface-subtle dark:text-dark-on-surface-subtle">Akun pribadi</span>
+            </span>
+          </span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="bg-light-surface dark:bg-dark-surface border-b border-light-border dark:border-dark-border px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <span class="inline-flex items-center justify-center w-9 h-9 bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded">
+            <i data-lucide="panel-left" class="w-4 h-4"></i>
+          </span>
+          <span class="font-body text-body-md text-light-on-surface-subtle dark:text-dark-on-surface-subtle tabular-nums">Sabtu, 26 Desember 2026</span>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <span class="inline-flex items-center gap-gutter-md px-gutter-sm h-9 bg-light-surface-subtle dark:bg-dark-surface-subtle border border-light-border dark:border-dark-border rounded font-body text-body-md text-light-on-surface-subtle">Cari apa saja...</span>
+          <span class="inline-flex items-center gap-gutter-sm px-gutter-md h-9 bg-light-primary text-light-on-primary rounded font-label text-label-md">Tambah</span>
+        </div>
+      </header>
+
+      <main class="p-gutter-lg flex flex-col gap-gutter-md max-w-7xl w-full mx-auto">
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="font-headline text-headline-lg text-light-on-background dark:text-dark-on-background">Keuangan</h1>
+            <p class="font-body text-body-md text-light-on-surface-subtle tabular-nums">Total saldo · Rp4.250.000</p>
+          </div>
+          <span class="inline-flex items-center gap-gutter-sm px-gutter-md h-9 bg-light-primary text-light-on-primary rounded font-label text-label-md">Tambah transaksi</span>
+        </div>
+        <div class="bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-card-padding h-96"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Blurred Modal Backdrop -->
+  <div class="fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-midnight-navy/40 backdrop-blur-md">
+    <div role="dialog" aria-modal="true" aria-labelledby="modal-title" class="w-full max-w-lg max-h-[921px] overflow-y-auto bg-light-surface/95 dark:bg-dark-surface/95 backdrop-blur-md border border-light-border dark:border-dark-border rounded-md p-card-padding flex flex-col gap-gutter-md" data-stitch-vh="max-h-[921px]===max-h-[90vh]">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <h2 id="modal-title" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Tambah transaksi</h2>
+        <a href="./Transaksi.html" aria-label="Tutup dialog" class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-surface-subtle dark:bg-dark-surface-subtle text-light-on-surface dark:text-dark-on-surface hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-blue">
+          <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+        </a>
+      </div>
+
+      <!-- Transaction Type Tabs -->
+      <nav aria-label="Jenis transaksi" class="grid grid-cols-3 gap-gutter-xs p-gutter-xs bg-light-surface-subtle dark:bg-dark-surface-subtle border border-light-border dark:border-dark-border rounded">
+        <a href="./ModalTransaksiPengeluaran.html" class="text-center py-gutter-xs px-gutter-sm rounded-sm text-light-on-surface-subtle dark:text-dark-on-surface-subtle hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md" data-design-text-token="label-md">Pengeluaran</a>
+        <a href="./ModalTransaksiPemasukan.html" class="text-center py-gutter-xs px-gutter-sm rounded-sm text-light-on-surface-subtle dark:text-dark-on-surface-subtle hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md" data-design-text-token="label-md">Pemasukan</a>
+        <a href="./ModalTransaksiTransfer.html" aria-current="page" class="text-center py-gutter-xs px-gutter-sm rounded-sm bg-light-primary text-light-on-primary font-label text-label-md" data-design-text-token="label-md">Transfer</a>
+      </nav>
+
+      <!-- Form -->
+      <form class="flex flex-col gap-gutter-md" onsubmit="return false;">
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="tx-nominal" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Nominal (Rp)</label>
+          <input id="tx-nominal" type="number" value="500000" class="w-full h-10 px-gutter-sm rounded border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface-subtle text-light-on-surface dark:text-dark-on-surface font-item text-item-md tabular-nums focus:ring-2 focus:ring-primary-blue focus:border-primary-blue">
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="tx-judul" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Judul transaksi</label>
+          <input id="tx-judul" type="text" value="Setoran rutin dana darurat" placeholder="Contoh: Pindah saldo" class="w-full h-10 px-gutter-sm rounded border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface-subtle text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:ring-2 focus:ring-primary-blue focus:border-primary-blue">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="tx-dompet" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Dompet</label>
+            <select id="tx-dompet" class="w-full h-10 px-gutter-sm rounded border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface-subtle text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:ring-2 focus:ring-primary-blue focus:border-primary-blue">
+              <option selected>BCA Utama</option>
+              <option>GoPay</option>
+              <option>Tunai</option>
+              <option>OVO</option>
+            </select>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="tx-dompet-tujuan" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Dompet tujuan</label>
+            <select id="tx-dompet-tujuan" class="w-full h-10 px-gutter-sm rounded border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface-subtle text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:ring-2 focus:ring-primary-blue focus:border-primary-blue">
+              <option selected>Tabungan Darurat</option>
+              <option>GoPay</option>
+              <option>OVO</option>
+              <option>Tunai</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="tx-tanggal" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Tanggal</label>
+          <input id="tx-tanggal" type="date" value="2026-12-26" class="w-full h-10 px-gutter-sm rounded border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface-subtle text-light-on-surface dark:text-dark-on-surface font-body text-body-md tabular-nums focus:ring-2 focus:ring-primary-blue focus:border-primary-blue">
+        </div>
+
+        <!-- Collapsible Rincian tambahan -->
+        <details open class="rounded border border-light-border dark:border-dark-border bg-light-surface-subtle dark:bg-dark-surface-subtle p-gutter-md">
+          <summary class="cursor-pointer font-label text-label-md text-light-on-surface dark:text-dark-on-surface flex items-center justify-between list-none">
+            <span data-design-text-token="label-md">Rincian tambahan</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-light-on-surface-subtle dark:text-dark-on-surface-subtle" aria-hidden="true"></i>
+          </summary>
+
+          <div class="mt-gutter-md flex flex-col gap-gutter-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="tx-jam" class="font-label text-label-sm text-light-on-surface-subtle dark:text-dark-on-surface-subtle" data-design-text-token="label-sm">Jam transaksi</label>
+                <input id="tx-jam" type="time" value="09:00" class="w-full h-9 px-gutter-sm rounded border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body text-body-md tabular-nums focus:ring-2 focus:ring-primary-blue focus:border-primary-blue">
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="tx-pengulangan" class="font-label text-label-sm text-light-on-surface-subtle dark:text-dark-on-surface-subtle" data-design-text-token="label-sm">Pengulangan</label>
+                <select id="tx-pengulangan" class="w-full h-9 px-gutter-sm rounded border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:ring-2 focus:ring-primary-blue focus:border-primary-blue">
+                  <option>Tidak</option>
+                  <option>Harian</option>
+                  <option>Mingguan</option>
+                  <option selected>Bulanan</option>
+                  <option>Tahunan</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="tx-tag" class="font-label text-label-sm text-light-on-surface-subtle dark:text-dark-on-surface-subtle" data-design-text-token="label-sm">Tag transaksi</label>
+              <input id="tx-tag" type="text" value="tabungan, otomatis" class="w-full h-9 px-gutter-sm rounded border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:ring-2 focus:ring-primary-blue focus:border-primary-blue">
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="tx-struk" class="font-label text-label-sm text-light-on-surface-subtle dark:text-dark-on-surface-subtle" data-design-text-token="label-sm">Lampiran struk</label>
+              <label for="tx-struk" class="flex items-center justify-between gap-gutter-sm h-9 px-gutter-sm rounded border border-dashed border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface text-light-on-surface-subtle dark:text-dark-on-surface-subtle cursor-pointer hover:text-light-on-surface dark:hover:text-dark-on-surface">
+                <span class="flex items-center gap-gutter-xs font-label text-label-sm">
+                  <i data-lucide="paperclip" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  <span>Pilih berkas struk</span>
+                </span>
+                <span class="font-label text-label-sm text-light-primary dark:text-sky-blue">Unggah</span>
+              </label>
+              <input id="tx-struk" type="file" class="sr-only">
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="tx-catatan" class="font-label text-label-sm text-light-on-surface-subtle dark:text-dark-on-surface-subtle" data-design-text-token="label-sm">Catatan transaksi</label>
+              <textarea id="tx-catatan" rows="2" class="w-full p-gutter-sm rounded border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:ring-2 focus:ring-primary-blue focus:border-primary-blue">Sisihkan rutin tiap tanggal gajian.</textarea>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="tx-tautan" class="font-label text-label-sm text-light-on-surface-subtle dark:text-dark-on-surface-subtle" data-design-text-token="label-sm">Tautan terkait</label>
+              <input id="tx-tautan" type="url" placeholder="https://..." class="w-full h-9 px-gutter-sm rounded border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body text-body-md focus:ring-2 focus:ring-primary-blue focus:border-primary-blue">
+            </div>
+          </div>
+        </details>
+
+        <!-- Modal Footer -->
+        <div class="flex items-center justify-end gap-gutter-sm pt-gutter-sm border-t border-light-border dark:border-dark-border">
+          <a href="./Transaksi.html" class="inline-flex items-center justify-center px-gutter-md h-9 rounded bg-light-surface-subtle dark:bg-dark-surface-subtle text-light-on-surface dark:text-dark-on-surface border border-light-border dark:border-dark-border font-label text-label-md hover:opacity-90" data-design-text-token="label-md">Batal</a>
+          <button type="submit" class="inline-flex items-center justify-center px-gutter-md h-9 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:opacity-90" data-design-text-token="label-md">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+
+
+</body></html>
