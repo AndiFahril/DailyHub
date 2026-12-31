@@ -120,20 +120,45 @@ export function Combo({
     const adjust = () => {
       const el = root.current?.querySelector('.combo-box')
       if (!el) return
-      const box = el.getBoundingClientRect(),
-        vw = window.visualViewport?.width ?? window.innerWidth,
-        vh = window.visualViewport?.height ?? window.innerHeight
-      const below = vh - box.bottom - 12,
-        above = box.top - 12,
-        flip = below < 180 && above > below
-      const width = Math.min(vw - 12, Math.max(box.width, 180))
-      place({
-        left: Math.max(6, Math.min(box.left, vw - width - 6)),
-        width,
-        maxHeight: Math.min(266, Math.max(72, flip ? above : below)),
-        top: flip ? undefined : box.bottom + 4,
-        bottom: flip ? window.innerHeight - box.top + 4 : undefined,
-      })
+      const box = el.getBoundingClientRect()
+      const vv = window.visualViewport
+      const vvTop = vv?.offsetTop ?? 0
+      const vvLeft = vv?.offsetLeft ?? 0
+      const vvWidth = vv?.width ?? window.innerWidth
+      const vvHeight = vv?.height ?? window.innerHeight
+      const gap = 4
+      const below = vvTop + vvHeight - box.bottom - 12
+      const above = box.top - vvTop - 12
+      const flip = below < 180 && above > below
+      const baseWidth = compact ? Math.max(box.width, 180) : box.width || 180
+      const width = Math.min(vvWidth - 12, baseWidth)
+      const clampedLeft = Math.max(vvLeft + 6, Math.min(box.left, vvLeft + vvWidth - width - 6))
+      const dialog = root.current?.closest('dialog')
+      const maxHeight = Math.min(266, Math.max(72, flip ? above : below))
+      if (dialog) {
+        const host = dialog.getBoundingClientRect()
+        const originLeft = host.left + dialog.clientLeft
+        const originTop = host.top + dialog.clientTop
+        place({
+          position: 'absolute',
+          left: clampedLeft - originLeft,
+          width,
+          maxHeight,
+          top: flip ? box.top - originTop - gap : box.bottom - originTop + gap,
+          bottom: undefined,
+          translate: flip ? '0 -100%' : undefined,
+        })
+      } else {
+        place({
+          position: 'fixed',
+          left: clampedLeft,
+          width,
+          maxHeight,
+          top: flip ? box.top - gap : box.bottom + gap,
+          bottom: undefined,
+          translate: flip ? '0 -100%' : undefined,
+        })
+      }
     }
     adjust()
     const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(adjust) : null
@@ -144,6 +169,7 @@ export function Combo({
     window.addEventListener('scroll', scroll, true)
     window.addEventListener('resize', adjust)
     window.visualViewport?.addEventListener('resize', adjust)
+    window.visualViewport?.addEventListener('scroll', adjust)
     const later = setTimeout(adjust, 225)
     return () => {
       clearTimeout(later)
@@ -151,8 +177,9 @@ export function Combo({
       window.removeEventListener('scroll', scroll, true)
       window.removeEventListener('resize', adjust)
       window.visualViewport?.removeEventListener('resize', adjust)
+      window.visualViewport?.removeEventListener('scroll', adjust)
     }
-  }, [open])
+  }, [open, compact])
   useLayoutEffect(() => {
     if (open && active >= 0)
       document.getElementById(id + '-' + active)?.scrollIntoView?.({ block: 'nearest' })

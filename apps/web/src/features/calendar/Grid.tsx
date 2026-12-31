@@ -3,13 +3,16 @@ import { addDays, addMinutes, startOfDay } from '@dailyhub/shared/domain/civil'
 import { Wallet } from 'lucide-react'
 import { day, fmt, stamp } from '@dailyhub/shared/i18n'
 import {
+  isMultiDay,
   layout,
   localRange,
   onDate,
   snap,
+  spanSegments,
   timing,
   wall,
   type Slot,
+  type SpanSegment,
 } from '@dailyhub/shared/domain/calendar'
 import { type Task } from '@dailyhub/shared/domain/schema'
 import { moveRows, open, edit, useLedger } from '../../data/store'
@@ -31,19 +34,30 @@ export function blockTask(t: Task, d: string, m: number) {
   const a = addMinutes(startOfDay(d), m)
   open({ kind: 'event', start: stamp(a), end: stamp(addMinutes(a, t.estimate || 30)), task: t.id })
 }
-export function Chip({ slot }: { slot: Slot }) {
+export function SpanBar({ seg, row }: { seg: SpanSegment; row: number }) {
+  const { slot, startCol, span, startsHere, endsHere, multi } = seg
   return (
     <button
-      className="chip"
+      type="button"
+      className={
+        'month-bar' +
+        (multi ? ' is-span' : '') +
+        (startsHere ? ' starts-here' : '') +
+        (endsHere ? ' ends-here' : '')
+      }
       title={slot.row.name}
       style={{
+        gridColumn: `${startCol + 1} / span ${span}`,
+        gridRow: row,
         borderColor: slot.color,
-        backgroundColor: 'color-mix(in srgb,' + slot.color + ' 16%,var(--bg-surface))',
+        backgroundColor:
+          'color-mix(in srgb,' + slot.color + (multi ? ' 22%' : ' 16%') + ',var(--bg-surface))',
       }}
       onClick={() => edit(slot.row, slot.occ)}
     >
-      {slot.row.kind !== 'event' && <Wallet size={13} />} {!slot.all && fmt(slot.start, 'HH:mm')}{' '}
-      {slot.row.name}
+      {slot.row.kind !== 'event' && <Wallet size={13} />}
+      {!slot.all && startsHere && <span className="bar-time">{fmt(slot.start, 'HH:mm')}</span>}
+      <span className="bar-title">{slot.row.name}</span>
     </button>
   )
 }
@@ -233,6 +247,10 @@ export default function Grid({ days, slots }: { days: string[]; slots: Slot[] })
       mode: e.shiftKey ? 'resize' : 'move',
     })
   }
+  const bannerSegs = spanSegments(
+    slots.filter((s) => s.all || isMultiDay(s)),
+    days,
+  )
   return (
     <div className="time-scroll" ref={ref}>
       <div
@@ -258,7 +276,7 @@ export default function Grid({ days, slots }: { days: string[]; slots: Slot[] })
               key={d}
               data-day-head={d}
               onPointerDown={(e) => {
-                if (e.button !== 0 || (e.target as HTMLElement).closest('.chip')) return
+                if (e.button !== 0 || (e.target as HTMLElement).closest('.month-bar')) return
                 setDayRange({ start: d, end: d })
               }}
               onPointerEnter={() => {
@@ -266,14 +284,29 @@ export default function Grid({ days, slots }: { days: string[]; slots: Slot[] })
               }}
             >
               <b className={d === todayStr ? 'positive' : ''}>{fmt(d, 'EEE d')}</b>
-              {onDate(slots, d)
-                .filter((s) => s.all)
-                .map((x) => (
-                  <Chip slot={x} key={x.row.id + x.occ} />
-                ))}
             </div>
           )
         })}
+        {bannerSegs.length > 0 && (
+          <>
+            <div className="allday-gutter">Seharian</div>
+            <div
+              className="allday-band"
+              style={{
+                gridColumn: '2 / -1',
+                gridTemplateColumns: 'repeat(' + days.length + ', minmax(0,1fr))',
+              }}
+            >
+              {bannerSegs.map((seg) => (
+                <SpanBar
+                  key={seg.slot.row.id + seg.slot.occ + '-' + seg.startCol}
+                  seg={seg}
+                  row={seg.lane + 1}
+                />
+              ))}
+            </div>
+          </>
+        )}
         <div>
           {Array.from({ length: 24 }, (_, i) => (
             <div key={i} className="hour">
@@ -308,45 +341,47 @@ export default function Grid({ days, slots }: { days: string[]; slots: Slot[] })
                 }}
               />
             ))}
-            {layout(onDate(slots, d).filter((s) => !s.all)).map(({ slot: s, col, cols }) => {
-              const { start, end } = timing(s, d)
-              return (
-                <div
-                  key={s.row.id + s.occ}
-                  className="time-block"
-                  style={{
-                    top: (start * hourHeight) / 60,
-                    height: Math.max(7, ((end - start) * hourHeight) / 60 - 1),
-                    width: 'calc(' + 100 / cols + '% - 3px)',
-                    left: (col * 100) / cols + '%',
-                    borderColor: s.color,
-                    background: 'color-mix(in srgb,' + s.color + ' 18%,var(--bg-surface))',
-                  }}
-                  onPointerDown={(e) => startDrag(e, d, 'move', s)}
-                >
-                  <button
-                    title={s.row.name}
-                    onKeyDown={(e) => keyMove(e, s, d)}
-                    aria-description="Alt dan panah untuk menggeser. Tambahkan Shift untuk mengubah durasi. Enter untuk menyimpan, Escape untuk batal."
-                    onClick={(e) => {
-                      if (e.detail === 0) edit(s.row, s.occ)
+            {layout(onDate(slots, d).filter((s) => !s.all && !isMultiDay(s))).map(
+              ({ slot: s, col, cols }) => {
+                const { start, end } = timing(s, d)
+                return (
+                  <div
+                    key={s.row.id + s.occ}
+                    className="time-block"
+                    style={{
+                      top: (start * hourHeight) / 60,
+                      height: Math.max(7, ((end - start) * hourHeight) / 60 - 1),
+                      width: 'calc(' + 100 / cols + '% - 3px)',
+                      left: (col * 100) / cols + '%',
+                      borderColor: s.color,
+                      background: 'color-mix(in srgb,' + s.color + ' 18%,var(--bg-surface))',
                     }}
+                    onPointerDown={(e) => startDrag(e, d, 'move', s)}
                   >
-                    {s.row.kind !== 'event' && <Wallet size={14} />} {s.row.name}
-                    <small>
-                      {fmt(s.start, 'HH:mm')} – {fmt(s.end, 'HH:mm')}
-                    </small>
-                  </button>
-                  {s.row.kind === 'event' && (
-                    <div
-                      className="resize"
-                      title="Ubah durasi"
-                      onPointerDown={(e) => startDrag(e, d, 'resize', s)}
-                    />
-                  )}
-                </div>
-              )
-            })}
+                    <button
+                      title={s.row.name}
+                      onKeyDown={(e) => keyMove(e, s, d)}
+                      aria-description="Alt dan panah untuk menggeser. Tambahkan Shift untuk mengubah durasi. Enter untuk menyimpan, Escape untuk batal."
+                      onClick={(e) => {
+                        if (e.detail === 0) edit(s.row, s.occ)
+                      }}
+                    >
+                      {s.row.kind !== 'event' && <Wallet size={14} />} {s.row.name}
+                      <small>
+                        {fmt(s.start, 'HH:mm')} – {fmt(s.end, 'HH:mm')}
+                      </small>
+                    </button>
+                    {s.row.kind === 'event' && (
+                      <div
+                        className="resize"
+                        title="Ubah durasi"
+                        onPointerDown={(e) => startDrag(e, d, 'resize', s)}
+                      />
+                    )}
+                  </div>
+                )
+              },
+            )}
             {d === todayStr && (
               <div
                 className="now-line"

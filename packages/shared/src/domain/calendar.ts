@@ -78,6 +78,62 @@ export function schedule(data: Data, from: string, to: string, displayZone = tod
 }
 export const onDate = (slots: Slot[], d: string) =>
   slots.filter((x) => day(x.start) <= d && x.end > parseISO(d))
+export const slotLastDay = (s: Slot) => day(new Date(Math.max(+s.start, +s.end - 1)))
+export const isMultiDay = (s: Slot) => day(s.start) < slotLastDay(s)
+export type SpanSegment = {
+  slot: Slot
+  startCol: number
+  endCol: number
+  span: number
+  lane: number
+  startsHere: boolean
+  endsHere: boolean
+  multi: boolean
+}
+export function spanSegments(slots: Slot[], days: string[]): SpanSegment[] {
+  if (!days.length) return []
+  const first = days[0],
+    last = days[days.length - 1]
+  const raw: Omit<SpanSegment, 'lane'>[] = []
+  for (const slot of slots) {
+    const a = day(slot.start),
+      b = slotLastDay(slot)
+    if (b < first || a > last) continue
+    const startCol = a <= first ? 0 : days.indexOf(a)
+    const endCol = b >= last ? days.length - 1 : days.indexOf(b)
+    if (startCol < 0 || endCol < 0) continue
+    raw.push({
+      slot,
+      startCol,
+      endCol,
+      span: endCol - startCol + 1,
+      startsHere: a >= first,
+      endsHere: b <= last,
+      multi: a < b || slot.all,
+    })
+  }
+  raw.sort(
+    (x, y) =>
+      (y.multi ? 1 : 0) - (x.multi ? 1 : 0) ||
+      x.startCol - y.startCol ||
+      y.span - x.span ||
+      +x.slot.start - +y.slot.start ||
+      x.slot.row.id.localeCompare(y.slot.row.id),
+  )
+  const lanes: boolean[][] = []
+  return raw.map((seg) => {
+    let lane = lanes.findIndex((row) => {
+      for (let c = seg.startCol; c <= seg.endCol; c++) if (row[c]) return false
+      return true
+    })
+    if (lane < 0) {
+      lane = lanes.length
+      lanes.push(Array(days.length).fill(false))
+    }
+    for (let c = seg.startCol; c <= seg.endCol; c++) lanes[lane][c] = true
+    return { ...seg, lane }
+  })
+}
 export const overlaps = (a: Pick<Slot, 'start' | 'end'>, b: Pick<Slot, 'start' | 'end'>) =>
   a.start < b.end && a.end > b.start
 export function layout(slots: Slot[]) {

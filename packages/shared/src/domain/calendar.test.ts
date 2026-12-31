@@ -7,6 +7,8 @@ import {
   instant,
   validTime,
   onDate,
+  isMultiDay,
+  spanSegments,
   overlaps,
   layout,
   schedule,
@@ -176,4 +178,66 @@ it('mengenali jam ambigu saat DST berakhir tanpa menggeser jam dinding', () => {
   )
   expect(+s[1].start - +s[0].start).toBe(25 * 3600000)
   expect(wall(instant('2024-11-03T01:30', zone), zone)).toBe('2024-11-03T01:30')
+})
+it('menyatukan bar multi-hari lintas minggu pada jalur vertikal yang rapi', () => {
+  const week1 = [
+    '2026-03-30',
+    '2026-03-31',
+    '2026-04-01',
+    '2026-04-02',
+    '2026-04-03',
+    '2026-04-04',
+    '2026-04-05',
+  ]
+  const week2 = [
+    '2026-04-06',
+    '2026-04-07',
+    '2026-04-08',
+    '2026-04-09',
+    '2026-04-10',
+    '2026-04-11',
+    '2026-04-12',
+  ]
+  const slots = schedule(
+    group([
+      {
+        ...base,
+        id: 'meet',
+        name: 'meet',
+        start: '2026-04-01T03:00',
+        end: '2026-04-06T03:00',
+        allDay: false,
+      },
+      {
+        ...base,
+        id: 'conf',
+        name: 'Konferensi',
+        start: '2026-04-02T00:00',
+        end: '2026-04-05T00:00',
+        allDay: true,
+      },
+      {
+        ...base,
+        id: 'late',
+        name: 'Lembur',
+        start: '2026-04-01T22:00',
+        end: '2026-04-02T00:00',
+        allDay: false,
+      },
+    ]),
+    week1[0],
+    week2[6],
+  )
+  const late = slots.find((s) => s.row.id === 'late')!
+  expect(isMultiDay(late)).toBe(false)
+  const s1 = spanSegments(slots, week1)
+  expect(s1.map((x) => [x.slot.row.id, x.startCol, x.span, x.lane, x.startsHere, x.endsHere])).toEqual([
+    ['meet', 2, 5, 0, true, false],
+    ['conf', 3, 3, 1, true, true],
+    ['late', 2, 1, 1, true, true],
+  ])
+  const s2 = spanSegments(slots, week2)
+  expect(s2.map((x) => [x.slot.row.id, x.startCol, x.span, x.lane, x.startsHere, x.endsHere])).toEqual([
+    ['meet', 0, 1, 0, false, true],
+  ])
 })

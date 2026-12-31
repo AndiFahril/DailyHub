@@ -11,9 +11,9 @@ import {
 import { ChevronLeft, ChevronRight, GripVertical, ListChecks } from 'lucide-react'
 import { day, fmt } from '@dailyhub/shared/i18n'
 import { configure, open, useLedger, useUI } from '../../data/store'
-import { schedule, onDate, type Slot } from '@dailyhub/shared/domain/calendar'
+import { schedule, spanSegments, type Slot } from '@dailyhub/shared/domain/calendar'
 import { Button, Empty, IconButton, PageTitle, Tabs, Select, History } from '../../components/ui/kit'
-import Grid, { blockTask, Chip } from './Grid'
+import Grid, { blockTask, SpanBar } from './Grid'
 import { Timeline } from './Timeline'
 import { AgendaLine } from './Agenda'
 import './calendar.css'
@@ -124,6 +124,11 @@ export default function Calendar() {
     to = day(end),
     today = day()
   const days = eachDayOfInterval({ start, end }).map((d) => day(d))
+  const weeks = useMemo(() => {
+    const out: string[][] = []
+    for (let i = 0; i < days.length; i += 7) out.push(days.slice(i, i + 7))
+    return out
+  }, [days])
   const slots = useMemo(() => schedule(data, from, to), [data, from, to])
   const available = data.task.filter((t) => !t.archived && !t.deleted && t.status !== 'Done')
 
@@ -192,12 +197,20 @@ export default function Calendar() {
           <div className="calendar-main">
             {view === 'Bulan' ? (
               <div className="month">
-                {days.slice(0, 7).map((d) => (
-                  <b key={d}>{fmt(d, 'EEE')}</b>
-                ))}
-                {days.map((d) => {
-                  const items = onDate(slots, d)
-                  const isToday = d === today
+                <div className="month-head">
+                  {days.slice(0, 7).map((d) => (
+                    <b key={d}>{fmt(d, 'EEE')}</b>
+                  ))}
+                </div>
+                {weeks.map((week) => {
+                  const maxLanes = 3
+                  const segs = spanSegments(slots, week)
+                  const visible = segs.filter((s) => s.lane < maxLanes)
+                  const overflow = week.map(
+                    (_, ci) =>
+                      segs.filter((s) => s.lane >= maxLanes && ci >= s.startCol && ci <= s.endCol)
+                        .length,
+                  )
                   const rangeA = dragRange
                     ? dragRange.start <= dragRange.end
                       ? dragRange.start
@@ -208,61 +221,97 @@ export default function Calendar() {
                       ? dragRange.end
                       : dragRange.start
                     : ''
-                  const inRange = !!dragRange && d >= rangeA && d <= rangeB
                   return (
-                    <div
-                      className={
-                        'date-cell ' +
-                        (new Date(d + 'T00:00').getMonth() !== cursor.getMonth() ? 'muted-cell ' : '') +
-                        (inRange ? 'range-pick' : '')
-                      }
-                      key={d}
-                      data-month-day={d}
-                      onDragOver={(e) => e.preventDefault()}
-                      onDrop={(e) => {
-                        e.preventDefault()
-                        const t = available.find((t) => t.id === e.dataTransfer.getData('text/plain'))
-                        if (t) blockTask(t, d, 540)
-                      }}
-                      onPointerDown={(e) => {
-                        if (e.button !== 0) return
-                        if ((e.target as HTMLElement).closest('.chip, .more-chip, .date-num')) return
-                        setDragRange({ start: d, end: d })
-                      }}
-                      onPointerEnter={() => {
-                        if (dragRange) setDragRange((prev) => (prev ? { ...prev, end: d } : null))
-                      }}
-                    >
-                      <div className="date-cell-head">
-                        <button
-                          className={'date-num' + (isToday ? ' today' : '')}
-                          onDoubleClick={() => create(d)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                              e.preventDefault()
-                              create(d)
-                            }
-                          }}
-                          aria-label={fmt(d, 'd MMMM yyyy') + ' · Klik 2x untuk tambah kegiatan'}
-                        >
-                          {Number(d.slice(-2))}
-                        </button>
-                        {isToday && <span className="date-today-tag">Hari ini</span>}
+                    <div className="month-week" key={week[0]}>
+                      <div className="month-week-bg">
+                        {week.map((d) => {
+                          const inRange = !!dragRange && d >= rangeA && d <= rangeB
+                          return (
+                            <div
+                              className={
+                                'date-cell ' +
+                                (new Date(d + 'T00:00').getMonth() !== cursor.getMonth()
+                                  ? 'muted-cell '
+                                  : '') +
+                                (d === today ? 'is-today ' : '') +
+                                (inRange ? 'range-pick' : '')
+                              }
+                              key={d}
+                              data-month-day={d}
+                              onDragOver={(e) => e.preventDefault()}
+                              onDrop={(e) => {
+                                e.preventDefault()
+                                const t = available.find(
+                                  (t) => t.id === e.dataTransfer.getData('text/plain'),
+                                )
+                                if (t) blockTask(t, d, 540)
+                              }}
+                              onPointerDown={(e) => {
+                                if (e.button !== 0) return
+                                setDragRange({ start: d, end: d })
+                              }}
+                              onPointerEnter={() => {
+                                if (dragRange)
+                                  setDragRange((prev) => (prev ? { ...prev, end: d } : null))
+                              }}
+                            />
+                          )
+                        })}
                       </div>
-                      {items.slice(0, 3).map((x) => (
-                        <Chip slot={x} key={x.row.id + x.occ} />
-                      ))}
-                      {items.length > 3 && (
-                        <button
-                          className="more-chip"
-                          onClick={() => {
-                            set(new Date(d + 'T12:00'))
-                            choose('Hari')
-                          }}
-                        >
-                          +{items.length - 3} lagi
-                        </button>
-                      )}
+                      <div className="month-week-content">
+                        {week.map((d, ci) => {
+                          const isToday = d === today
+                          return (
+                            <div
+                              className={
+                                'date-cell-head' +
+                                (new Date(d + 'T00:00').getMonth() !== cursor.getMonth()
+                                  ? ' muted-head'
+                                  : '')
+                              }
+                              key={d}
+                              style={{ gridColumn: ci + 1, gridRow: 1 }}
+                            >
+                              <button
+                                className={'date-num' + (isToday ? ' today' : '')}
+                                onDoubleClick={() => create(d)}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter' || e.key === ' ') {
+                                    e.preventDefault()
+                                    create(d)
+                                  }
+                                }}
+                                aria-label={fmt(d, 'd MMMM yyyy') + ' · Klik 2x untuk tambah kegiatan'}
+                              >
+                                {Number(d.slice(-2))}
+                              </button>
+                              {isToday && <span className="date-today-tag">Hari ini</span>}
+                            </div>
+                          )
+                        })}
+                        {visible.map((seg) => (
+                          <SpanBar
+                            key={seg.slot.row.id + seg.slot.occ + '-' + week[0]}
+                            seg={seg}
+                            row={seg.lane + 2}
+                          />
+                        ))}
+                        {overflow.map((count, ci) =>
+                          count > 0 ? (
+                            <button
+                              key={week[ci] + '-more'}
+                              className="more-chip"
+                              style={{ gridColumn: ci + 1, gridRow: maxLanes + 2 }}
+                              onClick={() => {
+                                set(new Date(week[ci] + 'T12:00'))
+                                choose('Hari')
+                              }}
+                            >
+                              +{count} lagi
+                            </button>
+                          ) : null,
+                        )}
+                      </div>
                     </div>
                   )
                 })}

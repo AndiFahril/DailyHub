@@ -118,14 +118,18 @@
 
 /* Month grid */
 .month {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  display: flex;
+  flex-direction: column;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-card);
   overflow: hidden;
   background: var(--bg-surface);
 }
-.month > b,
+.month-head {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.month-head > b,
 .day-head {
   text-align: center;
   padding: 10px 6px;
@@ -135,25 +139,43 @@
   font-weight: 500;
   border-bottom: 1px solid var(--border-subtle);
 }
-.date-cell {
+.month-week {
+  position: relative;
   min-height: 118px;
-  padding: 6px;
   border-top: 1px solid var(--border-subtle);
+}
+.month-week:first-of-type {
+  border-top: 0;
+}
+.month-week-bg {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.month-week-content {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-auto-rows: max-content;
+  row-gap: 3px;
+  padding-bottom: 6px;
+  pointer-events: none;
+}
+.date-cell {
   border-left: 1px solid var(--border-subtle);
   cursor: pointer;
   background: var(--bg-surface);
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
   min-width: 0;
 }
-.date-cell:nth-child(7n + 1) {
+.date-cell:first-child {
   border-left: 0;
 }
 .date-cell:hover {
   background: var(--bg-subtle);
 }
-.date-cell:has(.date-num.today) {
+.date-cell.is-today {
   background: color-mix(in srgb, var(--brand) 4%, var(--bg-surface));
 }
 .date-cell.range-pick,
@@ -174,9 +196,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 4px;
-  margin-bottom: 2px;
+  padding: 6px 6px 2px;
+  min-width: 0;
 }
 .date-num {
+  pointer-events: auto;
   width: 26px;
   height: 26px;
   border-radius: 50%;
@@ -187,7 +211,7 @@
   place-items: center;
   color: var(--text-primary);
 }
-.muted-cell .date-num {
+.muted-head .date-num {
   color: var(--text-secondary);
 }
 .date-num.today {
@@ -206,39 +230,82 @@
   border: 1px solid var(--gold-border);
   white-space: nowrap;
 }
-.chip {
-  display: block;
-  width: 100%;
+.month-bar {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  height: 24px;
   font-size: 12px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   text-align: left;
-  border-left: 3px solid;
-  border-radius: 6px;
-  padding: 3px 6px;
+  border-left: 0 solid transparent;
+  border-radius: 0;
+  padding: 0 7px;
+  margin: 0;
   color: var(--text-primary);
-  white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
   transition: filter var(--fade);
 }
-.chip:hover {
-  filter: brightness(0.95);
+.month-bar.starts-here {
+  border-left-width: 3px;
+  border-top-left-radius: 6px;
+  border-bottom-left-radius: 6px;
+  margin-left: 4px;
 }
-.chip svg {
-  display: inline;
-  vertical-align: -2px;
-  margin-right: 2px;
+.month-bar.ends-here {
+  border-top-right-radius: 6px;
+  border-bottom-right-radius: 6px;
+  margin-right: 4px;
+}
+.month-bar:hover {
+  filter: brightness(0.94);
+}
+.month-bar svg {
+  flex: none;
+}
+.bar-time {
+  flex: none;
+  font-weight: 600;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+.bar-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .more-chip {
+  pointer-events: auto;
   font-size: 12px;
   font-weight: 500;
   color: var(--text-primary);
-  padding: 2px 4px;
+  padding: 2px 6px;
   text-align: left;
 }
 .more-chip:hover {
   text-decoration: underline;
+}
+.allday-gutter {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  display: grid;
+  place-items: center;
+  padding: 6px 4px;
+}
+.allday-band {
+  display: grid;
+  row-gap: 3px;
+  padding: 4px 0;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  border-left: 1px solid var(--border-subtle);
 }
 
 /* Week & Day time grid */
@@ -514,16 +581,25 @@
 }
 
 @media (max-width: 680px) {
-  .date-cell {
-    padding: 3px;
-    min-height: 76px;
+  .month-week {
+    min-height: 82px;
   }
-  .date-cell .chip {
-    padding: 0;
-    font-size: 0;
-    height: 7px;
+  .date-cell-head {
+    padding: 3px 3px 1px;
   }
-  .date-cell .chip svg {
+  .month-bar {
+    height: 18px;
+    font-size: 11px;
+    padding: 0 4px;
+  }
+  .month-bar.starts-here {
+    margin-left: 2px;
+  }
+  .month-bar.ends-here {
+    margin-right: 2px;
+  }
+  .month-bar svg,
+  .month-bar .bar-time {
     display: none;
   }
   .calendar.panel {
