@@ -1,18 +1,29 @@
-import { Moon, Sun, MonitorCog } from 'lucide-react'
+import { Moon, Sun } from 'lucide-react'
 import { useLedger, configure } from '../../data/store'
 import type { Prefs } from '@dailyhub/shared/domain/schema'
 import { IconButton, Tabs } from './kit'
-const themes = ['terang', 'gelap', 'sistem'] as const
-const titles = { terang: 'Terang', gelap: 'Gelap', sistem: 'Ikuti sistem' }
-const icons = { terang: Sun, gelap: Moon, sistem: MonitorCog }
-export function applyTheme(theme: Prefs['theme']) {
-  window.dispatchEvent(new CustomEvent('ledger-theme', { detail: theme }))
+
+const themes = ['terang', 'gelap'] as const
+export type ActiveTheme = (typeof themes)[number]
+const titles: Record<ActiveTheme, string> = { terang: 'Terang', gelap: 'Gelap' }
+const icons = { terang: Sun, gelap: Moon }
+
+export function normalizeTheme(theme: Prefs['theme'] | string | undefined): ActiveTheme {
+  if (theme === 'gelap' || theme === 'terang') return theme
+  return typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches
+    ? 'gelap'
+    : 'terang'
 }
+
+export function applyTheme(theme: Prefs['theme']) {
+  window.dispatchEvent(new CustomEvent('ledger-theme', { detail: normalizeTheme(theme) }))
+}
+
 export function Theme({ quick = false }: { quick?: boolean }) {
   const { prefs } = useLedger()
-  const theme = prefs.theme
-  function pick(next: Prefs['theme']) {
-    if (next === theme) return
+  const theme = normalizeTheme(prefs.theme)
+  function pick(next: ActiveTheme) {
+    if (next === theme && prefs.theme === next) return
     applyTheme(next)
     void configure({ theme: next }).catch((error) => {
       applyTheme(theme)
@@ -20,7 +31,7 @@ export function Theme({ quick = false }: { quick?: boolean }) {
     })
   }
   const Icon = icons[theme]
-  const next = themes[(themes.indexOf(theme) + 1) % themes.length]
+  const next: ActiveTheme = theme === 'terang' ? 'gelap' : 'terang'
   if (quick)
     return (
       <IconButton

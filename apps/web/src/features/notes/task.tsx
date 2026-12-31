@@ -121,7 +121,7 @@ export function TaskForm({ row: r }: { row?: Task }) {
               LayoutGrid,
               <Select label="Kuadran Eisenhower" name="quadrant" defaultValue={r?.quadrant ?? ''}>
                 <option value="">Otomatis</option>
-                {['Kerjakan', 'Jadwalkan', 'Delegasikan', 'Pertimbangkan kembali'].map((s, i) => (
+                {['Mendesak', 'Tinggi', 'Sedang', 'Rendah'].map((s, i) => (
                   <option value={i} key={s}>
                     {s}
                   </option>

@@ -10,16 +10,28 @@
   max-width: 100%;
 }
 .health-page .page-title > .row {
-  gap: 10px;
+  gap: 12px;
   align-items: flex-end;
+  flex-wrap: nowrap;
 }
 .health-page .page-title .field {
-  flex: 1 1 150px;
+  flex: 1 1 0;
   min-width: 0;
   max-width: 240px;
 }
 .health-page .page-title .mobile-icon-btn {
   flex: none;
+}
+@media (max-width: 767px) {
+  .health-page {
+    gap: 18px;
+  }
+  .health-summary {
+    gap: 14px;
+  }
+  .health-page .page-title .field {
+    max-width: none;
+  }
 }
 .health-title-wrap {
   display: inline-flex;

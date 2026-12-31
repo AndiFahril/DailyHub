@@ -10,6 +10,8 @@ import { X } from 'lucide-react'
 import { day, month, t, rp, csvList, fmt } from '@dailyhub/shared/i18n'
 import {
   type Item,
+  categoryFlow,
+  defaultIncomePresets,
   frequencies,
   todayZone,
   walletTypes,
@@ -55,13 +57,39 @@ export default function FinanceForm({
     tx?.wallet ?? data.wallet.find((x) => x.id === recent('wallet'))?.id ?? data.wallet[0]?.id ?? '',
   )
   const [dest, setDest] = useState(tx?.to || data.wallet.find((x) => x.id !== source)?.id || '')
-  const [type, setType] = useState(tx?.type ?? txTypes[0]),
-    [category, setCategory] = useState(
-      (tx?.category || budget?.category) ??
-        data.category.find((x) => !x.archived && !x.parent && x.id === recent('category'))?.id ??
-        data.category.find((x) => !x.parent && !x.archived)?.id ??
-        '',
+  const [type, setType] = useState(tx?.type ?? txTypes[0])
+  const [catFlow, setCatFlow] = useState<'Pengeluaran' | 'Pemasukan'>(
+    cat ? categoryFlow(cat) : 'Pengeluaran',
+  )
+  const targetFlow: 'Pengeluaran' | 'Pemasukan' =
+    kind === 'tx' && type === 'Pemasukan' ? 'Pemasukan' : kind === 'category' ? catFlow : 'Pengeluaran'
+  const flowCategories = data.category.filter(
+    (x) =>
+      !x.parent &&
+      categoryFlow(x) === targetFlow &&
+      (!x.archived || x.id === tx?.category || x.id === budget?.category),
+  )
+  const firstForFlow = (fl: 'Pengeluaran' | 'Pemasukan') => {
+    const list = data.category.filter((x) => !x.parent && !x.archived && categoryFlow(x) === fl)
+    if (list.length) return list[0].id
+    return fl === 'Pemasukan' ? defaultIncomePresets[0].id : ''
+  }
+  const [category, setCategory] = useState(
+    (tx?.category || budget?.category) ??
+      data.category.find(
+        (x) => !x.archived && !x.parent && categoryFlow(x) === targetFlow && x.id === recent('category'),
+      )?.id ??
+      firstForFlow(targetFlow),
+  )
+  function switchType(nextType: (typeof txTypes)[number]) {
+    setType(nextType)
+    if (nextType === 'Transfer') return
+    const nextList = data.category.filter(
+      (x) => !x.parent && !x.archived && categoryFlow(x) === nextType,
     )
+    if (nextList.some((x) => x.id === category)) return
+    setCategory(nextList[0]?.id ?? (nextType === 'Pemasukan' ? defaultIncomePresets[0].id : ''))
+  }
   const [freq, setFreq] = useState(tx?.freq ?? frequencies[0]),
     [icon, setIcon] = useState(cat?.icon ?? 'Coffee')
   const [payments, setPayments] = useState(
@@ -79,21 +107,60 @@ export default function FinanceForm({
       to = get('to')
     const { defaultWallet, defaultCategory } = defaultAccounts()
     const extras: Financial[] = []
-    if ((kind === 'tx' || kind === 'budget') && !category && !(kind === 'tx' && type === 'Transfer'))
-      extras.push(defaultCategory)
+    let resolvedCategory = category
+    if (kind === 'tx' && type === 'Pemasukan') {
+      const preset = defaultIncomePresets.find((p) => p.id === category)
+      if (preset) {
+        const created: Item<'category'> = {
+          id: uid(),
+          kind: 'category',
+          name: preset.name,
+          icon: preset.icon,
+          color: preset.color,
+          archived: false,
+          parent: '',
+          flow: 'Pemasukan',
+        }
+        extras.push(created)
+        resolvedCategory = created.id
+      } else if (!resolvedCategory) {
+        const fallbackInc: Item<'category'> = {
+          id: uid(),
+          kind: 'category',
+          name: defaultIncomePresets[0].name,
+          icon: defaultIncomePresets[0].icon,
+          color: defaultIncomePresets[0].color,
+          archived: false,
+          parent: '',
+          flow: 'Pemasukan',
+        }
+        extras.push(fallbackInc)
+        resolvedCategory = fallbackInc.id
+      }
+    } else if (
+      (kind === 'tx' || kind === 'budget') &&
+      !resolvedCategory &&
+      !(kind === 'tx' && type === 'Transfer')
+    ) {
+      extras.push({ ...defaultCategory, flow: 'Pengeluaran' })
+      resolvedCategory = defaultCategory.id
+    }
     if (kind === 'tx' && !wallet) extras.push(defaultWallet)
     switch (kind) {
       case 'tx':
         raw = {
           ...base,
           name:
-            name || data.category.find((x) => x.id === category && type !== 'Transfer')?.name || type,
+            name ||
+            data.category.find((x) => x.id === resolvedCategory && type !== 'Transfer')?.name ||
+            defaultIncomePresets.find((p) => p.id === category)?.name ||
+            type,
           type,
           amount,
           start: get('date') + 'T' + get('time'),
           wallet: wallet || defaultWallet.id,
           to: type === 'Transfer' ? to : '',
-          category: type === 'Transfer' ? '' : category || defaultCategory.id,
+          category: type === 'Transfer' ? '' : resolvedCategory,
           sub: get('sub'),
           memo: get('memo'),
           tags: csvList(get('tags')),
@@ -117,7 +184,14 @@ export default function FinanceForm({
           throw Error('Kategori ini sudah digunakan sebagai kategori utama.')
         if (cat?.parent && get('parent') !== cat.parent && data.tx.some((r) => r.sub === cat.id))
           throw Error('Subkategori masih digunakan dalam transaksi.')
-        raw = { ...base, icon, color: get('color'), archived: fd.has('archive'), parent: get('parent') }
+        raw = {
+          ...base,
+          icon,
+          color: get('color'),
+          archived: fd.has('archive'),
+          parent: get('parent'),
+          flow: catFlow,
+        }
         break
       case 'wallet':
         raw = { ...base, type: get('walletType'), opening: Number(get('opening')) }
@@ -153,12 +227,18 @@ export default function FinanceForm({
       if (parsed.category) localStorage.setItem(recentKey + '-category', parsed.category)
     }
   })
-  const categories = data.category.filter((x) => !x.parent && (!x.archived || category === x.id))
+  const categories = flowCategories.filter((x) => !x.archived || category === x.id)
+  const categoryOptions =
+    categories.length > 0
+      ? categories
+      : targetFlow === 'Pemasukan'
+        ? defaultIncomePresets.map((p) => ({ id: p.id, name: p.name }))
+        : [{ id: '', name: 'Umum (baru)' }]
   const wallets = data.wallet.length ? data.wallet : [{ id: '', name: 'Tunai (baru)' }]
   const choose = (
     <Combo
       label="Kategori"
-      items={categories.length ? categories : [{ id: '', name: 'Umum (baru)' }]}
+      items={categoryOptions}
       value={category}
       onPick={setCategory}
       clear={false}
@@ -173,7 +253,7 @@ export default function FinanceForm({
       <form className="form-grid" onSubmit={submit}>
         {kind === 'tx' && (
           <div className="span tx-form-tabs">
-            <Tabs items={txTypes} value={type} onChange={setType} />
+            <Tabs items={txTypes} value={type} onChange={switchType} />
           </div>
         )}
         {kind !== 'budget' && kind !== 'tx' && (
@@ -250,6 +330,12 @@ export default function FinanceForm({
         )}
         {kind === 'category' && (
           <>
+            <Select
+              label="Jenis kategori"
+              options={['Pengeluaran', 'Pemasukan']}
+              value={catFlow}
+              onChange={(e) => setCatFlow(e.target.value as 'Pengeluaran' | 'Pemasukan')}
+            />
             <Combo
               label="Kategori induk"
               name="parent"

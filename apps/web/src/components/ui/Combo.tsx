@@ -1,4 +1,5 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { createPortal } from 'react-dom'
 import {
   ChevronDown,
   X,
@@ -161,7 +162,8 @@ export function Combo({
       className={'combo field ' + (compact ? 'compact-combo' : '')}
       ref={root}
       onBlur={(e) => {
-        if (!root.current?.contains(e.relatedTarget)) close()
+        const nextTarget = e.relatedTarget as Node | null
+        if (!root.current?.contains(nextTarget) && !list.current?.contains(nextTarget)) close()
       }}
     >
       <label className={compact ? 'sr-only' : ''} htmlFor={id}>
@@ -254,61 +256,63 @@ export function Combo({
           <ChevronDown />
         </button>
       </div>
-      {open && (
-        <div
-          className="combo-pop"
-          ref={list}
-          style={style}
-          role="listbox"
-          id={id + '-list'}
-          aria-label={label}
-          onScroll={(e) => {
-            const el = e.currentTarget
-            if (limit < results.length && el.scrollHeight - el.scrollTop - el.clientHeight < 50)
-              extend((n) => n + 60)
-          }}
-          onMouseDown={(e) => e.preventDefault()}
-        >
-          {results.slice(0, Math.max(limit, active + 1)).map((x, i) => {
-            const I = icon(x.group ?? label)
-            return (
-              <div key={x.id}>
-                {x.group && x.group !== results[i - 1]?.group && (
-                  <small className="combo-group">{x.group}</small>
-                )}
-                <div
-                  id={id + '-' + i}
-                  role="option"
-                  aria-selected={selected === x.id}
-                  data-active={i === active}
-                  className="combo-option"
-                  aria-label={x.name}
-                  title={x.name}
-                  onMouseEnter={() => focus(i)}
-                  onMouseMove={() => {
-                    if (index !== i) focus(i)
-                  }}
-                  onClick={() => choose(x)}
-                >
-                  <I />
-                  <span>{x.name}</span>
-                  {selected === x.id && <Check className="combo-check" size={14} aria-hidden="true" />}
-                  {x.detail && <small>{x.detail}</small>}
-                  {x.when && (
-                    <small>
-                      {fmt(x.when, 'd MMM yy')}
-                      {x.money !== undefined ? ' · ' + rp(x.money) : ''}
-                    </small>
+      {open &&
+        createPortal(
+          <div
+            className="combo-pop"
+            ref={list}
+            style={style}
+            role="listbox"
+            id={id + '-list'}
+            aria-label={label}
+            onScroll={(e) => {
+              const el = e.currentTarget
+              if (limit < results.length && el.scrollHeight - el.scrollTop - el.clientHeight < 50)
+                extend((n) => n + 60)
+            }}
+            onMouseDown={(e) => e.preventDefault()}
+          >
+            {results.slice(0, Math.max(limit, active + 1)).map((x, i) => {
+              const I = icon(x.group ?? label)
+              return (
+                <div key={x.id}>
+                  {x.group && x.group !== results[i - 1]?.group && (
+                    <small className="combo-group">{x.group}</small>
                   )}
+                  <div
+                    id={id + '-' + i}
+                    role="option"
+                    aria-selected={selected === x.id}
+                    data-active={i === active}
+                    className="combo-option"
+                    aria-label={x.name}
+                    title={x.name}
+                    onMouseEnter={() => focus(i)}
+                    onMouseMove={() => {
+                      if (index !== i) focus(i)
+                    }}
+                    onClick={() => choose(x)}
+                  >
+                    <I />
+                    <span>{x.name}</span>
+                    {selected === x.id && <Check className="combo-check" size={14} aria-hidden="true" />}
+                    {x.detail && <small>{x.detail}</small>}
+                    {x.when && (
+                      <small>
+                        {fmt(x.when, 'd MMM yy')}
+                        {x.money !== undefined ? ' · ' + rp(x.money) : ''}
+                      </small>
+                    )}
+                  </div>
                 </div>
-              </div>
-            )
-          })}
-          {!results.length && (
-            <small className="combo-group">{free ? 'Ketik nilai baru.' : 'Tidak ada hasil.'}</small>
-          )}
-        </div>
-      )}
+              )
+            })}
+            {!results.length && (
+              <small className="combo-group">{free ? 'Ketik nilai baru.' : 'Tidak ada hasil.'}</small>
+            )}
+          </div>,
+          root.current?.closest('dialog') ?? document.body,
+        )}
       {chosen && onOpen && (
         <button className="text-action short" type="button" onClick={() => onOpen(selected)}>
           Buka {chosen.name}

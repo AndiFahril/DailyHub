@@ -8,16 +8,18 @@ export function seed(now: Date): Row[] {
     { kind: 'wallet', id: 'digital', name: 'GoPay', opening: 470000, type: 'E-wallet' },
     { kind: 'wallet', id: 'save', name: 'Tabungan', opening: 6500000, type: 'Tabungan' },
   ]
-  const categories = [
-    ['Makanan', 'Utensils', '#236951'],
-    ['Belanja', 'ShoppingBag', '#c98042'],
-    ['Transportasi', 'Car', '#91a88a'],
-    ['Hiburan', 'Film', '#995241'],
-    ['Lainnya', 'Receipt', '#b6aca1'],
-    ['Penghasilan', 'Briefcase', '#138d75'],
-    ['Kopi', 'Coffee', '#bc6746'],
+  const categories: [string, string, string, 'Pengeluaran' | 'Pemasukan'][] = [
+    ['Makanan', 'Utensils', '#236951', 'Pengeluaran'],
+    ['Belanja', 'ShoppingBag', '#c98042', 'Pengeluaran'],
+    ['Transportasi', 'Car', '#91a88a', 'Pengeluaran'],
+    ['Hiburan', 'Film', '#995241', 'Pengeluaran'],
+    ['Lainnya', 'Receipt', '#b6aca1', 'Pengeluaran'],
+    ['Gaji / Honor', 'Briefcase', '#138d75', 'Pemasukan'],
+    ['Kopi', 'Coffee', '#bc6746', 'Pengeluaran'],
+    ['Kiriman Orang Tua', 'Gift', '#2563eb', 'Pemasukan'],
+    ['Lainnya', 'Wallet', '#64748b', 'Pemasukan'],
   ]
-  categories.forEach(([name, icon, color], i) =>
+  categories.forEach(([name, icon, color, flow], i) =>
     rows.push({
       kind: 'category',
       id: 'cat' + i,
@@ -26,6 +28,7 @@ export function seed(now: Date): Row[] {
       icon,
       archived: false,
       parent: i === 6 ? 'cat0' : '',
+      flow,
     }),
   )
   const names = [

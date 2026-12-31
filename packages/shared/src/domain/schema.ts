@@ -93,6 +93,7 @@ export const schema = z
       color,
       archived: z.boolean(),
       parent: z.string(),
+      flow: z.enum(['Pengeluaran', 'Pemasukan']).optional(),
     }),
     z.object({
       ...base,
@@ -326,6 +327,16 @@ export const defaults: Prefs = {
   welcome: true,
   notify: false,
 }
+export const categoryFlow = (c: { name: string; flow?: 'Pengeluaran' | 'Pemasukan' }) =>
+  c.flow ??
+  (/^(penghasilan|gaji|honor|kiriman|bonus|pemasukan)/i.test(c.name.trim())
+    ? 'Pemasukan'
+    : 'Pengeluaran')
+export const defaultIncomePresets = [
+  { id: '__inc_parent', name: 'Kiriman Orang Tua', icon: 'Gift', color: '#2563eb' },
+  { id: '__inc_salary', name: 'Gaji / Honor', icon: 'Briefcase', color: '#138d75' },
+  { id: '__inc_other', name: 'Lainnya', icon: 'Wallet', color: '#64748b' },
+] as const
 export const todayZone = Intl.DateTimeFormat().resolvedOptions().timeZone
 export const repeatDefaults = { freq: frequencies[0], interval: 1, until: '', except: [] }
 export const organization = () => ({

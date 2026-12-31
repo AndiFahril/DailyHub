@@ -6,7 +6,7 @@ import { useVirtualizer } from '@tanstack/react-virtual'
 import { Plus, SlidersHorizontal, Wallet } from 'lucide-react'
 import { edit, open, useLedger } from '../../data/store'
 import { balances, filterTx, type Filter, sum } from '@dailyhub/shared/domain/finance'
-import { txTypes, type Tx } from '@dailyhub/shared/domain/schema'
+import { categoryFlow, txTypes, type Tx } from '@dailyhub/shared/domain/schema'
 import { day, month, rp, t } from '@dailyhub/shared/i18n'
 import { Button, Input, Tabs, Select, PageTitle, Empty, History, Panel } from '../../components/ui/kit'
 import { MoneyInput } from '../../components/ui/Money'
@@ -136,15 +136,21 @@ function Transactions() {
             onPick={(v) => bind('tag').onChange({ target: { value: v } })}
             empty="Semua tag"
           />
-          {(['category', 'wallet'] as const).map((k) => (
-            <Combo
-              key={k}
-              label={t[k]}
-              items={[{ id: '', name: 'Semua' }, ...data[k]]}
-              value={f[k]}
-              onPick={(v) => bind(k).onChange({ target: { value: v } })}
-            />
-          ))}
+          {(['category', 'wallet'] as const).map((k) => {
+            const list =
+              k === 'category' && (type === 'Pemasukan' || type === 'Pengeluaran')
+                ? data.category.filter((c) => categoryFlow(c) === type)
+                : data[k]
+            return (
+              <Combo
+                key={k}
+                label={t[k]}
+                items={[{ id: '', name: 'Semua' }, ...list]}
+                value={f[k]}
+                onPick={(v) => bind(k).onChange({ target: { value: v } })}
+              />
+            )
+          })}
           <Button onClick={reset}>Atur ulang</Button>
         </div>
       )}
@@ -302,6 +308,9 @@ export default function Finance() {
                   <CategoryIcon category={x} />
                   <span className="grow left finance-row-title">
                     <b>{x.name}</b>
+                  </span>
+                  <span className={'pill ' + (categoryFlow(x) === 'Pemasukan' ? 'positive' : '')}>
+                    {categoryFlow(x)}
                   </span>
                   {x.archived ? (
                     <span className="pill">Diarsipkan</span>

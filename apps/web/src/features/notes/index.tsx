@@ -56,12 +56,7 @@ function Card({ r }: { r: Task }) {
   )
 }
 
-const labels = [
-  'Kerjakan · penting & mendesak',
-  'Jadwalkan · penting',
-  'Delegasikan · mendesak',
-  'Tunda / abaikan',
-]
+const labels = ['Mendesak', 'Tinggi', 'Sedang', 'Rendah']
 
 function Board({ tasks, matrix = false }: { tasks: Task[]; matrix?: boolean }) {
   const cutoff = day(addDays(new Date(), 1))

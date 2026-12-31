@@ -88,11 +88,6 @@ export function Metrics({
   const mask = (value: string) => (prefs.private ? 'Rp •••••••' : value)
   const signed = (value: number, sign: '+' | '−') =>
     mask(value === 0 ? rp(0) : sign + rp(Math.abs(value)))
-  const netLabel = () => {
-    if (prefs.private) return 'Selisih Rp •••••••'
-    const prefix = current.net > 0 ? '+' : current.net < 0 ? '−' : ''
-    return 'Selisih ' + prefix + rp(Math.abs(current.net))
-  }
   const deltaText = (n: number, old: number) => {
     if (!old || prefs.private) return null
     const d = change(n, old)
@@ -103,19 +98,14 @@ export function Metrics({
   const totalDelta = deltaText(total, previousBalance)
   const incomeDelta = deltaText(current.income, before.income)
   const expenseDelta = deltaText(current.expense, before.expense)
-  const netDelta = deltaText(current.net, before.net)
   const topWallets = walletBalances.slice(0, 3)
   const incomeCount = rows.filter((r) => r.type === 'Pemasukan').length
   const expenseCount = rows.filter((r) => r.type === 'Pengeluaran').length
-  const netTone = current.net > 0 ? 'lime' : current.net < 0 ? 'danger' : ''
 
   return (
     <section className="figures-section" aria-label="Posisi keuangan">
       <div className="between figures-head">
         <h2>Ringkasan saldo</h2>
-        <span className={'pill figures-net numeric ' + netTone} title={netDelta ?? undefined}>
-          {netLabel()}
-        </span>
       </div>
 
       <div className="figures-grid">

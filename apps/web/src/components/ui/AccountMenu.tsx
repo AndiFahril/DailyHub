@@ -1,15 +1,13 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Check, LogOut, MonitorCog, Moon, Settings, Sun, ChevronsUpDown } from 'lucide-react'
-import type { Prefs } from '@dailyhub/shared/domain/schema'
+import { Check, LogOut, Moon, Settings, Sun, ChevronsUpDown } from 'lucide-react'
 import { configure, useLedger } from '../../data/store'
 import { signOut } from '../../Gate'
-import { applyTheme } from './Theme'
+import { applyTheme, normalizeTheme, type ActiveTheme } from './Theme'
 
 const themes = [
   ['terang', 'Terang', Sun],
   ['gelap', 'Gelap', Moon],
-  ['sistem', 'Ikuti sistem', MonitorCog],
 ] as const
 
 export function AccountMenu({
@@ -57,8 +55,10 @@ export function AccountMenu({
     }
   }, [openMenu])
 
-  function pickTheme(next: Prefs['theme']) {
-    if (next === prefs.theme) return
+  const activeTheme = normalizeTheme(prefs.theme)
+
+  function pickTheme(next: ActiveTheme) {
+    if (next === activeTheme && prefs.theme === next) return
     const prev = prefs.theme
     applyTheme(next)
     void configure({ theme: next }).catch((error) => {
@@ -140,13 +140,13 @@ export function AccountMenu({
                 key={key}
                 type="button"
                 role="menuitemradio"
-                aria-checked={prefs.theme === key}
+                aria-checked={activeTheme === key}
                 className="menu-item"
                 onClick={() => pickTheme(key)}
               >
                 <Icon size={16} />
                 <span className="grow left">{label}</span>
-                {prefs.theme === key && <Check size={15} />}
+                {activeTheme === key && <Check size={15} />}
               </button>
             ))}
           </div>

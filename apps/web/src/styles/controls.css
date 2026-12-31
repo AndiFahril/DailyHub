@@ -333,14 +333,17 @@
   min-width: 0;
   width: 100%;
   max-width: 100%;
-  overflow: hidden;
+  box-sizing: border-box;
 }
 .local-picker input {
   cursor: pointer;
+  display: block;
   width: 100%;
   min-width: 0;
   max-width: 100%;
   box-sizing: border-box;
+  -webkit-appearance: none;
+  appearance: none;
 }
 .local-picker > span {
   position: absolute;

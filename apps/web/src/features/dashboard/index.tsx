@@ -1,6 +1,5 @@
 import { useMemo, useState, memo, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { SortArea, SortList, shift } from '../../components/ui/Sortable'
 import { CalendarDays, ChevronDown, SlidersHorizontal } from 'lucide-react'
 import { addDays, startOfMonth } from '@dailyhub/shared/domain/civil'
 import { schedule } from '@dailyhub/shared/domain/calendar'
@@ -9,12 +8,12 @@ import { levels } from '@dailyhub/shared/domain/schema'
 import { goal } from '@dailyhub/shared/domain/finance'
 import { calcEnergy, summarizeDay } from '@dailyhub/shared/domain/health'
 import { day, month, fmt, rp } from '@dailyhub/shared/i18n'
-import { useLedger, movePreference, open, edit } from '../../data/store'
+import { useLedger, open, edit } from '../../data/store'
 import { Button, PageTitle, Panel, DatePicker, Empty } from '../../components/ui/kit'
 import { AgendaPreview, TrackPreview } from './Preview'
 import { Flow, Donut, Heatmap, Trend, breakdown } from './Charts'
 import { Metrics } from './Metrics'
-import { widgets, ordered } from './widgets'
+import { ordered } from './widgets'
 import './dashboard.css'
 
 function more(to: string) {
@@ -354,31 +353,22 @@ const Dashboard = memo(function Dashboard() {
           />
         </div>
       )}
-      <SortArea
-        onMove={(target) =>
-          movePreference(
-            'order',
-            shift(
-              order.map((id) => ({ id, name: widgets[id] })),
-              target,
-            ).map((x) => x.id),
-          )
-        }
-      >
-        <SortList
-          className="dashboard"
-          items={visible.map((id) => ({ id, name: widgets[id] }))}
-          styleClass={(x) =>
-            'widget w-' +
-            x.id +
-            ((collapseCharts && x.id === 'flow') || (agendaTasksEmpty && x.id === 'today')
-              ? ' w-full'
-              : '')
-          }
-        >
-          {(x) => parts[x.id]}
-        </SortList>
-      </SortArea>
+      <div className="dashboard">
+        {visible.map((id) => (
+          <div
+            key={id}
+            className={
+              'widget w-' +
+              id +
+              ((collapseCharts && id === 'flow') || (agendaTasksEmpty && id === 'today')
+                ? ' w-full'
+                : '')
+            }
+          >
+            {parts[id]}
+          </div>
+        ))}
+      </div>
       {!visible.length && (
         <Empty action={quickAction('Atur widget', () => open('custom'))}>
           Semua widget disembunyikan.

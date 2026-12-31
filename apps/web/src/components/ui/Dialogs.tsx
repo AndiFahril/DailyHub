@@ -13,15 +13,13 @@ import {
   Search,
   Settings,
   Wallet,
-  ChevronUp,
-  ChevronDown,
 } from 'lucide-react'
 import { defaultHidden } from '@dailyhub/shared/domain/schema'
-import { open, useUI, edit, useLedger, movePreference, configure } from '../../data/store'
+import { open, useUI, edit, useLedger, configure } from '../../data/store'
 import { day, fmt, rp, t } from '@dailyhub/shared/i18n'
 import { schedule } from '@dailyhub/shared/domain/calendar'
 import { budget } from '@dailyhub/shared/domain/finance'
-import { Button, Modal, Drawer, Check, Empty, IconButton } from './kit'
+import { Button, Modal, Drawer, Check, Empty } from './kit'
 import { AgendaLine } from '../../features/calendar/Agenda'
 import { widgets, ordered } from '../../features/dashboard/widgets'
 import { TaskForm } from '../../features/notes/task'
@@ -201,17 +199,12 @@ function Customize() {
   const { prefs } = useLedger(),
     keys = ordered(prefs),
     hidden = prefs.hidden
-  function move(i: number, j: number) {
-    const copy = [...keys]
-    copy.splice(j, 0, ...copy.splice(i, 1))
-    void movePreference('order', copy)
-  }
   return (
     <Drawer title="Atur widget">
       <div className="stack">
-        <small>Centang untuk menampilkan, lalu atur urutan widget di Dashboard.</small>
+        <small>Centang widget yang ingin ditampilkan di Dashboard.</small>
         <div className="drawer-list">
-          {keys.map((k, i) => (
+          {keys.map((k) => (
             <div className="drawer-row" key={k}>
               <div className="grow">
                 <Check
@@ -222,18 +215,6 @@ function Customize() {
                     void configure({ hidden: next })
                   }}
                 />
-              </div>
-              <div className="row">
-                <IconButton label={'Naikkan ' + widgets[k]} disabled={!i} onClick={() => move(i, i - 1)}>
-                  <ChevronUp size={16} />
-                </IconButton>
-                <IconButton
-                  label={'Turunkan ' + widgets[k]}
-                  disabled={i === keys.length - 1}
-                  onClick={() => move(i, i + 1)}
-                >
-                  <ChevronDown size={16} />
-                </IconButton>
               </div>
             </div>
           ))}

@@ -1,14 +1,15 @@
 ;(() => {
   const html = document.documentElement
   const mode = matchMedia('(prefers-color-scheme: dark)')
-  let value = 'sistem'
+  let value = mode.matches ? 'gelap' : 'terang'
   try {
-    value = localStorage.getItem('ll-display-theme') || value
+    const saved = localStorage.getItem('ll-display-theme')
+    if (saved === 'gelap' || saved === 'terang') value = saved
   } catch {
     /* Mode privat */
   }
   function apply() {
-    const dark = value === 'gelap' || (value === 'sistem' && mode.matches)
+    const dark = value === 'gelap'
     html.classList.toggle('dark', dark)
     html.dataset.theme = dark ? 'gelap' : 'terang'
     html.style.colorScheme = dark ? 'dark' : 'light'
@@ -40,8 +41,10 @@
     if (value === 'sistem') transition()
   })
   window.addEventListener('ledger-theme', (e) => {
-    const changed = value !== e.detail
-    value = e.detail
+    const next =
+      e.detail === 'gelap' || e.detail === 'terang' ? e.detail : mode.matches ? 'gelap' : 'terang'
+    const changed = value !== next
+    value = next
     try {
       localStorage.setItem('ll-display-theme', value)
     } catch {

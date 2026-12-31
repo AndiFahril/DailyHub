@@ -52,18 +52,43 @@ export default function Grid({ days, slots }: { days: string[]; slots: Slot[] })
     step = prefs.snap
   const [gesture, set] = useState<Gesture>(),
     [dayRange, setDayRange] = useState<{ start: string; end: string } | null>(null),
-    ref = useRef<HTMLDivElement>(null)
+    ref = useRef<HTMLDivElement>(null),
+    lastHeadTap = useRef<{ d: string; at: number } | null>(null),
+    lastSlotTap = useRef<{ d: string; m: number; at: number } | null>(null)
   useEffect(() => {
     if (!dayRange) return
+    const moveRange = (e: globalThis.PointerEvent) => {
+      const hit = document
+        .elementFromPoint(e.clientX, e.clientY)
+        ?.closest<HTMLElement>('[data-day-head]')?.dataset.dayHead
+      if (hit && hit !== dayRange.end) setDayRange((prev) => (prev ? { ...prev, end: hit } : null))
+    }
     const done = () => {
       const a = dayRange.start <= dayRange.end ? dayRange.start : dayRange.end
       const b = dayRange.start <= dayRange.end ? dayRange.end : dayRange.start
       setDayRange(null)
-      open({ kind: 'event', start: a + 'T00:00', end: day(addDays(b, 1)) + 'T00:00' })
+      if (a !== b) {
+        lastHeadTap.current = null
+        open({ kind: 'event', start: a + 'T00:00', end: day(addDays(b, 1)) + 'T00:00' })
+      } else {
+        const now = Date.now()
+        if (lastHeadTap.current && lastHeadTap.current.d === a && now - lastHeadTap.current.at <= 360) {
+          lastHeadTap.current = null
+          open({ kind: 'event', start: a + 'T00:00', end: day(addDays(a, 1)) + 'T00:00' })
+        } else {
+          lastHeadTap.current = { d: a, at: now }
+        }
+      }
     }
+    const cancelRange = () => setDayRange(null)
+    window.addEventListener('pointermove', moveRange)
     window.addEventListener('pointerup', done, { once: true })
-    window.addEventListener('pointercancel', () => setDayRange(null), { once: true })
-    return () => window.removeEventListener('pointerup', done)
+    window.addEventListener('pointercancel', cancelRange, { once: true })
+    return () => {
+      window.removeEventListener('pointermove', moveRange)
+      window.removeEventListener('pointerup', done)
+      window.removeEventListener('pointercancel', cancelRange)
+    }
   }, [dayRange])
   const todayStr = day()
   const now = new Date()
@@ -129,7 +154,24 @@ export default function Grid({ days, slots }: { days: string[]; slots: Slot[] })
     set(undefined)
     const { slot, date, a, b, moved } = gesture,
       range = localRange(date, a, b)
-    if (!slot) return open({ kind: 'event', ...range })
+    if (!slot) {
+      if (moved) {
+        lastSlotTap.current = null
+        return open({ kind: 'event', ...range })
+      }
+      const now = Date.now()
+      if (
+        lastSlotTap.current &&
+        lastSlotTap.current.d === date &&
+        Math.abs(lastSlotTap.current.m - a) <= 30 &&
+        now - lastSlotTap.current.at <= 360
+      ) {
+        lastSlotTap.current = null
+        return open({ kind: 'event', ...range })
+      }
+      lastSlotTap.current = { d: date, m: a, at: now }
+      return
+    }
     const r = slot.row
     if (!moved || r.kind !== 'event') return edit(r, slot.occ)
     if (day(slot.start) !== day(new Date(+slot.end - 1))) {

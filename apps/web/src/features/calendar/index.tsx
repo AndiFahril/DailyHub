@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   addDays,
   addMonths,
@@ -26,6 +26,7 @@ export default function Calendar() {
     [view, choose] = useState<(typeof views)[number]>('Bulan'),
     [tasks, show] = useState(false),
     [dragRange, setDragRange] = useState<{ start: string; end: string } | null>(null)
+  const lastDayTap = useRef<{ d: string; at: number } | null>(null)
   const nav = useCallback(
     (delta: number) =>
       set((d) =>
@@ -38,16 +39,38 @@ export default function Calendar() {
   const create = useCallback((d = day(cursor)) => open({ kind: 'event', start: d + 'T09:00' }), [cursor])
   useEffect(() => {
     if (!dragRange) return
+    const moveRange = (e: PointerEvent) => {
+      const hit = document
+        .elementFromPoint(e.clientX, e.clientY)
+        ?.closest<HTMLElement>('[data-month-day]')?.dataset.monthDay
+      if (hit && hit !== dragRange.end) setDragRange((prev) => (prev ? { ...prev, end: hit } : null))
+    }
     const finishRange = () => {
       const a = dragRange.start <= dragRange.end ? dragRange.start : dragRange.end
       const b = dragRange.start <= dragRange.end ? dragRange.end : dragRange.start
       setDragRange(null)
-      if (a === b) create(a)
-      else open({ kind: 'event', start: a + 'T00:00', end: day(addDays(b, 1)) + 'T00:00' })
+      if (a !== b) {
+        lastDayTap.current = null
+        open({ kind: 'event', start: a + 'T00:00', end: day(addDays(b, 1)) + 'T00:00' })
+      } else {
+        const now = Date.now()
+        if (lastDayTap.current && lastDayTap.current.d === a && now - lastDayTap.current.at <= 360) {
+          lastDayTap.current = null
+          create(a)
+        } else {
+          lastDayTap.current = { d: a, at: now }
+        }
+      }
     }
+    const cancelRange = () => setDragRange(null)
+    window.addEventListener('pointermove', moveRange)
     window.addEventListener('pointerup', finishRange, { once: true })
-    window.addEventListener('pointercancel', () => setDragRange(null), { once: true })
-    return () => window.removeEventListener('pointerup', finishRange)
+    window.addEventListener('pointercancel', cancelRange, { once: true })
+    return () => {
+      window.removeEventListener('pointermove', moveRange)
+      window.removeEventListener('pointerup', finishRange)
+      window.removeEventListener('pointercancel', cancelRange)
+    }
   }, [dragRange, create])
   useEffect(() => {
     function key(e: KeyboardEvent) {
@@ -194,6 +217,7 @@ export default function Calendar() {
                         (inRange ? 'range-pick' : '')
                       }
                       key={d}
+                      data-month-day={d}
                       onDragOver={(e) => e.preventDefault()}
                       onDrop={(e) => {
                         e.preventDefault()
@@ -212,8 +236,14 @@ export default function Calendar() {
                       <div className="date-cell-head">
                         <button
                           className={'date-num' + (isToday ? ' today' : '')}
-                          onClick={() => create(d)}
-                          aria-label={fmt(d, 'd MMMM yyyy') + ' · Tambah kegiatan'}
+                          onDoubleClick={() => create(d)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault()
+                              create(d)
+                            }
+                          }}
+                          aria-label={fmt(d, 'd MMMM yyyy') + ' · Klik 2x untuk tambah kegiatan'}
                         >
                           {Number(d.slice(-2))}
                         </button>
